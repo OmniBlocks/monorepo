@@ -4,7 +4,7 @@ import ToolSelectComponent from '../tool-select-base/tool-select-base.jsx';
 import messages from '../../lib/messages.js';
 import lassoIcon from './lasso.svg';
 
-const BitSelectComponent = props => (
+const BitLassoComponent = props => (
     <ToolSelectComponent
         imgDescriptor={messages.lasso}
         imgSrc={lassoIcon}
@@ -13,9 +13,9 @@ const BitSelectComponent = props => (
     />
 );
 
-BitSelectComponent.propTypes = {
+BitLassoComponent.propTypes = {
     isSelected: PropTypes.bool.isRequired,
     onMouseDown: PropTypes.func.isRequired
 };
 
-export default BitSelectComponent;
+export default BitLassoComponent;

@@ -61,6 +61,9 @@ const saveBackpackObject = ({
             thumbnail
         }));
     }
+    if (type === 'song' && mime === 'application/json') {
+        return reject(new Error('JSON songs are only supported by the local Backpack.'));
+    }
     xhr({
         method: 'POST',
         uri: `${host}/${username}`,

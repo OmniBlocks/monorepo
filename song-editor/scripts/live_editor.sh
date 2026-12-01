@@ -3,7 +3,7 @@ set -e
 
 # Defaults to opening index_debug.html in a browser, but that can be disabled
 # by passing the argument --headless, like this:
-# npm run live-editor -- --headless
+# npm run live_editor -- --headless
 open_browser_path=/index_debug.html
 for arg in "$@"; do
     case "$arg" in

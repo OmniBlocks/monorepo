@@ -17860,6 +17860,7 @@ li.select2-results__option[role=group] > strong:hover {
             for (let i = 0; i < Config.filterMorphCount - 1; i++) {
                 this.eqSubFilters[i] = null;
             }
+            this.title = "Untitled";
             if (andResetChannels) {
                 this.pitchChannelCount = 5;
                 this.noiseChannelCount = 1;
@@ -51937,7 +51938,6 @@ You should be redirected to the song at:<br /><br />
                     (prefs.instrumentCopyPaste ? textOnIcon : textOffIcon) + "Enable Copy/Paste Buttons",
                     (prefs.enableTagSearch ? textOnIcon : textOffIcon) + "Enable Tag Search",
                     (prefs.instrumentImportExport ? textOnIcon : textOffIcon) + "Enable Import/Export Buttons",
-                    (prefs.displayBrowserUrl ? textOnIcon : textOffIcon) + "Enable Song Data in URL",
                     (prefs.closePromptByClickoff ? textOnIcon : textOffIcon) + "Close Prompts on Click Off",
                     (prefs.rollNoveltyPresets ? textOnIcon : textOffIcon) + "Can Randomly Select Novelty Presets",
                     textSpacingIcon + "Note Recording...",
@@ -55711,6 +55711,7 @@ You should be redirected to the song at:<br /><br />
     const getSongName = (editor) => editor.doc.song.title;
     const renameSong = (editor, newName) => {
         editor.doc.song.title = newName;
+        editor.doc.notifier.changed();
         editor.doc.notifier.notifyWatchers();
     };
     const getSongDuration = (editor) => {

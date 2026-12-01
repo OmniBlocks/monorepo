@@ -3571,10 +3571,9 @@ export class Song {
             this.eqSubFilters[i] = null;
         }
 
-        //This is the tab's display name
+        this.title = "Untitled";
         /*
         ob: Not needed for OmniBlocks, it will use the main project's title, not changed by anything in the song editor.
-        this.title = "Untitled";
         document.title = this.title + " - " + EditorConfig.versionDisplayName;
         */
         if (andResetChannels) {

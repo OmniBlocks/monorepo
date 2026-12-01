@@ -8287,6 +8287,7 @@ var beepbox = (function (exports) {
             for (let i = 0; i < Config.filterMorphCount - 1; i++) {
                 this.eqSubFilters[i] = null;
             }
+            this.title = "Untitled";
             if (andResetChannels) {
                 this.pitchChannelCount = 5;
                 this.noiseChannelCount = 1;

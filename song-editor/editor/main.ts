@@ -23,6 +23,7 @@ const renameSong = (editor: SongEditor, newName: string): void => {
     */
 
     editor.doc.song.title = newName;
+    editor.doc.notifier.changed();
     editor.doc.notifier.notifyWatchers();
 }
 

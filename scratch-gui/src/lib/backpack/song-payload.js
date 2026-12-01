@@ -1,8 +1,8 @@
 // eslint-disable-next-line import/no-unresolved
 import songThumbnail from '!base64-loader!./song-thumbnail.png';
+import {arrayBufferToBase64} from '../tw-base64-utils';
 
-const songPayload = song => {
-    const assetDataUrl = song.asset.encodeDataURI();
+const songPayload = async song => {
     const assetDataFormat = song.dataFormat;
     const payload = {
         type: 'song',
@@ -14,23 +14,29 @@ const songPayload = song => {
     };
 
     switch (assetDataFormat) {
+    case 'json':
+        if (!song.asset || !song.asset.data || !song.asset.data.length) {
+            throw new Error('Song is missing its JSON data.');
+        }
+        payload.mime = 'application/json';
+        payload.body = arrayBufferToBase64(song.asset.data);
+        break;
     case 'wav':
         payload.mime = 'audio/x-wav';
-        payload.body = assetDataUrl.replace('data:audio/x-wav;base64,', '');
+        payload.body = song.asset.encodeDataURI().replace('data:audio/x-wav;base64,', '');
         break;
     case 'mp3':
         payload.mime = 'audio/mp3';
         // TODO scratch-storage should be fixed so that encodeDataURI does not
         // always prepend the wave format header; Once that is fixed, the following
         // line will have to change.
-        payload.body = assetDataUrl.replace('data:audio/x-wav;base64,', '');
+        payload.body = song.asset.encodeDataURI().replace('data:audio/x-wav;base64,', '');
         break;
     default:
-        alert(`Cannot serialize for format: ${assetDataFormat}`); // eslint-disable-line
+        throw new Error(`Cannot serialize for format: ${assetDataFormat}`);
     }
 
-    // Return a promise to make it consistent with other payload constructors like costume-payload
-    return new Promise(resolve => resolve(payload));
+    return payload;
 };
 
 export {

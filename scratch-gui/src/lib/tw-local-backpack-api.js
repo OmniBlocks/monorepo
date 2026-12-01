@@ -24,7 +24,7 @@ const idbItemToBackpackItem = item => {
     }
 
     let assetType;
-    if (item.type === 'script') {
+    if (item.type === 'script' || (item.type === 'song' && item.mime === 'application/json')) {
         item.bodyUrl = `data:application/json;base64,${arrayBufferToBase64(item.bodyData)}`;
     } else if (item.type === 'sprite') {
         item.bodyUrl = `data:application/zip;base64,${arrayBufferToBase64(item.bodyData)}`;

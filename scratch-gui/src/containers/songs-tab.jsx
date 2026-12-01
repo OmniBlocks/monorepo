@@ -190,11 +190,37 @@ class SongsTab extends React.Component {
     }
 
     handleDrop (dropInfo) {
-        if (dropInfo.dragType !== DragConstants.SONG || !this.props.vm.editingTarget) return;
-        const target = this.props.vm.editingTarget;
+        const {vm} = this.props;
+        const target = vm.editingTarget;
+        if (!target) return;
+        if (dropInfo.dragType === DragConstants.BACKPACK_SONG) {
+            const {bodyUrl, name} = dropInfo.payload;
+            if (!bodyUrl) {
+                this.handleSongUploadError(new Error('Backpack song is missing its data.'));
+                return;
+            }
+            fetch(bodyUrl)
+                .then(response => {
+                    if (!response.ok) throw new Error(`Failed to fetch Backpack song: ${response.status}`);
+                    return response.arrayBuffer();
+                })
+                .then(buffer => {
+                    songUpload(buffer, vm.runtime.storage, song => {
+                        song.name = name;
+                        vm.addSong(song, target.id).then(() => {
+                            if (vm.editingTarget === target) {
+                                this.handleSelectSong(target.getSongs().length - 1);
+                            }
+                        }).catch(this.handleSongUploadError);
+                    }, this.handleSongUploadError);
+                })
+                .catch(this.handleSongUploadError);
+            return;
+        }
+        if (dropInfo.dragType !== DragConstants.SONG) return;
         const songs = target.sprite.songs;
         const selectedSong = songs[this.state.selectedSongIndex];
-        if (!this.props.vm.reorderSong(target.id, dropInfo.index, dropInfo.newIndex)) return;
+        if (!vm.reorderSong(target.id, dropInfo.index, dropInfo.newIndex)) return;
         this.setState({selectedSongIndex: songs.indexOf(selectedSong)});
     }
 

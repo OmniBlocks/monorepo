@@ -14,7 +14,6 @@ export interface Preset extends BeepBoxOption {
     readonly midiSubharmonicOctaves?: number;
     readonly customType?: InstrumentType;
     readonly settings?: any;
-
     readonly tags?: any;
     readonly id?: any;
 }

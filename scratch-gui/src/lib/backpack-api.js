@@ -1,6 +1,7 @@
 import xhr from 'xhr';
 import costumePayload from './backpack/costume-payload';
 import soundPayload from './backpack/sound-payload';
+import songPayload from './backpack/song-payload';
 import spritePayload from './backpack/sprite-payload';
 import codePayload from './backpack/code-payload';
 import localBackpackAPI from './tw-local-backpack-api';
@@ -133,6 +134,7 @@ export {
     updateBackpackObject,
     costumePayload,
     soundPayload,
+    songPayload,
     spritePayload,
     codePayload,
     fetchCode,

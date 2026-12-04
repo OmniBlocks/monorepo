@@ -7,6 +7,7 @@ import {connect} from 'react-redux';
 
 import {
     clearSelection,
+    deleteSelection,
     getAllRootItems,
     getSelectedLeafItems,
     getSelectedRootItems
@@ -24,7 +25,9 @@ const CopyPasteHOC = function (WrappedComponent) {
             super(props);
             bindAll(this, [
                 'handleCopy',
-                'handlePaste'
+                'handleCut',
+                'handlePaste',
+                'handleDuplicate'
             ]);
         }
         handleCopy () {
@@ -58,6 +61,13 @@ const CopyPasteHOC = function (WrappedComponent) {
             }
             this.props.setClipboardItems(clipboardItems);
         }
+        handleCut () {
+            this.handleCopy();
+            // delete items
+            if (deleteSelection(this.props.mode, this.props.onUpdateImage)) {
+                clearSelection(this.props.clearSelectedItems);
+            }
+        }
         handlePaste () {
             clearSelection(this.props.clearSelectedItems);
 
@@ -87,6 +97,14 @@ const CopyPasteHOC = function (WrappedComponent) {
             this.props.setSelectedItems(this.props.format);
             this.props.onUpdateImage();
         }
+        handleDuplicate () {
+            // im a lazy bum
+            const previousClipboardItems = this.props.clipboardItems;
+            this.props.setClipboardItems([]);
+            this.handleCopy();
+            this.handlePaste();
+            this.props.setClipboardItems(previousClipboardItems);
+        }
         render () {
             const componentProps = omit(this.props, [
                 'clearSelectedItems',
@@ -100,7 +118,9 @@ const CopyPasteHOC = function (WrappedComponent) {
             return (
                 <WrappedComponent
                     onCopyToClipboard={this.handleCopy}
+                    onCutToClipboard={this.handleCut}
                     onPasteFromClipboard={this.handlePaste}
+                    onDuplicateItems={this.handleDuplicate}
                     {...componentProps}
                 />
             );

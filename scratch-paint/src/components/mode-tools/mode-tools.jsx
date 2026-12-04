@@ -3,11 +3,12 @@ import {connect} from 'react-redux';
 import PropTypes from 'prop-types';
 import React from 'react';
 
-import {changeBrushSize} from '../../reducers/brush-mode';
+import {changeBrushSize, toggleBrushPressure} from '../../reducers/brush-mode';
 import {changeBrushSize as changeEraserSize} from '../../reducers/eraser-mode';
 import {changeBitBrushSize} from '../../reducers/bit-brush-size';
 import {changeBitEraserSize} from '../../reducers/bit-eraser-size';
 import {setShapesFilled} from '../../reducers/fill-bitmap-shapes';
+import {changeSimplifySize} from '../../reducers/freeform-mode';
 
 import FontDropdown from '../../containers/font-dropdown.jsx';
 import LiveInputHOC from '../forms/live-input-hoc.jsx';
@@ -33,6 +34,7 @@ import curvedPointIcon from '!../../tw-recolor/build!./icons/curved-point.svg';
 import eraserIcon from '../eraser-mode/eraser.svg';
 import flipHorizontalIcon from '!../../tw-recolor/build!./icons/flip-horizontal.svg';
 import flipVerticalIcon from '!../../tw-recolor/build!./icons/flip-vertical.svg';
+import pressureIcon from '!../../tw-recolor/build!./icons/pressure.svg';
 import straightPointIcon from '!../../tw-recolor/build!./icons/straight-point.svg';
 import bitOvalIcon from '../bit-oval-mode/oval.svg';
 import bitRectIcon from '../bit-rect-mode/rectangle.svg';
@@ -103,7 +105,17 @@ const ModeToolsComponent = props => {
             defaultMessage: 'Outlined',
             description: 'Label for the button that sets the bitmap rectangle/oval mode to draw filled-in shapes',
             id: 'paint.modeTools.outlined'
-        }
+        },
+        freeformSimplify: {
+            defaultMessage: 'Smoothing',
+            description: 'Label for the freeform smoothing input',
+            id: 'paint.modeTools.freeformSimplify'
+        },
+        pressure: {
+            defaultMessage: 'Pressure',
+            description: 'Label for the button that makes brush strokes taper with drawing speed',
+            id: 'paint.modeTools.pressure'
+        },
     });
 
     switch (props.mode) {
@@ -137,6 +149,18 @@ const ModeToolsComponent = props => {
                     value={currentBrushValue}
                     onSubmit={changeFunction}
                 />
+                {props.mode === Modes.BRUSH ?
+                    <InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
+                        <LabeledIconButton
+                            highlighted={props.brushPressure}
+                            hideLabel={hideLabel(props.intl.locale)}
+                            imgSrc={pressureIcon}
+                            title={props.intl.formatMessage(messages.pressure)}
+                            onClick={props.onBrushPressureClick}
+                            gray
+                        />
+                    </InputGroup> : null
+                }
             </div>
         );
     }
@@ -199,8 +223,10 @@ const ModeToolsComponent = props => {
             </div>
         );
     case Modes.BIT_SELECT:
+    case Modes.BIT_LASSO:
         /* falls through */
     case Modes.SELECT:
+    case Modes.LASSO:
         return (
             <div className={classNames(props.className, styles.modeTools)}>
                 <InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
@@ -299,6 +325,26 @@ const ModeToolsComponent = props => {
             </div>
         );
     }
+    case Modes.FREEFORM:
+    {
+        const currentFreeformSimplifyValue = props.freeformValue;
+        const changeFunctionSimplify = props.onSimplifySliderChange;
+        return (
+            <div className={classNames(props.className, styles.modeTools)}>
+                <Label text={props.intl.formatMessage(messages.freeformSimplify)} style={{ marginLeft: 'calc(2 * .25rem)' }}>
+                    <LiveInput
+                        range
+                        small
+                        max={1000}
+                        min="0"
+                        type="number"
+                        value={currentFreeformSimplifyValue}
+                        onSubmit={changeFunctionSimplify}
+                    />
+                </Label>
+            </div>
+        );
+    }
     default:
         // Leave empty for now, if mode not supported
         return (
@@ -310,7 +356,9 @@ const ModeToolsComponent = props => {
 ModeToolsComponent.propTypes = {
     bitBrushSize: PropTypes.number,
     bitEraserSize: PropTypes.number,
+    brushPressure: PropTypes.bool,
     brushValue: PropTypes.number,
+    freeformValue: PropTypes.number,
     className: PropTypes.string,
     clipboardItems: PropTypes.arrayOf(PropTypes.array),
     eraserValue: PropTypes.number,
@@ -322,6 +370,7 @@ ModeToolsComponent.propTypes = {
     mode: PropTypes.string.isRequired,
     onBitBrushSliderChange: PropTypes.func.isRequired,
     onBitEraserSliderChange: PropTypes.func.isRequired,
+    onBrushPressureClick: PropTypes.func.isRequired,
     onBrushSliderChange: PropTypes.func.isRequired,
     onCopyToClipboard: PropTypes.func.isRequired,
     onCurvePoints: PropTypes.func.isRequired,
@@ -344,12 +393,20 @@ const mapStateToProps = state => ({
     bitBrushSize: state.scratchPaint.bitBrushSize,
     bitEraserSize: state.scratchPaint.bitEraserSize,
     brushValue: state.scratchPaint.brushMode.brushSize,
+    brushPressure: state.scratchPaint.brushMode.pressureEnabled,
     clipboardItems: state.scratchPaint.clipboard.items,
-    eraserValue: state.scratchPaint.eraserMode.brushSize
+    eraserValue: state.scratchPaint.eraserMode.brushSize,
+    freeformValue: state.scratchPaint.freeformMode.simplifySize,
 });
 const mapDispatchToProps = dispatch => ({
     onBrushSliderChange: brushSize => {
         dispatch(changeBrushSize(brushSize));
+    },
+    onBrushPressureClick: () => {
+        dispatch(toggleBrushPressure());
+    },
+    onSimplifySliderChange: size => {
+        dispatch(changeSimplifySize(size));
     },
     onBitBrushSliderChange: bitBrushSize => {
         dispatch(changeBitBrushSize(bitBrushSize));

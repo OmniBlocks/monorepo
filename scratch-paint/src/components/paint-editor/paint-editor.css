@@ -10,6 +10,17 @@
     padding: calc(3 * $grid-unit);
 }
 
+.editor-container.fullscreen {
+	background: var(--assets-background, #fff);
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    z-index: 500;
+}
+
 .row {
     display: flex;
     flex-direction: row;
@@ -27,6 +38,8 @@
     height: 100%;
     padding-top: calc(5 * $grid-unit);
     min-width: 524px;
+    overflow-y: auto; /* please tell me why this fixed it */
+    gap: calc(2 * $grid-unit);
 }
 
 .row + .row {
@@ -125,8 +138,6 @@ $border-radius: 0.25rem;
     display: flex;
     flex-flow: column;
     flex-grow: 1;
-    margin-left: calc(2 * $grid-unit);
-    margin-right: calc(2 * $grid-unit);
 }
 
 .farbling-warning {
@@ -164,6 +175,8 @@ $border-radius: 0.25rem;
     align-items: flex-start;
     align-content: flex-start;
     justify-content: space-between;
+    z-index: 255;
+    padding-top: calc(2 * $grid-unit);
 }
 
 .zoom-controls {
@@ -207,19 +220,10 @@ $border-radius: 0.25rem;
     margin-left: calc(2 * $grid-unit);
 }
 
-@media only screen and (max-width: $full-size-paint) {
-    .editor-container {
-        padding: calc(3 * $grid-unit) $grid-unit;
-    }
-
+@media only screen and (max-width: 101vw/*$full-size-paint*/) {
     .mode-selector {
         flex-direction: column;
         justify-content: flex-start;
-    }
-
-    .controls-container {
-        margin-right: $grid-unit;
-        margin-left: $grid-unit;
     }
 }
 
@@ -242,4 +246,17 @@ $border-radius: 0.25rem;
 .button-text {
     width: 100%; /* Fixes button text wrapping in Edge */
     white-space: nowrap;
+}
+
+.fullscreen-button {
+    display: inline-block;
+    border: 1px solid var(--paint-ui-pane-border, #D9D9D9);
+    border-radius: 0.25rem;
+    padding: .35rem;
+    padding-bottom: calc(.35rem - 3px);
+    margin-left: auto;
+}
+
+.fullscreen-button img {
+    filter: $filter-icon-gray;
 }

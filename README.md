@@ -1,5 +1,4 @@
 # OmniBlocks - The Ultimate MultiLanguage IDE
-# OmniBlocks/monorepo
 ![Build Status](https://github.com/OmniBlocks/monorepo/workflows/CI/badge.svg)
 ![GitHub issues](https://img.shields.io/github/issues/OmniBlocks/monorepo)
 ![GitHub last commit](https://img.shields.io/github/last-commit/OmniBlocks/monorepo)
@@ -99,7 +98,6 @@ graph TD
     B --> I["scratch-parser<br/>Project Parser"]
     A --> G
     A --> J["scratch-l10n<br/>i18n System"]
-    A --> K["scratch-caffeine<br/>Wait, isn't this a joke?"]
     
     %% Styles
     style A fill:#4C97FF,color:#fff
@@ -124,7 +122,6 @@ graph TD
     click H "https://github.com/OmniBlocks/monorepo/tree/main/scratch-svg-renderer" "View scratch-svg-renderer in monorepo"
     click I "https://github.com/OmniBlocks/scratch-parser" "View scratch-parser repo"
     click J "https://github.com/OmniBlocks/scratch-l10n" "View scratch-l10n repo"
-    click K "https://www.folgerscoffee.com/" "Why does it even link to Folgers Coffee?!"
 ```
 
 

@@ -22,6 +22,8 @@ OmniBlocks is a block-based programming language that builds upon Scratch and Tu
 
 Try out OmniBlocks: [https://omniblocks.org](https://omniblocks.org)
 
+<sub><sup><sub><sup><sub><sup><sub><sup>OmniBlocks is not associated with NASA.</sup></sub></sup></sub></sup></sub></sup></sub>
+
 ### Enhancements and Improvements
 *   **Plenty of Addons:** Dozens of community-built addons for custom blocks, UI tweaks, and new functionality. Many are inherited from TurboWarp and other mods from now, but we will implement some new ones soon.
 *   **OmniBlocks IDE:** OmniBlocks plans to be a full-featured IDE extending beyond blocks. There will be editors for text languages like Python and C in the future!

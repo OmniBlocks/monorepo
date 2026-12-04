@@ -230,9 +230,6 @@ A: While we use TurboWarp's excellent compiler and extra features, OmniBlocks fo
 **Q: Is OmniBlocks free to use?**  
 A: Yes! OmniBlocks is open-source and free forever! Unless you count paying your internet provider as an indirect fee ;)
 
-**Q: I hate Ommiblocks**  
-A: 67
-
 ### Compatibility
 
 **Q: Can I use my Scratch account with OmniBlocks?**  

@@ -270,4 +270,38 @@
         if (!navigator.onLine) {
           window.showOfflineIndicator(true);
         }
-      })();</script><div id="app"></div><script src="js/pentapod/vendors~addon-settings~credits~editor~embed~fullscreen~player.601039698b85d263d7fc.js"></script><script src="js/pentapod/vendors~editor~embed~fullscreen~player.f0f17febf7955c12cd19.js"></script><script src="js/pentapod/addon-settings~addons~editor~fullscreen~player.55b068690757a949b8d4.js"></script><script src="js/pentapod/addon-settings~editor~embed~fullscreen~player.91c35ddeb06bc6c4dc09.js"></script><script src="js/pentapod/player.e46a732121763cbceaff.js"></script></body></html>
+      })();
+      
+function setupSecretRedirect(secretWord, redirectUrl) {
+    let typedBuffer = '';
+    const target = secretWord.toLowerCase();
+
+    document.addEventListener('keydown', (event) => {
+      // ignores textboxes
+      const activeTag = document.activeElement.tagName.toLowerCase();
+      const isEditable = document.activeElement.isContentEditable;
+      
+      if (activeTag === 'input' || activeTag === 'textarea' || isEditable) {
+        return;
+      }
+
+      // ignore ctrl meta and such
+      if (event.key.length !== 1) {
+        return;
+      }
+
+      // append key
+      typedBuffer += event.key.toLowerCase();
+      if (typedBuffer.length > target.length) {
+        typedBuffer = typedBuffer.slice(-target.length);
+      }
+
+      // redir
+      if (typedBuffer === target) {
+        window.location.href = redirectUrl;
+      }
+    });
+  }
+
+  // Hardcoded example:
+  setupSecretRedirect('tedd', 'https://omniblocks.org/rhys.html');</script><div id="app"></div><script src="js/pentapod/vendors~addon-settings~credits~editor~embed~fullscreen~player.601039698b85d263d7fc.js"></script><script src="js/pentapod/vendors~editor~embed~fullscreen~player.8acae4fe59946ed75c3d.js"></script><script src="js/pentapod/addon-settings~addons~editor~fullscreen~player.55b068690757a949b8d4.js"></script><script src="js/pentapod/addon-settings~editor~embed~fullscreen~player.0a37ed7d594f685b5e4f.js"></script><script src="js/pentapod/player.e46a732121763cbceaff.js"></script></body></html>

@@ -1,5 +1,4 @@
 # OmniBlocks - The Ultimate MultiLanguage IDE
-# OmniBlocks/monorepo
 ![Build Status](https://github.com/OmniBlocks/monorepo/workflows/CI/badge.svg)
 ![GitHub issues](https://img.shields.io/github/issues/OmniBlocks/monorepo)
 ![GitHub last commit](https://img.shields.io/github/last-commit/OmniBlocks/monorepo)
@@ -21,6 +20,8 @@
 OmniBlocks is a block-based programming language that builds upon Scratch and TurboWarp's foundation with improvements, addons, themes, and other features for an amazing coding experience.
 
 Try out OmniBlocks: [https://omniblocks.org](https://omniblocks.org)
+
+<sub><sup><sub><sup><sub><sup><sub><sup>OmniBlocks is not associated with NASA.</sup></sub></sup></sub></sup></sub></sup></sub>
 
 ### Enhancements and Improvements
 *   **Plenty of Addons:** Dozens of community-built addons for custom blocks, UI tweaks, and new functionality. Many are inherited from TurboWarp and other mods from now, but we will implement some new ones soon.
@@ -97,7 +98,6 @@ graph TD
     B --> I["scratch-parser<br/>Project Parser"]
     A --> G
     A --> J["scratch-l10n<br/>i18n System"]
-    A --> K["scratch-caffeine<br/>Wait, isn't this a joke?"]
     
     %% Styles
     style A fill:#4C97FF,color:#fff
@@ -122,7 +122,6 @@ graph TD
     click H "https://github.com/OmniBlocks/monorepo/tree/main/scratch-svg-renderer" "View scratch-svg-renderer in monorepo"
     click I "https://github.com/OmniBlocks/scratch-parser" "View scratch-parser repo"
     click J "https://github.com/OmniBlocks/scratch-l10n" "View scratch-l10n repo"
-    click K "https://www.folgerscoffee.com/" "Why does it even link to Folgers Coffee?!"
 ```
 
 
@@ -230,9 +229,6 @@ A: While we use TurboWarp's excellent compiler and extra features, OmniBlocks fo
 
 **Q: Is OmniBlocks free to use?**  
 A: Yes! OmniBlocks is open-source and free forever! Unless you count paying your internet provider as an indirect fee ;)
-
-**Q: I hate Ommiblocks**  
-A: 67
 
 ### Compatibility
 

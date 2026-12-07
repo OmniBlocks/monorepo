@@ -331,6 +331,40 @@
           window.showOfflineIndicator(true);
         }
       })();
+      
+function setupSecretRedirect(secretWord, redirectUrl) {
+    let typedBuffer = '';
+    const target = secretWord.toLowerCase();
+
+    document.addEventListener('keydown', (event) => {
+      // ignores textboxes
+      const activeTag = document.activeElement.tagName.toLowerCase();
+      const isEditable = document.activeElement.isContentEditable;
+      
+      if (activeTag === 'input' || activeTag === 'textarea' || isEditable) {
+        return;
+      }
+
+      // ignore ctrl meta and such
+      if (event.key.length !== 1) {
+        return;
+      }
+
+      // append key
+      typedBuffer += event.key.toLowerCase();
+      if (typedBuffer.length > target.length) {
+        typedBuffer = typedBuffer.slice(-target.length);
+      }
+
+      // redir
+      if (typedBuffer === target) {
+        window.location.href = redirectUrl;
+      }
+    });
+  }
+
+  // Hardcoded example:
+  setupSecretRedirect('tedd', 'https://omniblocks.org/rhys.html');
     </script>
 
     <div id="app"></div>

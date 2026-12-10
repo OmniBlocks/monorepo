@@ -1,95 +1,173 @@
-import React, { useEffect, useRef } from 'react';
+import React, {useEffect, useRef} from 'react';
 import PropTypes from 'prop-types';
+import $ from 'jquery';
+import 'select2';
+
 import Box from '../box/box.jsx';
-import IconButton from '../icon-button/icon-button.jsx';
 
 import styles from './song-editor.css';
 
-import maximizeIcon from '../stage-header/icon--fullscreen.svg';
+if (typeof window !== 'undefined') {
+    window.jQuery = $;
+    window.$ = $;
+}
 
-const SongEditor = () => {
-    const iframeRef = useRef(null);
+const SongEditor = ({
+    isVisible,
+    songData,
+    songKey,
+    songName,
+    onSongChange,
+    onSongMetadataChange,
+    onEditorReady,
+    onError
+}) => {
+    const hostRef = useRef(null);
+    const editorRef = useRef(null);
+    const songDataRef = useRef(songData);
+    const songKeyRef = useRef(songKey);
+    const songNameRef = useRef(songName);
+    const onSongChangeRef = useRef(onSongChange);
+    const onSongMetadataChangeRef = useRef(onSongMetadataChange);
+    const onEditorReadyRef = useRef(onEditorReady);
+    const onErrorRef = useRef(onError);
+    const loadedSongKeyRef = useRef(null);
+    songDataRef.current = songData;
+    songKeyRef.current = songKey;
+    songNameRef.current = songName;
+    onSongChangeRef.current = onSongChange;
+    onSongMetadataChangeRef.current = onSongMetadataChange;
+    onEditorReadyRef.current = onEditorReady;
+    onErrorRef.current = onError;
 
-    useEffect(() => {
-        console.log("🎶 Song Editor component mounted");
+    const loadSelectedSong = () => {
+        const editor = editorRef.current;
+        const selectedSongKey = songKeyRef.current;
+        const selectedSongData = songDataRef.current;
+        if (!editor) return;
+        if (!selectedSongKey || !selectedSongData) {
+            editor.setOnSongChange(null);
+            loadedSongKeyRef.current = null;
+            return;
+        }
 
-        const handleMessage = (event) => {
-            console.log("🔗 Message received from:", event.origin);
-            console.log("💬 Message data:", event.data);
-
-            if (event.origin !== window.location.origin) {
-                console.warn(`❌ Message origin mismatch: expected ${window.location.origin}, received ${event.origin}`);
-                return;
-            }
-
-            if (typeof event.data !== 'object' || event.data === null) {
-                console.warn('❌ Ignoring non-object message payload:', event.data);
-                return;
-            }
-
-            const { type, payload } = event.data;
-            if (type === 'SONG_DATA') {
-                console.log('🎶 Received song data:', payload);
-            } else if (type === 'DOWNLOAD_REQUEST') {
-                console.log('💾 Download requested:', payload);
-                handleDownload(payload);
-            } else {
-                console.log(`🔍 Received unknown message type: ${type}`);
+        const enableSongChangeNotifications = () => {
+            editor.setOnSongChange(changedSongData => {
+                if (onSongChangeRef.current) onSongChangeRef.current(changedSongData);
+                if (onSongMetadataChangeRef.current) {
+                    onSongMetadataChangeRef.current(editor.getSongName(), editor.getSongDuration());
+                }
+            });
+        };
+        const notifySongMetadata = () => {
+            if (onSongMetadataChangeRef.current) {
+                onSongMetadataChangeRef.current(editor.getSongName(), editor.getSongDuration());
             }
         };
-        window.addEventListener('message', handleMessage);
-
-        return () => {
-            console.log("🛑 Cleaning up message listener");
-            window.removeEventListener('message', handleMessage);
-        };
-    }, []);
-
-    const handleDownload = (downloadData) => {
-        const { filename, data, mimeType } = downloadData;
-        const blob = new Blob([data], { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-    };
-
-    const handleToggleFullscreen = () => {
-        if (iframeRef.current) {
-            if (iframeRef.current.requestFullscreen) {
-                iframeRef.current.requestFullscreen().catch(err => {
-                    console.warn('Failed to enter fullscreen:', err);
-                });
+        const syncSongName = () => {
+            const selectedSongName = songNameRef.current;
+            if (typeof selectedSongName === 'string' && editor.getSongName() !== selectedSongName) {
+                editor.renameSong(selectedSongName);
             }
+        };
+        if (loadedSongKeyRef.current === selectedSongKey) {
+            enableSongChangeNotifications();
+            syncSongName();
+            notifySongMetadata();
+            return;
+        }
+
+        try {
+            editor.setOnSongChange(null);
+            editor.loadSongData(selectedSongData);
+            loadedSongKeyRef.current = selectedSongKey;
+            enableSongChangeNotifications();
+            syncSongName();
+            notifySongMetadata();
+        } catch (error) {
+            if (onErrorRef.current) onErrorRef.current(error);
         }
     };
 
+    useEffect(() => {
+        if (!hostRef.current || typeof window === 'undefined') {
+            return;
+        }
+
+        let cancelled = false;
+
+        const mountEditor = async () => {
+            const module = await import('song-editor');
+            const mount = module.mountSongEditor || module.default?.mountSongEditor;
+            if (!mount) {
+                throw new Error('The song editor module does not expose mountSongEditor.');
+            }
+            if (cancelled || !hostRef.current) {
+                return;
+            }
+
+            window.beepbox = module.default ? module.default : module;
+            editorRef.current = mount(hostRef.current);
+            loadSelectedSong();
+            if (onEditorReadyRef.current) onEditorReadyRef.current(editorRef.current);
+            window.dispatchEvent(new Event('resize'));
+        };
+
+        mountEditor().catch(error => {
+            if (onErrorRef.current) onErrorRef.current(error);
+        });
+
+        return () => {
+            cancelled = true;
+            if (editorRef.current) {
+                window.beepbox = null;
+                if (editorRef.current.destroy) editorRef.current.destroy();
+                if (onEditorReadyRef.current) onEditorReadyRef.current(null);
+            }
+            editorRef.current = null;
+        };
+    }, []);
+
+    useEffect(() => {
+        loadSelectedSong();
+    }, [songData, songKey]);
+
+    useEffect(() => {
+        loadSelectedSong();
+    }, [songName]);
+
+    useEffect(() => {
+        if (!isVisible) {
+            return;
+        }
+
+        const timer = window.setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+        }, 0);
+
+        return () => window.clearTimeout(timer);
+    }, [isVisible]);
+
     return (
         <Box className={styles.editorContainer}>
-            <Box className={styles.toolbarContainer}>
-                <IconButton
-                    img={maximizeIcon}
-                    title="Fullscreen"
-                    onClick={handleToggleFullscreen}
-                />
-            </Box>
-            <div className={styles.iframeWrapper}>
-                <iframe
-                    ref={iframeRef}
-                    id="beepboxEditorIframe"
-                    src="songeditor.html"
-                    className={styles.iframe}  
-                    sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-forms"
-                    allow="midi *; midi-sysex *; autoplay *; clipboard-read *; clipboard-write *; fullscreen *"
-              
-                />
-            </div>
+            <div
+                id="beepboxEditorContainer"
+                ref={hostRef}
+                className={styles.editorHost}
+            />
         </Box>
     );
+};
+
+SongEditor.propTypes = {
+    isVisible: PropTypes.bool,
+    songData: PropTypes.string,
+    songKey: PropTypes.object,
+    songName: PropTypes.string,
+    onSongChange: PropTypes.func,
+    onSongMetadataChange: PropTypes.func,
+    onEditorReady: PropTypes.func,
+    onError: PropTypes.func
 };
 
 export default SongEditor;

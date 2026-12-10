@@ -99,7 +99,8 @@ const funFacts = [
     'Tip: You can record your projects as GIFs, as well as a variety of video and audio formats by clicking the record button!',
     'Fun Fact: OmniBlocks is NOT Loading.  :(',
     'Did you know? Boxy is in your walls.',
-    'I am not in your walls. Sincerely, Boxy.'
+    'I am not in your walls. Sincerely, Boxy.',
+    'A crow walks into a bar. The bartender asks, "Let me guess, you want a caw-fee?". The crow replies... "Nah, I\'m just enjoying this crow bar."'
     
 ];
 

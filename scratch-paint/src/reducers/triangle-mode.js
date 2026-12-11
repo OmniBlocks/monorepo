@@ -13,7 +13,7 @@ const reducer = function (state, action) {
                 log.warn(`Invalid side count: ${action.sideCount}`);
                 return state;
             }
-            return { sideCount: Math.floor(Math.max(3, action.trianglePolyCount)), spokeRatio };
+            return { sideCount: Math.floor(Math.max(3, action.sideCount)), spokeRatio };
         case CHANGE_TRIANGLE_SPOKE_RATIO:
             if (isNaN(action.spokeRatio)) {
                 log.warn(`Invalid spoke ratio: ${action.spokeRatio}`);

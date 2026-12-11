@@ -59,7 +59,10 @@ const base = {
         },
         {
             test: /\.svg$/,
-            loader: 'svg-url-loader?noquotes'
+            loader: 'svg-url-loader',
+            options: {
+                noquotes: true
+            }
         }]
     },
     optimization: {
@@ -75,8 +78,12 @@ const base = {
 module.exports = [
     // For the playground
     defaultsDeep({}, base, {
+        name: "playground",
         devServer: {
-            contentBase: path.resolve(__dirname, 'playground'),
+            static: {
+                directory: path.resolve(__dirname, "playground"),
+                watch: false
+            },
             host: '0.0.0.0',
             port: process.env.PORT || 8078
         },

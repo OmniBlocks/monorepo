@@ -8,6 +8,7 @@ import {changeBrushSize} from '../reducers/eraser-mode';
 import {clearSelectedItems} from '../reducers/selected-items';
 import EraserModeComponent from '../components/eraser-mode/eraser-mode.jsx';
 import {changeMode} from '../reducers/modes';
+import BrushShapes from '../lib/brush-shapes';
 
 class EraserMode extends React.Component {
     constructor (props) {
@@ -30,6 +31,7 @@ class EraserMode extends React.Component {
         } else if (!nextProps.isEraserModeActive && this.props.isEraserModeActive) {
             this.deactivateTool();
         } else if (nextProps.isEraserModeActive && this.props.isEraserModeActive) {
+            this.props.eraserModeState.brushShape = this.props.brushModeState?.brushShape;
             this.blob.setOptions({
                 isEraser: true,
                 ...nextProps.eraserModeState
@@ -45,6 +47,7 @@ class EraserMode extends React.Component {
         }
     }
     activateTool () {
+        this.props.eraserModeState.brushShape = this.props.brushModeState?.brushShape;
         this.blob.activateTool({isEraser: true, ...this.props.eraserModeState});
     }
     deactivateTool () {
@@ -63,7 +66,15 @@ class EraserMode extends React.Component {
 EraserMode.propTypes = {
     clearSelectedItems: PropTypes.func.isRequired,
     eraserModeState: PropTypes.shape({
-        brushSize: PropTypes.number.isRequired
+        brushSize: PropTypes.number.isRequired,
+        smoothingSize: PropTypes.number,
+        brushShape: BrushShapes.CIRCLE
+    }),
+    /* used to extract brush shape */
+    brushModeState: PropTypes.shape({
+        brushSize: PropTypes.number.isRequired,
+        smoothingSize: PropTypes.number,
+        brushShape: BrushShapes.CIRCLE
     }),
     handleMouseDown: PropTypes.func.isRequired,
     isEraserModeActive: PropTypes.bool.isRequired,
@@ -72,6 +83,7 @@ EraserMode.propTypes = {
 
 const mapStateToProps = state => ({
     eraserModeState: state.scratchPaint.eraserMode,
+    brushModeState: state.scratchPaint.brushMode,
     isEraserModeActive: state.scratchPaint.mode === Modes.ERASER
 });
 const mapDispatchToProps = dispatch => ({

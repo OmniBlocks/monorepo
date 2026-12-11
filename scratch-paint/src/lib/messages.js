@@ -36,11 +36,6 @@ const messages = defineMessages({
         description: 'Label for the reshape tool, which allows changing the points in the lines of the vectors',
         id: 'paint.reshapeMode.reshape'
     },
-    roundedRect: {
-        defaultMessage: 'Rounded Rectangle',
-        description: 'Label for the rounded rectangle tool',
-        id: 'pm.paint.roundedRectMode.roundedRect'
-    },
     select: {
         defaultMessage: 'Select',
         description: 'Label for the select tool, which allows selecting, moving, and resizing shapes',
@@ -51,7 +46,7 @@ const messages = defineMessages({
         description: 'Label for the text tool',
         id: 'paint.textMode.text'
     },
-    sussy: {
+    shape: {
         defaultMessage: 'Shapes',
         description: 'Label for the shape tool',
         id: 'pm.paint.shapeMode.shape'
@@ -79,7 +74,7 @@ const messages = defineMessages({
     freeform: {
         defaultMessage: 'Freeform',
         description: 'Label for the freeform tool',
-        id: 'pm.paint.FreeformMode.freeform'
+        id: 'pm.paint.freeformMode.freeform'
     }
 });
 

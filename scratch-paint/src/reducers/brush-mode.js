@@ -1,36 +1,41 @@
+import BrushShapes from '../lib/brush-shapes';
 import log from '../log/log';
 
 const CHANGE_BRUSH_SIZE = 'scratch-paint/brush-mode/CHANGE_BRUSH_SIZE';
-const CHANGE_SMOOTHING_SIZE = 'scratch-paint/brush-mode/CHANGE_SMOOTHING_SIZE';
-const CHANGE_BRUSH_TYPE = 'scratch-paint/brush-mode/CHANGE_BRUSH_TYPE';
+const CHANGE_BRUSH_SMOOTHING_SIZE = 'scratch-paint/brush-mode/CHANGE_BRUSH_SMOOTHING_SIZE';
+const CHANGE_BRUSH_SHAPE = 'scratch-paint/brush-mode/CHANGE_BRUSH_SHAPE';
 const TOGGLE_BRUSH_PRESSURE = 'scratch-paint/brush-mode/TOGGLE_BRUSH_PRESSURE';
 const initialState = {
     brushSize: 10,
     smoothingSize: 10,
-    brushType: "CIRCLE",
+    brushShape: BrushShapes.CIRCLE,
     pressureEnabled: false
 };
 
 const reducer = function (state, action) {
     if (typeof state === 'undefined') state = initialState;
-    let {brushSize, smoothingSize, brushType, pressureEnabled} = state;
+    let {brushSize, smoothingSize, brushShape, pressureEnabled} = state;
     switch (action.type) {
         case CHANGE_BRUSH_SIZE:
             if (isNaN(action.brushSize)) {
                 log.warn(`Invalid brush size: ${action.brushSize}`);
                 return state;
             }
-            return { brushSize: Math.max(1, action.brushSize), smoothingSize, brushType, pressureEnabled };
-        case CHANGE_SMOOTHING_SIZE:
+            return { brushSize: Math.max(1, action.brushSize), smoothingSize, brushShape, pressureEnabled };
+        case CHANGE_BRUSH_SMOOTHING_SIZE:
             if (isNaN(action.smoothingSize)) {
                 log.warn(`Invalid smoothing setting: ${action.smoothingSize}`);
                 return state;
             }
-            return { brushSize, smoothingSize: Math.max(0, action.smoothingSize), brushType, pressureEnabled };
-        case CHANGE_BRUSH_TYPE:
-            return { brushSize, smoothingSize, brushType: String(action.brush), pressureEnabled };
+            return { brushSize, smoothingSize: Math.max(0, action.smoothingSize), brushShape, pressureEnabled };
+        case CHANGE_BRUSH_SHAPE:
+            if (!(action.brushShape in BrushShapes)) {
+                log.warn(`Invalid brush shape: ${action.brushShape}`);
+                return state;
+            }
+            return { brushSize, smoothingSize, brushShape: action.brushShape, pressureEnabled };
         case TOGGLE_BRUSH_PRESSURE:
-            return { brushSize, smoothingSize, brushType, pressureEnabled: !pressureEnabled };
+            return { brushSize, smoothingSize, brushShape, pressureEnabled: !pressureEnabled };
         default:
             return state;
     }
@@ -46,15 +51,15 @@ const changeBrushSize = function (brushSize) {
 
 const changeSmoothingSize = function (smoothingSize) {
     return {
-        type: CHANGE_SMOOTHING_SIZE,
+        type: CHANGE_BRUSH_SMOOTHING_SIZE,
         smoothingSize: smoothingSize
     };
 };
 
-const changeBrushType = function (type) {
+const changeBrushShape = function (shape) {
     return {
-        type: CHANGE_BRUSH_TYPE,
-        brush: type
+        type: CHANGE_BRUSH_SHAPE,
+        brushShape: shape
     };
 };
 
@@ -68,6 +73,6 @@ export {
     reducer as default,
     changeBrushSize,
     changeSmoothingSize,
-    changeBrushType,
+    changeBrushShape,
     toggleBrushPressure,
 };

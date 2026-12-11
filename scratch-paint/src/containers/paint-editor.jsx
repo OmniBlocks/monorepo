@@ -205,35 +205,48 @@ class PaintEditor extends React.Component {
             case Modes.BRUSH:
                 this.props.changeMode(Modes.BIT_BRUSH);
                 break;
+
+            case Modes.ARROW:
+            case Modes.FREEFORM:
             case Modes.LINE:
                 this.props.changeMode(Modes.BIT_LINE);
                 break;
+
+            case Modes.SHAPE:
             case Modes.OVAL:
                 this.props.changeMode(Modes.BIT_OVAL);
                 break;
+
+            case Modes.TRIANGLE:
             case Modes.RECT:
                 this.props.changeMode(Modes.BIT_RECT);
                 break;
+
             case Modes.TEXT:
                 this.props.changeMode(Modes.BIT_TEXT);
                 break;
+
             case Modes.FILL:
                 this.props.changeMode(Modes.BIT_FILL);
                 break;
+
             case Modes.ERASER:
                 this.props.changeMode(Modes.BIT_ERASER);
                 break;
+
             case Modes.RESHAPE:
-                /* falls through */
             case Modes.SELECT:
                 this.props.changeMode(Modes.BIT_SELECT);
                 break;
+
             case Modes.LASSO:
                 this.props.changeMode(Modes.BIT_LASSO);
                 break;
+
             case Modes.PAN:
                 this.props.changeMode(Modes.BIT_PAN);
                 break;
+                
             default:
                 log.error(`Mode not handled: ${this.props.mode}`);
                 this.props.changeMode(Modes.BIT_BRUSH);
@@ -380,6 +393,7 @@ class PaintEditor extends React.Component {
                 textArea={this.state.textArea}
                 theme={this.getEffectiveTheme()}
                 width={this.props.width}
+                height={this.props.height}
                 zoomLevelId={this.props.zoomLevelId}
                 onChangeTheme={this.handleChangeTheme}
                 onManageFonts={this.props.onManageFonts}

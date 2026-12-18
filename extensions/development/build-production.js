@@ -2,7 +2,15 @@ import * as pathUtil from "node:path";
 import * as fs from "node:fs/promises";
 import { styleText } from "node:util";
 import Builder from "./builder.js";
-
+async function folderExists(dirPath) { // ob: stole this from google
+  // used to check if its inside the monorepo to put it directly inside scratch-gui
+  try {
+    const stats = await fs.stat(dirPath);
+    return stats.isDirectory();
+  } catch {
+    return false;
+  }
+}
 
 console.log(styleText("magenta", "Almost done..."))
 const diry = pathUtil.join(import.meta.dirname, "../../scratch-gui");

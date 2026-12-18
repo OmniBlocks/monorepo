@@ -66,3 +66,6 @@ song-editor/to_deploy/
 #for deployment
 song-editor/deployFiles.sh
 song-editor/pm2handler.cjs
+
+#turborepo 
+.turbo

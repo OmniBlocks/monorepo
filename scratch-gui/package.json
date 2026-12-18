@@ -100,6 +100,7 @@
         "scratch-render": "workspace:*",
         "select2": "^4.0.13",
         "song-editor": "workspace:*",
+        "extensions": "workspace:*",
         "scratch-render-fonts": "github:PenguinMod/penguinmod-render-fonts#master",
         "scratch-vm": "workspace:*",
         "style-loader": "^0.23.0",

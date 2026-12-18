@@ -23,6 +23,9 @@ importers:
       '@types/node':
         specifier: ^26.1.0
         version: 26.6.12
+      turbo:
+        specifier: ^2.11.17
+        version: 2.11.17
 
   extensions:
     dependencies:
@@ -34,7 +37,7 @@ importers:
         version: 3.6.7
       '@turbowarp/types':
         specifier: git+https://github.com/TurboWarp/types-tw.git#tw
-        version: https://codeload.github.com/TurboWarp/types-tw/tar.gz/7c09a0f37d6e08a3f5b09f172d5c017009999441
+        version: https://codeload.github.com/TurboWarp/types-tw/tar.gz/0ecbbc277cc4336998836f47897145afa6bc955e
       adm-zip:
         specifier: ^0.5.16
         version: 0.5.18
@@ -165,7 +168,7 @@ importers:
         version: 3.1001.202405101234
       '@turbowarp/scratch-svg-renderer':
         specifier: github:TurboWarp/scratch-svg-renderer#develop
-        version: https://codeload.github.com/TurboWarp/scratch-svg-renderer/tar.gz/4c7292fb9a20b3927a3ead6643c0ca20249d12ff(scratch-render-fonts@https://codeload.github.com/PenguinMod/penguinmod-render-fonts/tar.gz/4dda62c707f64505266aa62f7a6cc84f0e5812fd)
+        version: https://codeload.github.com/TurboWarp/scratch-svg-renderer/tar.gz/7ed5f59192ae9efb5bf44a5d32b525a942fda322(scratch-render-fonts@https://codeload.github.com/PenguinMod/penguinmod-render-fonts/tar.gz/4dda62c707f64505266aa62f7a6cc84f0e5812fd)
       '@turbowarp/startaudiocontext':
         specifier: ^1.0.0
         version: 1.0.0
@@ -336,7 +339,7 @@ importers:
         version: 0.1.1
       scratch-audio:
         specifier: github:TurboWarp/scratch-audio#develop
-        version: https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/aba00cd02e36d95407effafa03f3678e4c669b30
+        version: https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/dc47bf3bc177289531ed8a4fb616fed895dc303a
       scratch-blocks:
         specifier: workspace:*
         version: link:../scratch-blocks
@@ -910,7 +913,7 @@ importers:
         version: 24.1.3
       scratch-parser:
         specifier: github:TurboWarp/scratch-parser#master
-        version: https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/fb65ba09d78ab6a0d19ce908d64b72d1a122312f
+        version: https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/f0d650c6d76106c792969bc8e402dd81d3afbeac
       scratch-sb1-converter:
         specifier: 0.2.7
         version: 0.2.7
@@ -2267,6 +2270,36 @@ packages:
     resolution: {integrity: sha512-QCQ/fR33aqLQAMa2bJF4dhUSRf/YO5/zZbCT4WP8U694ZF6Yul4j6D9AYGxxZRtoJWHXCMkKqDsocuzpvkNukA==}
     engines: {node: '>=16.0.0'}
 
+  '@turbo/darwin-64@2.11.17':
+    resolution: {integrity: sha512-MpAFeWLH3DSXtT/N47Ix8LceqMuFXiPc9PBkRSu7vcx+0rUcQwzWP0SOfhxeceKxcoyT15H4LTxKb8JCwtrE8Q==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@turbo/darwin-arm64@2.11.17':
+    resolution: {integrity: sha512-vlLEfRblrxKhhe+V2GjogzaLK0r1KmHljcnll+ZPtfJ8Ywt9RANhey1i7P6wFgxU30My0MBW2Ud+aYiyXe0Gig==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@turbo/linux-64@2.11.17':
+    resolution: {integrity: sha512-5mMPoTqd0t/ysG/C8MwVzGtYvEd6D5X7TfUfLho7sgHwVkpo4qZCuK2xvkpA03dr54yVSDS0PDqdiR8eDylEaA==}
+    cpu: [x64]
+    os: [android, linux]
+
+  '@turbo/linux-arm64@2.11.17':
+    resolution: {integrity: sha512-Zn6KWvQHJXdhionK/dshA7AQSdu6x/vwpG2COXWJo6za3b93bHVYJnHilKbGtTuom+X1qMtmyySC2iLnKtW/Lw==}
+    cpu: [arm64]
+    os: [android, linux]
+
+  '@turbo/windows-64@2.11.17':
+    resolution: {integrity: sha512-KMDGd+pWezbzjY8u7ThpDTUdAjMq0joj+SlfjgFCiMTf0vuQgvFE1YEd4vQydeHWYao7MZrvYIf2fJMrkA9IUw==}
+    cpu: [x64]
+    os: [win32]
+
+  '@turbo/windows-arm64@2.11.17':
+    resolution: {integrity: sha512-5/uqWt1QcGV9uMcIhAwVmr3iN4KiQNV6a16+MgXjl77Qqcg+guwerDfwvWoJ6vqEIz3oY6srD+NLbUWSNcGScQ==}
+    cpu: [arm64]
+    os: [win32]
+
   '@turbowarp/ancient-hull.js@0.2.13':
     resolution: {integrity: sha512-lpVDr18qRjOLWcPtw9H+nlFhY7hbdgQlLU1b6nJfEn2pMYRnOEtzFXZbprG5JgmUCIzGx/H9WPajbkjRdvUC+Q==}
 
@@ -2275,6 +2308,9 @@ packages:
 
   '@turbowarp/jszip@3.12.0':
     resolution: {integrity: sha512-nTKFFc1rUToxTdxUKPIou3YKUsSelgEoyx4TAPzK/0BkGPntkenp9zoJOSnxnGWNchVXYVZv01+3aZwlS1K8hw==}
+
+  '@turbowarp/jszip@4.0.0':
+    resolution: {integrity: sha512-knSLLrIaINtM0o+mKIz8juXDVRdyuXXoWKg8ZlIvhPRmoV61/v97bJr2LswzyFVIQl+Q4ZaHlCZcueJjDAx1RA==}
 
   '@turbowarp/nanolog@0.2.0':
     resolution: {integrity: sha512-texcM9oxfEsADVlVDR5UhLkYclPKsV9mytJh+9pHHonNcUrxRVGF6FkJTzWO/Hl5NafU1crSdw737nqKE3atSA==}
@@ -2286,8 +2322,8 @@ packages:
     resolution: {integrity: sha512-phLfQ9oJvXZvrnATbxRDB80reaS1BJiBO4QFGfOPkIIJzn41RR+TUxwNZdCQBkoTpnMA+jfr6o1LMu6ZvW2R9Q==}
     engines: {node: '>=8.0.0'}
 
-  '@turbowarp/sb3fix@0.5.0':
-    resolution: {integrity: sha512-X5EOo+2nO3jIjEAzDY/Fmyn0wj6uAqOYXrRB9HAwTX4xWrmwvhuN/l8trVg/p+718/ySB9vQ7BGP2P0wklBCzw==}
+  '@turbowarp/sb3fix@0.6.0':
+    resolution: {integrity: sha512-Xs69hkrO06YRyMzIQu5+njHdPT8gOAiJ3aGgW4GE4nCXZNPS/1m+raXxPnSS8iESMlB3v8waJkMCYHYpjbao0Q==}
 
   '@turbowarp/scratch-l10n@3.1001.202405101234':
     resolution: {integrity: sha512-a0JTugOunBFQqAKtjdkViUSmLxuDWwtdNi+1gbqnbDQyGfHOBdOe1xVkmQekw/CzR2HgsBAlL8aS4rsuVXzR3Q==}
@@ -2302,8 +2338,8 @@ packages:
     peerDependencies:
       scratch-render-fonts: github:TurboWarp/scratch-render-fonts#master
 
-  '@turbowarp/scratch-svg-renderer@https://codeload.github.com/TurboWarp/scratch-svg-renderer/tar.gz/4c7292fb9a20b3927a3ead6643c0ca20249d12ff':
-    resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-svg-renderer/tar.gz/4c7292fb9a20b3927a3ead6643c0ca20249d12ff}
+  '@turbowarp/scratch-svg-renderer@https://codeload.github.com/TurboWarp/scratch-svg-renderer/tar.gz/7ed5f59192ae9efb5bf44a5d32b525a942fda322':
+    resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-svg-renderer/tar.gz/7ed5f59192ae9efb5bf44a5d32b525a942fda322}
     version: 1.1.0
     peerDependencies:
       scratch-render-fonts: github:TurboWarp/scratch-render-fonts#master
@@ -2314,8 +2350,8 @@ packages:
   '@turbowarp/startaudiocontext@1.0.0':
     resolution: {integrity: sha512-BJ7EVYVwuTH/Tr6tEaLaXA5TCi8qKxNWsxohNqxIEDzykN+FscgOALhEMUlNc6vgcmOi7yQFJ82Prx9bnY5DgA==}
 
-  '@turbowarp/types@https://codeload.github.com/TurboWarp/types-tw/tar.gz/7c09a0f37d6e08a3f5b09f172d5c017009999441':
-    resolution: {tarball: https://codeload.github.com/TurboWarp/types-tw/tar.gz/7c09a0f37d6e08a3f5b09f172d5c017009999441}
+  '@turbowarp/types@https://codeload.github.com/TurboWarp/types-tw/tar.gz/0ecbbc277cc4336998836f47897145afa6bc955e':
+    resolution: {tarball: https://codeload.github.com/TurboWarp/types-tw/tar.gz/0ecbbc277cc4336998836f47897145afa6bc955e}
     version: 0.0.14
 
   '@types/babel__core@7.20.5':
@@ -2665,6 +2701,9 @@ packages:
 
   ajv@6.3.0:
     resolution: {integrity: sha512-6TQywaGYtRub2fqHkSXfVANlhfja2nbF33wCCHnt3aQstOrtd9jsQGiRUTIOlkEqcxpzRd2akfnqvBBPmLxs8g==}
+
+  ajv@8.20.0:
+    resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
 
   ansi-colors@3.2.4:
     resolution: {integrity: sha512-hHUXGagefjN2iRrID63xckIvotOXOojhQKWIPUZ4mNUZ9nLZW+7FMNoE1lOkEhNWYsx/7ysGIuJYCiMAA9FnrA==}
@@ -3768,6 +3807,7 @@ packages:
   clone-buffer@1.0.0:
     resolution: {integrity: sha512-KLLTJWrvwIP+OPfMn0x2PheDEP20RPUcGXj/ERegTgdmPEZylALQldygiqrPPu8P45uNuPs7ckmReLY6v/iA5g==}
     engines: {node: '>= 0.10'}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   clone-response@1.0.2:
     resolution: {integrity: sha512-yjLXh88P599UOyPTFX0POsd7WxnbsVsGohcwzHOLspIhhpalPw1BcqED8NblyZLKcGrL8dTgMlcaZxV2jAD41Q==}
@@ -4907,6 +4947,7 @@ packages:
   eslint@9.39.5:
     resolution: {integrity: sha512-DgZS62aPLXKlnxILS/AYCoRvHaZeXceIzlXPkkGGzJWSow1aEk0lbTlxUSlyjC8jcaKxAdOnTDz+o1JFSBsyjw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
     peerDependencies:
       jiti: '*'
@@ -5138,6 +5179,9 @@ packages:
 
   fast-levenshtein@2.0.6:
     resolution: {integrity: sha512-DCXu6Ifhqcks7TZKY3Hxp3y6qphY5SJZmrWMDrKcERSOXWQdMhU9Ig/PYrzyw/ul9jOIyh0N4M0tbC5hodg8dw==}
+
+  fast-uri@3.1.9:
+    resolution: {integrity: sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==}
 
   fastestsmallesttextencoderdecoder@1.0.22:
     resolution: {integrity: sha512-Pb8d48e+oIuY4MaM64Cd7OW1gt4nxCHs7/ddPPZ/Ic3sg8yVGM7O9wDvZ7us6ScaUupzM+pfBolwtYhN1IxBIw==}
@@ -6085,6 +6129,7 @@ packages:
   image-size@2.0.2:
     resolution: {integrity: sha512-IRqXKlaXwgSMAMtpNzZa1ZAe8m+Sa1770Dhk8VkSsP9LS+iHD62Zd8FQKs8fbPiagBE7BzoFX23cxFnwshpV6w==}
     engines: {node: '>=16.x'}
+    deprecated: Use latest 2.x please
     hasBin: true
 
   immediate@3.0.6:
@@ -7017,6 +7062,9 @@ packages:
 
   json-schema-traverse@0.4.1:
     resolution: {integrity: sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==}
+
+  json-schema-traverse@1.0.0:
+    resolution: {integrity: sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==}
 
   json-schema@0.4.0:
     resolution: {integrity: sha512-es94M3nTIfsEPisRafak+HDLfHXnKBhV3vU5eqPcS3flIWqcxJWgXHXiey3YrpaNsanY5ei1VoYEbOzijuq9BA==}
@@ -8174,6 +8222,7 @@ packages:
 
   path-dirname@1.0.2:
     resolution: {integrity: sha512-ALzNPpyNq9AqXMBjeymIjFDAkAFH06mHJH/cSBHAgU0s4vfpBn6b2nf8tiRLvagKD8RbTpq2FKTBg7cl9l3c7Q==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   path-exists@2.1.0:
     resolution: {integrity: sha512-yTltuKuhtNeFJKa1PiRzfLAU5182q1y4Eb4XCJ3PBqyzEDkAZRzBrKKBct682ls9reBVHf9udYLN5Nd+K1B9BQ==}
@@ -8981,6 +9030,10 @@ packages:
     resolution: {integrity: sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q==}
     engines: {node: '>=0.10.0'}
 
+  require-from-string@2.0.2:
+    resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
+    engines: {node: '>=0.10.0'}
+
   require-main-filename@1.0.1:
     resolution: {integrity: sha512-IqSUtOVP4ksd1C/ej5zeEh/BIP2ajqpn8c5x+q99gvcIG/Qf0cud5raVnE/Dwd0ua9TXYDoDc0RE5hBSdz22Ug==}
 
@@ -9223,8 +9276,8 @@ packages:
   scratch-audio@0.1.0-prerelease.20231221012053:
     resolution: {integrity: sha512-NtleZZPFHcmDtybyNpGjgINTCmfqJHSPiRBn5Crvk8kqKPbYSr1vnFRJlO1JwjTHi+xK0BJscQoxW0ad3cquUw==}
 
-  scratch-audio@https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/aba00cd02e36d95407effafa03f3678e4c669b30:
-    resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/aba00cd02e36d95407effafa03f3678e4c669b30}
+  scratch-audio@https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/dc47bf3bc177289531ed8a4fb616fed895dc303a:
+    resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/dc47bf3bc177289531ed8a4fb616fed895dc303a}
     version: 0.1.0
 
   scratch-blocks@0.1.0-prerelease.20230527085947:
@@ -9250,8 +9303,8 @@ packages:
     resolution: {integrity: sha512-7kjxoxivLgYYvmAJVLOOWnca4CigwuCpgjy9+6UuxOMgSZKO1xqIjxIADupabmh1ZLZZDVe45DBM/CQTdtVDkw==}
     engines: {node: '>=8.0'}
 
-  scratch-parser@https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/fb65ba09d78ab6a0d19ce908d64b72d1a122312f:
-    resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/fb65ba09d78ab6a0d19ce908d64b72d1a122312f}
+  scratch-parser@https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/f0d650c6d76106c792969bc8e402dd81d3afbeac:
+    resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/f0d650c6d76106c792969bc8e402dd81d3afbeac}
     version: 0.0.0-development
     engines: {node: '>=8.0'}
 
@@ -10171,6 +10224,10 @@ packages:
 
   tunnel-agent@0.6.0:
     resolution: {integrity: sha512-McnNiV1l8RYeY8tBgEpuodCC1mLUdbSN+CYBL7kJsJNInOP8UjDDEwdk6Mw60vdLLrr5NHKZhMAOSrR2NZuQ+w==}
+
+  turbo@2.11.17:
+    resolution: {integrity: sha512-ISA2d/v3zKaj1OCzV+KX6kAzjU44x0+1p6YrP+NYWzxm7L4CoXwxFAJhzpWEsMmTwOs8bFiV8ms8olpu8QTY0w==}
+    hasBin: true
 
   tweetnacl@0.14.5:
     resolution: {integrity: sha512-KXXFFdAbFXY4geFIwoyNK+f5Z1b7swfXABfL7HXCmoIWMKU3dmS26672A4EeQtDzLKy7SXmfBu51JolvEKwtGA==}
@@ -13579,6 +13636,24 @@ snapshots:
     dependencies:
       core-js: 3.50.0
 
+  '@turbo/darwin-64@2.11.17':
+    optional: true
+
+  '@turbo/darwin-arm64@2.11.17':
+    optional: true
+
+  '@turbo/linux-64@2.11.17':
+    optional: true
+
+  '@turbo/linux-arm64@2.11.17':
+    optional: true
+
+  '@turbo/windows-64@2.11.17':
+    optional: true
+
+  '@turbo/windows-arm64@2.11.17':
+    optional: true
+
   '@turbowarp/ancient-hull.js@0.2.13': {}
 
   '@turbowarp/json@0.1.2': {}
@@ -13590,15 +13665,21 @@ snapshots:
       readable-stream: 2.3.8
       setimmediate: 1.0.5
 
+  '@turbowarp/jszip@4.0.0':
+    dependencies:
+      lie: 3.3.0
+      pako: 1.0.11
+      readable-stream: 2.3.8
+
   '@turbowarp/nanolog@0.2.0': {}
 
   '@turbowarp/nanolog@1.0.1': {}
 
   '@turbowarp/paper@0.12.202505131813': {}
 
-  '@turbowarp/sb3fix@0.5.0':
+  '@turbowarp/sb3fix@0.6.0':
     dependencies:
-      '@turbowarp/jszip': 3.12.0
+      '@turbowarp/jszip': 4.0.0
 
   '@turbowarp/scratch-l10n@3.1001.202405101234':
     dependencies:
@@ -13633,7 +13714,7 @@ snapshots:
       scratch-render-fonts: https://codeload.github.com/TurboWarp/scratch-render-fonts/tar.gz/7b6768fc6dfef6b343a06f992587b74807043961
       transformation-matrix: 1.15.0
 
-  '@turbowarp/scratch-svg-renderer@https://codeload.github.com/TurboWarp/scratch-svg-renderer/tar.gz/4c7292fb9a20b3927a3ead6643c0ca20249d12ff(scratch-render-fonts@https://codeload.github.com/PenguinMod/penguinmod-render-fonts/tar.gz/4dda62c707f64505266aa62f7a6cc84f0e5812fd)':
+  '@turbowarp/scratch-svg-renderer@https://codeload.github.com/TurboWarp/scratch-svg-renderer/tar.gz/7ed5f59192ae9efb5bf44a5d32b525a942fda322(scratch-render-fonts@https://codeload.github.com/PenguinMod/penguinmod-render-fonts/tar.gz/4dda62c707f64505266aa62f7a6cc84f0e5812fd)':
     dependencies:
       '@turbowarp/nanolog': 0.2.0
       base64-js: 1.2.1
@@ -13646,7 +13727,7 @@ snapshots:
 
   '@turbowarp/startaudiocontext@1.0.0': {}
 
-  '@turbowarp/types@https://codeload.github.com/TurboWarp/types-tw/tar.gz/7c09a0f37d6e08a3f5b09f172d5c017009999441': {}
+  '@turbowarp/types@https://codeload.github.com/TurboWarp/types-tw/tar.gz/0ecbbc277cc4336998836f47897145afa6bc955e': {}
 
   '@types/babel__core@7.20.5':
     dependencies:
@@ -14071,6 +14152,13 @@ snapshots:
       fast-deep-equal: 1.1.0
       fast-json-stable-stringify: 2.1.0
       json-schema-traverse: 0.3.1
+
+  ajv@8.20.0:
+    dependencies:
+      fast-deep-equal: 3.1.3
+      fast-uri: 3.1.9
+      json-schema-traverse: 1.0.0
+      require-from-string: 2.0.2
 
   ansi-colors@3.2.4: {}
 
@@ -17826,6 +17914,8 @@ snapshots:
 
   fast-levenshtein@2.0.6: {}
 
+  fast-uri@3.1.9: {}
+
   fastestsmallesttextencoderdecoder@1.0.22: {}
 
   fastparse@1.1.2: {}
@@ -20376,6 +20466,8 @@ snapshots:
 
   json-schema-traverse@0.4.1: {}
 
+  json-schema-traverse@1.0.0: {}
+
   json-schema@0.4.0: {}
 
   json-stable-stringify-without-jsonify@1.0.1: {}
@@ -22556,6 +22648,8 @@ snapshots:
 
   require-directory@2.1.1: {}
 
+  require-from-string@2.0.2: {}
+
   require-main-filename@1.0.1: {}
 
   require-main-filename@2.0.0: {}
@@ -22820,7 +22914,7 @@ snapshots:
       minilog: 3.1.0
       startaudiocontext: 1.2.1
 
-  scratch-audio@https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/aba00cd02e36d95407effafa03f3678e4c669b30:
+  scratch-audio@https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/dc47bf3bc177289531ed8a4fb616fed895dc303a:
     dependencies:
       '@turbowarp/nanolog': 0.2.0
       '@turbowarp/startaudiocontext': 1.0.0
@@ -22882,12 +22976,12 @@ snapshots:
       jszip: 3.1.5
       pify: 4.0.1
 
-  scratch-parser@https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/fb65ba09d78ab6a0d19ce908d64b72d1a122312f:
+  scratch-parser@https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/f0d650c6d76106c792969bc8e402dd81d3afbeac:
     dependencies:
       '@turbowarp/json': 0.1.2
-      '@turbowarp/jszip': 3.12.0
-      '@turbowarp/sb3fix': 0.5.0
-      ajv: 6.3.0
+      '@turbowarp/jszip': 4.0.0
+      '@turbowarp/sb3fix': 0.6.0
+      ajv: 8.20.0
       pify: 4.0.1
 
   scratch-render-fonts@https://codeload.github.com/PenguinMod/penguinmod-render-fonts/tar.gz/4dda62c707f64505266aa62f7a6cc84f0e5812fd:
@@ -24151,6 +24245,15 @@ snapshots:
   tunnel-agent@0.6.0:
     dependencies:
       safe-buffer: 5.2.1
+
+  turbo@2.11.17:
+    optionalDependencies:
+      '@turbo/darwin-64': 2.11.17
+      '@turbo/darwin-arm64': 2.11.17
+      '@turbo/linux-64': 2.11.17
+      '@turbo/linux-arm64': 2.11.17
+      '@turbo/windows-64': 2.11.17
+      '@turbo/windows-arm64': 2.11.17
 
   tweetnacl@0.14.5: {}
 

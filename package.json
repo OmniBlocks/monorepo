@@ -19,7 +19,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
-    "@types/node": "^26.1.0"
+    "@types/node": "^26.1.0",
+    "turbo": "^2.11.17"
   },
   "dependencies": {
     "@turbowarp/scratch-storage": "2.0.0"

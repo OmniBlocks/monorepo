@@ -115,7 +115,6 @@ test('load', () => {
                 }
 
                 if (e instanceof Array) {
-                    /* global AggregateError */
                     // we must have >1 error, so report it as an AggregateError (supported in Node 15+)
                     e = new AggregateError(
                         e.flat(),

@@ -1,5 +1,3 @@
-/* eslint-env worker */
-
 const isNullResponse = require('./isNullResponse');
 const saferFetch = require('./safer-fetch');
 

@@ -22,7 +22,6 @@ const memoizedToString = (assetId, data) => {
     if (!Object.prototype.hasOwnProperty.call(memoizedStrings, assetId)) {
         if (typeof btoa === 'undefined') {
             // Use a library that does not need btoa to run.
-            /* eslint-disable-next-line global-require */
             const base64js = require('base64-js');
             memoizedStrings[assetId] = base64js.fromByteArray(data);
         } else {
@@ -60,7 +59,6 @@ const memoizedToString = (assetId, data) => {
 
 const assetIdCounts = {};
 
-/* globals FinalizationRegistry */
 const finalizationRegistry = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry(assetId => {
     const count = assetIdCounts[assetId];
     if (count === 1) {

@@ -6,7 +6,6 @@ let attempt = 0;
 const mockFetch = () => {
     attempt++;
     if (attempt === 1) {
-        // eslint-disable-next-line prefer-promise-reject-errors
         return Promise.reject('Intentional error for testing');
     }
     return Promise.resolve({

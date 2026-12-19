@@ -1,8 +1,6 @@
 const TextEncoder = require('util').TextEncoder;
-const crossFetch = require('cross-fetch');
 const knownAssets = require('./known-assets.js');
 
-const Headers = crossFetch.Headers;
 const successText = 'successful response';
 
 /**

@@ -44,6 +44,5 @@ const onMessage = ({data: job}) => {
         .then(checkCompleted);
 };
 
-// crossFetch means "fetch" is now always supported
 postMessage({support: {fetch: true}});
 self.addEventListener('message', onMessage);

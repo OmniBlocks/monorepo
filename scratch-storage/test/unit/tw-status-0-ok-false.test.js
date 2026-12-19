@@ -1,6 +1,5 @@
 const {test, mock} = require('node:test');
 const assert = require('node:assert/strict');
-const crossFetch = require('cross-fetch');
 
 
 const mockFetch = () => Promise.resolve({
@@ -9,7 +8,7 @@ const mockFetch = () => Promise.resolve({
     status: 0,
     arrayBuffer: () => Promise.resolve(new Uint8Array([10, 20, 30, 40]).buffer)
 });
-mock.method(crossFetch, 'fetch', mockFetch);
+mock.method(globalThis, 'fetch', mockFetch);
 
 const FetchTool = require('../../src/FetchTool');
 

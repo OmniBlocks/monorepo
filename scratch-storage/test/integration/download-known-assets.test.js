@@ -5,9 +5,8 @@ const crypto = require('crypto');
 const md5 = data => crypto.createHash('md5').update(data)
     .digest('hex');
 
-const crossFetch = require('cross-fetch');
 const {mockFetch} = require('../fixtures/mock-fetch.js');
-mock.method(crossFetch, 'fetch', mockFetch);
+mock.method(globalThis, 'fetch', mockFetch);
 
 const ScratchStorage = require('../../src/index.js');
 
@@ -77,7 +76,7 @@ const getTestAssets = storage => [
 ];
 
 const addWebStores = storage => {
-    // these `asset => ...` callbacks generate values specifically for the cross-fetch mock
+    // these `asset => ...` callbacks generate values specifically for the fetch mock
     // in the real world they would generate proper URIs
     storage.addWebStore(
         [storage.AssetType.Project],

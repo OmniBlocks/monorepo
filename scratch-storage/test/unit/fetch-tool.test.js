@@ -2,9 +2,8 @@ const {test, mock} = require('node:test');
 const assert = require('node:assert/strict');
 const TextDecoder = require('util').TextDecoder;
 
-const crossFetch = require('cross-fetch');
 const mockFetch = require('../fixtures/mock-fetch.js');
-mock.method(crossFetch, 'fetch', mockFetch.mockFetch);
+mock.method(globalThis, 'fetch', mockFetch.mockFetch);
 const FetchTool = require('../../src/FetchTool.js');
 
 test('send success returns response.text()', async () => {

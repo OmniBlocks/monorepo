@@ -1,9 +1,8 @@
 const {test, mock} = require('node:test');
 const assert = require('node:assert/strict');
-const crossFetch = require('cross-fetch');
 
 const mockFetch = () => Promise.reject(new Error('Intentional error for testing'));
-mock.method(crossFetch, 'fetch', mockFetch);
+mock.method(globalThis, 'fetch', mockFetch);
 
 const FetchTool = require('../../src/FetchTool');
 

@@ -18,6 +18,5 @@ jobs:
         with:
           node-version: 26
       - run: npm ci
-      - run: npm run webpack
       - run: npm test
       - run: npm publish

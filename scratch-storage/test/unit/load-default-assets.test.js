@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const md5 = data => crypto.createHash('md5').update(data)
     .digest('hex');
 
-const ScratchStorage = require('../../dist/node/scratch-storage');
+const ScratchStorage = require('../..');
 
 // Hash and file size of each default asset
 const knownSizes = {

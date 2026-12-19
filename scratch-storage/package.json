@@ -8,39 +8,24 @@
     "type": "git",
     "url": "https://github.com/TurboWarp/scratch-storage.git"
   },
-  "main": "./dist/node/scratch-storage.js",
-  "browser": "./dist/web/scratch-storage.js",
+  "main": "./src/index.js",
+  "files": [
+    "src/"
+  ],
   "scripts": {
-    "prepublishOnly": "npm run webpack",
-    "webpack": "webpack --progress --colors --bail",
     "test": "npm run test:lint && npm run test:unit && npm run test:integration",
     "test:lint": "eslint .",
     "test:integration": "node --test \"test/integration/*.test.js\"",
-    "test:unit": "node --test \"test/unit/*.test.js\"",
-    "watch": "webpack --progress --colors --watch"
+    "test:unit": "node --test \"test/unit/*.test.js\""
   },
   "dependencies": {
-    "@babel/runtime": "7.21.0",
     "@turbowarp/nanolog": "^0.2.0",
     "base64-js": "^1.5.1",
     "worker-loader": "^3.0.8"
   },
   "devDependencies": {
-    "@babel/core": "7.14.8",
-    "@babel/plugin-transform-runtime": "7.21.0",
-    "@babel/polyfill": "7.12.1",
-    "@babel/preset-env": "7.14.8",
     "@eslint/js": "10.0.1",
-    "babel-loader": "8.0.6",
     "eslint": "10.17.0",
-    "file-loader": "4.1.0",
-    "globals": "17.15.0",
-    "webpack": "4.47.0",
-    "webpack-cli": "3.1.2"
-  },
-  "overrides": {
-    "webpack@4.47.0": {
-      "terser-webpack-plugin": "^4.2.3"
-    }
+    "globals": "17.15.0"
   }
 }

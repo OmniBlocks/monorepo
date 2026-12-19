@@ -19,13 +19,10 @@ let fromCharCode = null;
 const memoizedStrings = {};
 
 const encodeBase64 = data => {
-    if (typeof btoa === 'undefined') {
-        // Use a library that does not need btoa to run.
-        const base64js = require('base64-js');
-        return base64js.fromByteArray(data);
+    if (typeof data.toBase64 === 'function') {
+        return data.toBase64();
     }
-    // Native btoa is faster than javascript translation. Use js to
-    // create a "binary" string and btoa to encode it.
+
     if (fromCharCode === null) {
         // Cache the first 256 characters for input byte values.
         fromCharCode = new Array(256);

@@ -4,9 +4,10 @@ const ScratchStorage = require('../../src/index');
 
 test('Asset.encodeDataURI caches full data URI per assetType and assetId', t => {
     const storage = new ScratchStorage();
-    const btoaMock = t.mock.method(globalThis, 'btoa');
-
     const data = new TextEncoder().encode('hello world');
+    const encode = typeof data.toBase64 === 'function' ?
+        t.mock.method(data, 'toBase64') :
+        t.mock.method(globalThis, 'btoa');
     const asset1 = new storage.Asset(
         storage.AssetType.ImageBitmap,
         'test-encode-uri-1',
@@ -34,18 +35,26 @@ test('Asset.encodeDataURI caches full data URI per assetType and assetId', t => 
     assert.strictEqual(uri2, uri1);
     assert.strictEqual(uri3, uri1);
     assert.strictEqual(uri4, uri1);
-    assert.strictEqual(btoaMock.mock.callCount(), 1);
+    assert.strictEqual(encode.mock.callCount(), 1);
 
     // Same assetId with a different assetType does not collide
     const svgUri = svgAsset.encodeDataURI();
     assert.strictEqual(svgUri, 'data:image/svg+xml;base64,aGVsbG8gd29ybGQ=');
-    assert.strictEqual(btoaMock.mock.callCount(), 2);
+    assert.strictEqual(encode.mock.callCount(), 2);
 
     // Explicit custom contentType override still works
     assert.strictEqual(
         asset1.encodeDataURI('application/octet-stream'),
         'data:application/octet-stream;base64,aGVsbG8gd29ybGQ='
     );
+});
+
+test('Asset.encodeDataURI falls back to btoa across chunk boundaries', () => {
+    const storage = new ScratchStorage();
+    const data = Uint8Array.from({length: 32767}, (_, i) => i);
+    data.toBase64 = undefined;
+    const asset = new storage.Asset(storage.AssetType.ImageBitmap, null, storage.DataFormat.PNG, data);
+    assert.strictEqual(asset.encodeDataURI(), `data:image/png;base64,${Buffer.from(data).toString('base64')}`);
 });
 
 test('Asset.encodeDataURI updates when setData generates a new assetId', () => {

@@ -33,7 +33,7 @@ class PrivateFetchWorkerTool {
 
         try {
             if (this.isGetSupported) {
-                const FetchWorker = require('worker-loader?{"inline":true,"fallback":true}!./FetchWorkerTool.worker');
+                const FetchWorker = require('worker-loader?{"inline":"fallback","esModule":false}!./FetchWorkerTool.worker');
 
                 const worker = new FetchWorker();
 

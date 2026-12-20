@@ -350,6 +350,19 @@ module.exports = [
                             from: 'src/lib/libraries/*.json',
                             to: 'libraries',
                             flatten: true
+                        },
+                        {
+                            /* OB:
+                            not a webpack plugin, but the logic for copying files is already
+                            here, so might as well use this to copy extensions from monorepo
+
+                            */
+                           from: '../extensions/build',
+                           to: 'extensions'
+                        },
+                        {
+                            from: '../extensions/build-l10n',
+                            to: 'extensions'
                         }
                     ]
                 })

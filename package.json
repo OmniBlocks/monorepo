@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "pnpm --recursive --stream run build"
+    "build": "pnpm turbo run build"
   },
   "keywords": [],
   "author": "",

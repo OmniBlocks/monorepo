@@ -9,8 +9,6 @@ overrides:
   webpack-cli: 3.3.12
   cheerio: 1.0.0-rc.12
 
-packageExtensionsChecksum: sha256-NwDPjx3Ll5wCJnm9XURPQh0pj8NJAjWJgBuN3xtW+40=
-
 importers:
 
   .:
@@ -409,6 +407,9 @@ importers:
       '@playwright/test':
         specifier: ^1.57.0
         version: 1.62.1
+      ajv:
+        specifier: ^8.20.0
+        version: 8.20.0
       babel-core:
         specifier: 7.0.0-bridge.0
         version: 7.0.0-bridge.0(@babel/core@7.29.7)

@@ -1,4 +1,28 @@
-<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google" value="notranslate"><meta name="description" content="OmniBlocks is a beta Multi-Language IDE for creating projects with code, paint, sound, and music editing capabilities. Based on Scratch 3 with enhanced features."/><meta name="theme-color" content="#59C0C0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="OmniBlocks"><meta name="mobile-web-app-capable" content="yes"><meta name="application-name" content="OmniBlocks"><title>OmniBlocks - The Ultimate MultiLanguage IDE</title><link rel="apple-touch-icon" href="images/apple-touch-icon.png"><link rel="icon" type="image/x-icon" sizes="32x32" href="favicon.ico"><link rel="icon" type="image/png" sizes="192x192" href="images/192.png"><link rel="manifest" href="manifest.webmanifest"><style>/* CSS Variables for theme consistency */
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="google" value="notranslate">
+    <meta name="description" content="OmniBlocks is a beta Multi-Language IDE for creating projects with code, paint, sound, and music editing capabilities. Based on Scratch 3 with enhanced features." />
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#59C0C0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="OmniBlocks">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="OmniBlocks">
+    
+    <title>OmniBlocks - The Ultimate MultiLanguage IDE</title>
+    
+    <!-- Icons and Manifest -->
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="icon" type="image/x-icon" sizes="32x32" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="192x192" href="images/192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <style>
+      /* CSS Variables for theme consistency */
       :root {
         --offline-ui-bg: var(--menu-bar-background, #333);
         --offline-text: var(--text-primary, #fff);
@@ -122,7 +146,40 @@
         margin-left: 10px;
         cursor: pointer;
         font-weight: bold;
-      }</style></head><body><div id="offline-indicator" class="offline-indicator"><span id="offline-text">Offline</span></div><div id="update-notification" class="update-notification"><span>A new version is available!</span> <button onclick="window.location.reload()">Update</button></div><noscript><div class="splash-screen"><div><h1>OmniBlocks requires JavaScript</h1><p>Consider using <a href="https://desktop.turbowarp.org/">TurboWarp Desktop</a> if you are afraid of remote JavaScript.</p></div></div></noscript><div class="splash-screen spash-waiting-for-js" hidden><div class="splash-spinner"></div><div class="splash-error-title" hidden>Something went wrong. <a href="https://scratch.mit.edu/users/scratchcode1_2_3/#comments" target="_blank" rel="noreferrer">Please report</a> with the information below.</div><div class="splash-errors" hidden></div><button class="splash-reset" hidden>Click here to reset caches (can fix some errors)</button></div><script>(function () {
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Offline/Online Indicator -->
+    <div id="offline-indicator" class="offline-indicator">
+      <span id="offline-text">Offline</span>
+    </div>
+    
+    <!-- Update Notification -->
+    <div id="update-notification" class="update-notification">
+      <span>A new version is available!</span>
+      <button onclick="window.location.reload()">Update</button>
+    </div>
+    
+    <noscript>
+      <div class="splash-screen">
+        <div>
+          <h1>OmniBlocks requires JavaScript</h1>
+          <p>Consider using <a href="https://desktop.turbowarp.org/">TurboWarp Desktop</a> if you are afraid of remote JavaScript.</p>
+        </div>
+      </div>
+    </noscript>
+
+    <div class="splash-screen spash-waiting-for-js" hidden>
+      <div class="splash-spinner"></div>
+
+      <div class="splash-error-title" hidden>Something went wrong. <a href="https://scratch.mit.edu/users/scratchcode1_2_3/#comments" target="_blank" rel="noreferrer">Please report</a> with the information below.</div>
+      <div class="splash-errors" hidden></div>
+      <button class="splash-reset" hidden>Click here to reset caches (can fix some errors)</button>
+    </div>
+
+    <script>
+     (function () {
   const blockedSignatures = [
     "bytespider",
     "amazonbot",
@@ -304,4 +361,9 @@ function setupSecretRedirect(secretWord, redirectUrl) {
   }
 
   // Hardcoded example:
-  setupSecretRedirect('tedd', 'https://omniblocks.org/rhys.html');</script><div id="app"></div><script src="js/pentapod/vendors~addon-settings~credits~editor~embed~fullscreen~player.601039698b85d263d7fc.js"></script><script src="js/pentapod/vendors~editor~embed~fullscreen~player.8acae4fe59946ed75c3d.js"></script><script src="js/pentapod/addon-settings~addons~editor~fullscreen~player.55b068690757a949b8d4.js"></script><script src="js/pentapod/addon-settings~editor~embed~fullscreen~player.ec04b0fee4b952bf7097.js"></script><script src="js/pentapod/fullscreen.b05bd0fc675bad9180d6.js"></script></body></html>
+  setupSecretRedirect('tedd', 'https://omniblocks.org/rhys.html');
+    </script>
+
+    <div id="app"></div>
+  <script src="js/vendors~addon-settings~credits~editor~embed~fullscreen~player.js"></script><script src="js/vendors~editor~embed~fullscreen~player.js"></script><script src="js/addon-settings~addons~editor~fullscreen~player.js"></script><script src="js/addon-settings~editor~embed~fullscreen~player.js"></script><script src="js/fullscreen.js"></script></body>
+</html>

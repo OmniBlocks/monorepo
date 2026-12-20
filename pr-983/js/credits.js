@@ -239,7 +239,7 @@ module.exports = {
   APP_NAME: 'OmniBlocks',
   // the name of the mod
   APP_VERSION: "0.6.0-alpha" || false,
-  FULL_VERSION: "0.6.0a+dev+20Dec26-1749+add-turborepo+browser" || false
+  FULL_VERSION: "0.6.0a+dev+20Dec26-2314+add-turborepo+browser" || false
 };
 
 /***/ }),

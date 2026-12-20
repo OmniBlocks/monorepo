@@ -9,3 +9,11 @@ onlyBuiltDependencies:
   - es5-ext
   - fsevents
   - playwright-chromium
+
+packageExtensions:
+  scratch-parser:
+    dependencies:
+      ajv: "^8.17.0"
+  "@turbowarp/scratch-parser":
+    dependencies:
+      ajv: "^8.17.0"

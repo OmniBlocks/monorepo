@@ -28,4 +28,4 @@ if (await folderExists(outputDirectory)) {
   console.log(styleText("red", "The output directory does not exist! Something must have gone wrong during building process."))
 }
 await build.exportL10N(l10nOutput);
-console.log(`Exported L10N to ${l10nOutput},`);
+console.log(`Exported L10N to ${l10nOutput}`);

@@ -88,7 +88,7 @@ const base = {
     module: {
         rules: [
             {
-                test: /\.jsx?$/,
+                test: /\.(?:m?jsx?|cjs)$/,
                 loader: 'babel-loader',
                 include: [
                     path.resolve(__dirname, 'src'),
@@ -99,7 +99,10 @@ const base = {
                     // built-in parser can't read; transpile them down like our own source.
                     /node_modules[\\/]vscode-jsonrpc/,
                     /node_modules[\\/]vscode-languageserver-protocol/,
-                    /node_modules[\\/]vscode-languageserver-types/
+                    /node_modules[\\/]vscode-languageserver-types/,
+                    /song-editor/,
+                    /node_modules[\\/]song-editor/,
+                    path.resolve(__dirname, '../song-editor')
                 ],
                 options: {
                     // Explicitly disable babelrc so we don't catch various config
@@ -347,6 +350,19 @@ module.exports = [
                             from: 'src/lib/libraries/*.json',
                             to: 'libraries',
                             flatten: true
+                        },
+                        {
+                            /* OB:
+                            not a webpack plugin, but the logic for copying files is already
+                            here, so might as well use this to copy extensions from monorepo
+
+                            */
+                           from: '../extensions/build',
+                           to: 'extensions'
+                        },
+                        {
+                            from: '../extensions/build-l10n',
+                            to: 'extensions'
                         }
                     ]
                 })

@@ -94,18 +94,30 @@ const FENCE_WIDTH = 15;
 let _TextWrapper;
 const lazilyLoadTextWrapper = () => {
     if (!_TextWrapper) {
-        // eslint-disable-next-line global-require
         _TextWrapper = require('./util/text-wrapper');
     }
     return _TextWrapper;
 };
 
+const RENDERER_CSS = `.scratch-render-overlays {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+.scratch-render-overlays > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+`;
+
 let _stylesheet;
 const loadStyles = () => {
     if (!_stylesheet) {
         _stylesheet = document.createElement('style');
-        // eslint-disable-next-line global-require
-        _stylesheet.textContent = require('!raw-loader!./renderer.css');
+        _stylesheet.textContent = RENDERER_CSS;
         _stylesheet.className = 'scratch-render-styles';
         document.head.appendChild(_stylesheet);
     }

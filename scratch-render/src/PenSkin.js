@@ -97,8 +97,6 @@ class PenSkin extends Skin {
         this.attribute_glbuffer = gl.createBuffer();
         this.attribute_index = 0;
         this.attribute_data = new Float32Array(PEN_ATTRIBUTE_BUFFER_SIZE);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.attribute_glbuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, this.attribute_data.length * 4, gl.STREAM_DRAW);
 
         if (gl.drawArraysInstanced) {
             // WebGL2 has native instanced rendering
@@ -184,7 +182,6 @@ class PenSkin extends Skin {
      * @param {Array<number>} scale The X and Y scaling factors to be used, as percentages of this skin's "native" size.
      * @return {WebGLTexture} The GL texture representation of this skin when drawing at the given size.
      */
-    // eslint-disable-next-line no-unused-vars
     getTexture (scale) {
         return this._texture;
     }
@@ -408,7 +405,15 @@ class PenSkin extends Skin {
         const gl = this._renderer.gl;
 
         gl.bindBuffer(gl.ARRAY_BUFFER, this.attribute_glbuffer);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(this.attribute_data.buffer, 0, this.attribute_index));
+        // It might seem temping to use subData. Don't fall for it. subData tries to reuse the same memory
+        // rather than allocating a new buffer. Again, that might sound like a good idea but it's a trap.
+        // If that memory is still being used - which is common for projects that rapidly switch between
+        // pen lines and stamps - then reuse cripples performance because it can force a synchronization.
+        gl.bufferData(
+            gl.ARRAY_BUFFER,
+            new Float32Array(this.attribute_data.buffer, 0, this.attribute_index),
+            gl.STREAM_DRAW
+        );
 
         gl.enableVertexAttribArray(this.a_lineColor_loc);
         gl.vertexAttribPointer(

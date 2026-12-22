@@ -14,7 +14,7 @@
     "src/"
   ],
   "scripts": {
-    "webpack": "webpack --progress",
+    "webpack": "webpack --progress ",
     "docs": "jsdoc -c .jsdoc.json",
     "start": "webpack serve --config-name playground",
     "test": "npm run test:lint && npm run webpack && npm run test:unit && npm run test:integration",
@@ -25,14 +25,14 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@turbowarp/scratch-storage": "github:TurboWarp/scratch-storage#develop",
+    "scratch-storage": "workspace:*",
     "copy-webpack-plugin": "^14.0.0",
     "docdash": "2.0.2",
     "eslint": "10.17.0",
     "globals": "17.15.0",
     "jsdoc": "4.0.5",
     "playwright": "1.66.1",
-    "scratch-vm": "github:TurboWarp/scratch-vm#develop",
+    "scratch-vm": "workspace:*",
     "webpack": "^5.114.1",
     "webpack-cli": "^7.3.3",
     "webpack-dev-server": "^6.4.1"

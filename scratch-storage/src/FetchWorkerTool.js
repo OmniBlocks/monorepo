@@ -33,8 +33,7 @@ class PrivateFetchWorkerTool {
 
         try {
             if (this.isGetSupported) {
-                // eslint-disable-next-line global-require
-                const FetchWorker = require('worker-loader?{"inline":true,"fallback":true}!./FetchWorkerTool.worker');
+                const FetchWorker = require('worker-loader?{"inline":"fallback","esModule":false}!./FetchWorkerTool.worker');
 
                 const worker = new FetchWorker();
 
@@ -110,7 +109,6 @@ class PrivateFetchWorkerTool {
                 reject
             };
         })
-            /* eslint no-confusing-arrow: ["error", {"allowParens": true}] */
             .then(body => (body ? new Uint8Array(body) : null));
     }
 

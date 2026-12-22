@@ -1,16 +1,17 @@
-const md5 = require('js-md5');
+const md5 = require('./md5');
 
 const Asset = require('./Asset');
 const AssetType = require('./AssetType');
 const DataFormat = require('./DataFormat');
 const Helper = require('./Helper');
+const builtins = require('./builtins');
 
 /**
  * @typedef {object} BuiltinAssetRecord
  * @property {AssetType} type - The type of the asset.
  * @property {DataFormat} format - The format of the asset's data.
  * @property {?string} id - The asset's unique ID.
- * @property {Buffer} data - The asset's data.
+ * @property {Uint8Array} data - The asset's data.
  */
 
 /**
@@ -21,25 +22,19 @@ const DefaultAssets = [
         type: AssetType.ImageBitmap,
         format: DataFormat.PNG,
         id: null,
-        data: Buffer.from(
-            require('./builtins/defaultBitmap.png') // eslint-disable-line global-require
-        )
+        data: builtins.defaultBitmap
     },
     {
         type: AssetType.Sound,
         format: DataFormat.WAV,
         id: null,
-        data: Buffer.from(
-            require('./builtins/defaultSound.wav') // eslint-disable-line global-require
-        )
+        data: builtins.defaultSound
     },
     {
         type: AssetType.ImageVector,
         format: DataFormat.SVG,
         id: null,
-        data: Buffer.from(
-            require('./builtins/defaultVector.svg') // eslint-disable-line global-require
-        )
+        data: builtins.defaultVector
     }
 ];
 

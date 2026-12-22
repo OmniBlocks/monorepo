@@ -1,16 +1,16 @@
 // @ts-check
 
 const {StackOpcode, InputOpcode, InputType} = require('./enums.js');
-const log = require('../util/log');
 
-// These imports are used by jsdoc comments but eslint doesn't know that
+// Some of these imports are only used by jsdoc comments but eslint doesn't know that
 /* eslint-disable no-unused-vars */
 const {
     IntermediateStack,
     IntermediateInput,
     IntermediateScript,
     IntermediateRepresentation,
-    IntermediateStackBlock
+    IntermediateStackBlock,
+    VariableToInline
 } = require('./intermediate');
 /* eslint-enable no-unused-vars */
 
@@ -18,13 +18,21 @@ class TypeState {
     constructor () {
         /** @type {Object.<string, InputType | 0>}*/
         this.variables = Object.create(null);
+
+        /**
+         * True if variables missing from `variables` must be assumed to have been changed
+         * arbitrarily.
+         * @type {boolean}
+         */
+        this.cleared = false;
     }
 
     /**
      * @returns {boolean}
      */
     clear () {
-        let modified = false;
+        let modified = !this.cleared;
+        this.cleared = true;
         for (const varId in this.variables) {
             if (this.variables[varId] !== InputType.ANY) {
                 modified = true;
@@ -44,6 +52,7 @@ class TypeState {
         for (const varId in this.variables) {
             clone.variables[varId] = this.variables[varId];
         }
+        clone.cleared = this.cleared;
         return clone;
     }
 
@@ -54,7 +63,9 @@ class TypeState {
      * @private
      */
     mutate (other, stateMutator) {
-        let modified = false;
+        const cleared = this.cleared || other.cleared;
+        let modified = cleared !== this.cleared;
+        this.cleared = cleared;
         for (const varId in other.variables) {
             const newValue = stateMutator(varId);
             if (newValue !== this.variables[varId]) {
@@ -95,6 +106,7 @@ class TypeState {
         return this.mutate(other, varId => {
             const otherType = other.variables[varId];
             if (otherType) return otherType;
+            if (other.cleared) return InputType.ANY;
             return this.variables[varId] ?? InputType.ANY;
         });
     }
@@ -587,7 +599,6 @@ class IROptimizer {
             break;
         case StackOpcode.CONTROL_WHILE:
         case StackOpcode.CONTROL_FOR:
-            modified = this.analyzeInputs(inputs, state) || modified;
             modified = this.analyzeLoopedStack(inputs.do, state, stackBlock, true) || modified;
             break;
         case StackOpcode.CONTROL_REPEAT:
@@ -690,32 +701,29 @@ class IROptimizer {
             if (willReevaluateInputs) {
                 modified = this.analyzeInputs(block.inputs, state) || modified;
             }
+            if (block.opcode === StackOpcode.CONTROL_FOR) {
+                state.setVariableType(block.inputs.variable, InputType.NUMBER_POS_INT);
+            }
             block.entryState = state.clone();
             block.exitState = state.clone();
             return this.analyzeStack(stack, state) || modified;
         }
 
-        let iterations = 0;
+        const conditionState = state.clone();
         let keepLooping;
         do {
-            // If we are stuck in an apparent infinite loop, give up and assume the worst.
-            if (iterations > 10000) {
-                log.error('analyzeLoopedStack stuck in likely infinite loop; quitting', block, state);
-                modified = state.clear();
-                block.entryState = state.clone();
-                block.exitState = state.clone();
-                modified = this.analyzeInputs(block.inputs, state) || modified;
-                return this.analyzeStack(stack, state) || modified;
-            }
-            iterations++;
-
-            const newState = state.clone();
-            modified = this.analyzeStack(stack, newState) || modified;
-            modified = (keepLooping = state.or(newState)) || modified;
-
+            state.overwrite(conditionState);
             if (willReevaluateInputs) {
                 modified = this.analyzeInputs(block.inputs, state) || modified;
             }
+
+            const bodyState = state.clone();
+            if (block.opcode === StackOpcode.CONTROL_FOR) {
+                bodyState.setVariableType(block.inputs.variable, InputType.NUMBER_POS_INT);
+            }
+            modified = this.analyzeStack(stack, bodyState) || modified;
+            keepLooping = conditionState.or(bodyState);
+            modified = keepLooping || modified;
         } while (keepLooping);
         block.entryState = state.clone();
         return modified;
@@ -833,6 +841,101 @@ class IROptimizer {
     }
 
     /**
+     * Find the scalar variables used in part of a loop, if any.
+     * @param {*} node
+     * @param {Map<string, VariableToInline>} variables Maps currently-found inline variables by ID to meta.
+     * @returns {boolean} false if not eligible for inlining, otherwise true.
+     * @private
+     */
+    findVariablesToInline (node, variables) {
+        if (node instanceof IntermediateStack) {
+            for (const stackBlock of node.blocks) {
+                if (!this.findVariablesToInline(stackBlock, variables)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        if (!(node instanceof IntermediateStackBlock || node instanceof IntermediateInput)) {
+            return true;
+        }
+
+        if (node.yields) {
+            // We might exit - not eligible
+            return false;
+        }
+
+        const inputs = node.inputs;
+        switch (node.opcode) {
+        case InputOpcode.PROCEDURE_CALL:
+        case InputOpcode.SENSING_OF:
+        case InputOpcode.SENSING_OF_VAR:
+        case StackOpcode.CONTROL_CLONE_CREATE:
+        case StackOpcode.CONTROL_CLONE_DELETE:
+        case StackOpcode.CONTROL_STOP_ALL:
+        case StackOpcode.CONTROL_STOP_SCRIPT:
+        case StackOpcode.PROCEDURE_CALL:
+        case StackOpcode.PROCEDURE_RETURN:
+            // We might exit - not eligible
+            return false;
+        case InputOpcode.VAR_GET:
+            if (!variables.has(inputs.variable.id)) {
+                variables.set(inputs.variable.id, new VariableToInline(inputs.variable, false));
+            }
+            break;
+        case StackOpcode.CONTROL_FOR:
+        case StackOpcode.VAR_SET:
+            variables.set(inputs.variable.id, new VariableToInline(inputs.variable, true));
+            break;
+        }
+
+        for (const inputKey in inputs) {
+            if (!this.findVariablesToInline(inputs[inputKey], variables)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Search for any blocks eligible for variable inlining.
+     * @param {IntermediateStack?} stack
+     * @private
+     */
+    setVariablesToInline (stack) {
+        if (!stack) return;
+
+        for (const stackBlock of stack.blocks) {
+            const inputs = stackBlock.inputs;
+            switch (stackBlock.opcode) {
+            case StackOpcode.CONTROL_FOR:
+            case StackOpcode.CONTROL_REPEAT:
+            case StackOpcode.CONTROL_WHILE: {
+                const variables = new Map();
+                if (this.findVariablesToInline(stackBlock, variables)) {
+                    stackBlock.variablesToInline = [...variables.values()];
+                } else {
+                    this.setVariablesToInline(inputs.do);
+                }
+                break;
+            }
+
+            case StackOpcode.CONTROL_IF_ELSE:
+                this.setVariablesToInline(inputs.whenTrue);
+                this.setVariablesToInline(inputs.whenFalse);
+                break;
+
+            case StackOpcode.COMPATIBILITY_LAYER:
+                for (const substack of Object.values(inputs.substacks)) {
+                    this.setVariablesToInline(substack);
+                }
+                break;
+            }
+        }
+    }
+
+    /**
      * @param {IntermediateScript} script
      * @param {Set<string>} alreadyOptimized
      * @private
@@ -857,6 +960,10 @@ class IROptimizer {
         script.cachedAnalysisEndState = this.exitState;
 
         this.optimizeStack(script.stack, new TypeState());
+
+        if (script.isWarp && !script.warpTimer) {
+            this.setVariablesToInline(script.stack);
+        }
     }
 
     optimize () {

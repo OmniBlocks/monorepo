@@ -1157,6 +1157,9 @@ class Runtime extends EventEmitter {
 
         this._fillExtensionCategory(categoryInfo, extensionInfo);
 
+        // Compiled scripts might want to use these new blocks.
+        this.resetAllCaches();
+
         for (const fieldTypeName in categoryInfo.customFieldTypes) {
             if (Object.prototype.hasOwnProperty.call(extensionInfo.customFieldTypes, fieldTypeName)) {
                 const fieldTypeInfo = categoryInfo.customFieldTypes[fieldTypeName];
@@ -2504,6 +2507,10 @@ class Runtime extends EventEmitter {
         if (target.isStage && !this._stageTarget) {
             this._stageTarget = target;
         }
+        if (target.isOriginal) {
+            // Compiled scripts may have outdated cross-target references.
+            this.resetAllCaches();
+        }
     }
 
     /**
@@ -2574,6 +2581,10 @@ class Runtime extends EventEmitter {
         });
         if (this._stageTarget === disposingTarget) {
             this._stageTarget = null;
+        }
+        if (disposingTarget.isOriginal) {
+            // Compiled scripts may have outdated cross-target references.
+            this.resetAllCaches();
         }
     }
 
@@ -3534,6 +3545,8 @@ class Runtime extends EventEmitter {
         const variable = Variable.create(optVarId || uid(), newName, varType);
         const stage = this.getTargetForStage();
         stage.variables[variable.id] = variable;
+        // Compiled scripts might want to use this new variable.
+        this.resetAllCaches();
         return variable;
     }
 

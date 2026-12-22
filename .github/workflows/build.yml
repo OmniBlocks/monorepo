@@ -24,19 +24,18 @@ jobs:
 
       - name: Setup Monorepo
         uses: ./.github/actions/setup-monorepo
+        
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: "pnpm"
 
       - name: Build packages (Node 20)
         run: |
-          pnpm --recursive run --if-present prepublish
-          pnpm --recursive run --if-present prepublishOnly
-          pnpm --filter "!extensions" --recursive run --if-present build
+          pnpm build
         shell: bash
 
-      - name: Setup Node.js 22 for extensions
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "pnpm"
 
       - name: Build extensions
         run: |

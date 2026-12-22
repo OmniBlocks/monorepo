@@ -502,7 +502,10 @@ const convertToBitmap = function (clearSelectedItems, onUpdateImage, optFontInli
     // sharkpool here -- this might fix/help it, not 100%
     svg.setAttribute('text-rendering', 'geometricPrecision');
 
+<<<<<<< HEAD
     /* TODO: work out if this is actually necessary
+=======
+>>>>>>> origin/dx
     const customFontCSS = generateCustomFontsCSS();
     if (customFontCSS) {
         let defs = svg.querySelector('defs');
@@ -516,7 +519,10 @@ const convertToBitmap = function (clearSelectedItems, onUpdateImage, optFontInli
         style.innerHTML = customFontCSS;
         defs.appendChild(style);
     }
+<<<<<<< HEAD
     */
+=======
+>>>>>>> origin/dx
 
     let svgString = (new XMLSerializer()).serializeToString(svg);
     if (optFontInlineFn) {
@@ -588,7 +594,7 @@ const matchesColor_ = function (x, y, imageData, oldColor) {
         imageData.data[index + 0] === oldColor[0] &&
         imageData.data[index + 1] === oldColor[1] &&
         imageData.data[index + 2] === oldColor[2] &&
-        imageData.data[index + 3 ] === oldColor[3]
+        imageData.data[index + 3] === oldColor[3]
     );
 };
 

@@ -3,12 +3,19 @@ import log from '../../log/log';
 import BroadBrushHelper from './broad-brush-helper';
 import SpeedTaper from './speed-taper';
 import SegmentBrushHelper from './segment-brush-helper';
+<<<<<<< HEAD
 import {MIXED, styleCursorPreview} from '../../helper/style-path';
 import {clearSelection, getItems} from '../../helper/selection';
 import {getGuideLayer, setGuideItem} from '../../helper/layer';
 import {isCompoundPathChild} from '../compound-path';
 import {getPenPressure} from '../../lib/pen';
 import BrushShapes from '../../lib/brush-shapes';
+=======
+import { MIXED, styleCursorPreview } from '../../helper/style-path';
+import { clearSelection, getItems } from '../../helper/selection';
+import { getGuideLayer, setGuideItem } from '../../helper/layer';
+import { isCompoundPathChild } from '../compound-path';
+>>>>>>> origin/dx
 
 /**
  * Shared code for the brush and eraser mode. Adds functions on the paper tool object
@@ -45,7 +52,11 @@ class Blobbiness {
         this.strokeColor = null;
         this.brushSize = null;
         this.fillColor = null;
+<<<<<<< HEAD
         this.brushShape = BrushShapes.CIRCLE;
+=======
+        this.brushShape = "CIRCLE";
+>>>>>>> origin/dx
     }
 
     /**
@@ -114,12 +125,21 @@ class Blobbiness {
             const pressureOptions = blob.getPressureOptions();
             if (blob.options.brushSize < Blobbiness.THRESHOLD) {
                 blob.brush = Blobbiness.BROAD;
+<<<<<<< HEAD
                 blob.broadBrushHelper.brushShape = blob.brushShape;
                 blob.broadBrushHelper.onBroadMouseDown(event, blob.tool, pressureOptions);
             } else {
                 blob.brush = Blobbiness.SEGMENT;
                 blob.segmentBrushHelper.brushShape = blob.brushShape;
                 blob.segmentBrushHelper.onSegmentMouseDown(event, blob.tool, pressureOptions);
+=======
+                blob.broadBrushHelper.isSquareBrush = blob.brushShape === "SQUARE";
+                blob.broadBrushHelper.onBroadMouseDown(event, blob.tool, blob.options);
+            } else {
+                blob.brush = Blobbiness.SEGMENT;
+                blob.segmentBrushHelper.isSquareBrush = blob.brushShape === "SQUARE";
+                blob.segmentBrushHelper.onSegmentMouseDown(event, blob.tool, blob.options);
+>>>>>>> origin/dx
             }
             blob.cursorPreview.bringToFront();
             blob.cursorPreview.position = event.point;
@@ -174,6 +194,7 @@ class Blobbiness {
         this.tool.activate();
     }
 
+<<<<<<< HEAD
     /**
      * Returns the drawing options to use for the current event, scaling the brush
      * size down by how hard the pen is pressed when drawing with a real stylus,
@@ -209,6 +230,9 @@ class Blobbiness {
     }
 
     resizeCursorIfNeeded (point) {
+=======
+    resizeCursorIfNeeded(point) {
+>>>>>>> origin/dx
         if (!this.options) {
             return;
         }
@@ -221,7 +245,11 @@ class Blobbiness {
             this.brushSize === this.options.brushSize &&
             this.fillColor === this.options.fillColor &&
             this.strokeColor === this.options.strokeColor &&
+<<<<<<< HEAD
             this.brushShape === this.options.brushShape &&
+=======
+            this.brushShape === this.options.brushType &&
+>>>>>>> origin/dx
             this.cursorPreviewLastPoint.equals(point)) {
             return;
         }
@@ -244,8 +272,13 @@ class Blobbiness {
         if (this.options.brushSize) this.brushSize = this.options.brushSize;
         this.fillColor = this.options.fillColor;
         this.strokeColor = this.options.strokeColor;
+<<<<<<< HEAD
         this.brushShape = this.options.brushShape;
         if (this.brushShape === BrushShapes.SQUARE) this.cursorPreview.radius = 0;
+=======
+        this.brushShape = this.options.brushType;
+        if (this.brushShape === "SQUARE") this.cursorPreview.radius = 0;
+>>>>>>> origin/dx
         else this.cursorPreview.radius = this.options.brushSize / 2;
         styleCursorPreview(this.cursorPreview, this.options);
     }

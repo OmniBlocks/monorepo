@@ -14,9 +14,16 @@ import {MIXED} from '../../helper/style-path';
 import eyeDropperIcon from './icons/eye-dropper.svg';
 import noFillIcon from '../color-button/no-fill.svg';
 import mixedFillIcon from '../color-button/mixed-fill.svg';
+<<<<<<< HEAD
 import fillLinearIcon from '!../../tw-recolor/build!./icons/fill-linear-enabled.svg';
 import fillRadialIcon from '!../../tw-recolor/build!./icons/fill-radial-enabled.svg';
 import fillSolidIcon from '!../../tw-recolor/build!./icons/fill-solid-enabled.svg';
+=======
+import fillHorzGradientIcon from '!../../tw-recolor/build!./icons/fill-horz-gradient-enabled.svg';
+import fillRadialIcon from '!../../tw-recolor/build!./icons/fill-radial-enabled.svg';
+import fillSolidIcon from '!../../tw-recolor/build!./icons/fill-solid-enabled.svg';
+import fillVertGradientIcon from '!../../tw-recolor/build!./icons/fill-vert-gradient-enabled.svg';
+>>>>>>> origin/dx
 import swapIcon from '!../../tw-recolor/build!./icons/swap.svg';
 import Modes from '../../lib/modes';
 import alphaBackground from './alpha.png';
@@ -25,7 +32,10 @@ import Input from '../forms/input.jsx';
 import {makeAlphaComponent} from '../../lib/tw-color-utils';
 import TWColorReadout from '../tw-color-readout/tw-color-readout.jsx';
 import TWRenderRecoloredImage from '../../tw-recolor/render.jsx';
+<<<<<<< HEAD
 import SimpleDial from '../simple-dial/simple-dial.jsx';
+=======
+>>>>>>> origin/dx
 
 const BufferedInput = BufferedInputHOC(Input);
 
@@ -115,6 +125,20 @@ class ColorPickerComponent extends React.Component {
                                     height={20}
                                 />
                                 <TWRenderRecoloredImage
+<<<<<<< HEAD
+=======
+                                    className={classNames({
+                                        [styles.inactiveGradient]: this.props.gradientType !== GradientTypes.VERTICAL,
+                                        [styles.clickable]: true
+                                    })}
+                                    draggable={false}
+                                    src={fillVertGradientIcon}
+                                    onClick={this.props.onChangeGradientTypeVertical}
+                                    width={20}
+                                    height={20}
+                                />
+                                <TWRenderRecoloredImage
+>>>>>>> origin/dx
                                     className={classNames({
                                         [styles.inactiveGradient]: this.props.gradientType !== GradientTypes.RADIAL,
                                         [styles.clickable]: true

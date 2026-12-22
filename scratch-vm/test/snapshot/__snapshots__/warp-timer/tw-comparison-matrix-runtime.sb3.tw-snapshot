@@ -1,0 +1,98 @@
+// TW Snapshot
+// Input SHA-256: 698b7a46d7ae7b0ea802888a6515a629f9a13721cae399629902031b0aa9c633
+
+// Sprite1 script
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function* genXYZ () {
+runtime.ext_scratch3_looks._say("plan 0", target);
+yield* b0();
+runtime.ext_scratch3_looks._say("end", target);
+retire(); return;
+});
+var b0 = getProcedure("Wrun test");
+})
+
+// Sprite1 Wrun test
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function* genXYZ_run_test () {
+let t;
+b0();
+b1.value = 0;
+b2.value = 0;
+for (var a0 = b3.value.length; a0 > 0; a0--) {
+b2.value = (((t = +b2.value) === t ? t : 0) + 1);
+b4.value = 0;
+for (var a1 = b3.value.length; a1 > 0; a1--) {
+b4.value = (((t = +b4.value) === t ? t : 0) + 1);
+b1.value = (((t = +b1.value) === t ? t : 0) + 1);
+if (!compareEqual(compareGreaterThan(listGet(b3.value, b2.value), (b3.value[(b4.value | 0) - 1] ?? "")), (b5.value[(b1.value | 0) - 1] ?? ""))) {
+runtime.ext_scratch3_looks._say(("fail " + (("" + listGet(b3.value, b2.value)) + (" should be > " + ("" + (b3.value[(b4.value | 0) - 1] ?? ""))))), target);
+}
+b1.value = (b1.value + 1);
+if (!compareEqual(compareEqual(listGet(b3.value, b2.value), (b3.value[(b4.value | 0) - 1] ?? "")), (b5.value[(b1.value | 0) - 1] ?? ""))) {
+runtime.ext_scratch3_looks._say(("fail " + (("" + listGet(b3.value, b2.value)) + (" should be = " + ("" + (b3.value[(b4.value | 0) - 1] ?? ""))))), target);
+}
+b1.value = (b1.value + 1);
+if (!compareEqual(compareLessThan(listGet(b3.value, b2.value), (b3.value[(b4.value | 0) - 1] ?? "")), (b5.value[(b1.value | 0) - 1] ?? ""))) {
+runtime.ext_scratch3_looks._say(("fail " + (("" + listGet(b3.value, b2.value)) + (" should be < " + ("" + (b3.value[(b4.value | 0) - 1] ?? ""))))), target);
+}
+if (isStuck()) yield;
+}
+if (isStuck()) yield;
+}
+return "";
+});
+var b0 = getProcedure("Wsetup values");
+var b1 = stage.variables["mfV;yS}9e:%h5UZ)QyiY"];
+var b2 = stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
+var b3 = stage.variables["n^wm8jw#b24sggt.S^tD"];
+var b4 = stage.variables["_]6^lq+-%H0{ov`tKt7$"];
+var b5 = stage.variables["3lyKRepBc$tx)EWlpr!y"];
+})
+
+// Sprite1 Wsetup values
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ_setup_values () {
+b0.value = [];
+b0.value.push(0);
+b0.value.push(1);
+b0.value.push(2);
+b0.value.push(-1);
+b0.value.push(-2);
+b0.value.push("0.0");
+b0.value.push("-0.");
+b0.value.push("-0.0");
+b0.value.push(".123");
+b0.value.push("-.123");
+b0.value.push("1.");
+b0.value.push((0 + 0));
+b0.value.push((1 + 0));
+b0.value.push((2 + 0));
+b0.value.push((-1 + 0));
+b0.value.push((-2 + 0));
+b0.value.push((0.123 + 0));
+b0.value.push((-0.123 + 0));
+b0.value.push((1 + 0));
+b0.value.push("1e99");
+b0.value.push((1e+99 + 0));
+b0.value.push(Infinity);
+b0.value.push(-Infinity);
+b0.value.push("-infinitY");
+b0.value.push((1 / 0));
+b0.value.push((-1 / 0));
+b0.value.push((0 / 0));
+b0.value.push("NaN");
+b0.value.push("nan");
+b0.value.push("-NaN");
+b0.value.push("true");
+b0.value.push("false");
+b0.value.push(!false);
+b0.value.push(!!false);
+b0.value.push("");
+b0.value.push("Banana");
+b0.value.push(" ");
+b0.value.push("🎉");
+return "";
+});
+var b0 = stage.variables["n^wm8jw#b24sggt.S^tD"];
+})

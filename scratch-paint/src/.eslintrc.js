@@ -15,6 +15,7 @@ module.exports = {
         'import/no-commonjs': 'error',
         'import/no-amd': 'error',
         'import/no-nodejs-modules': 'error',
+<<<<<<< HEAD
         // PM: stop being annoying
         'linebreak-style': 'off',
 
@@ -22,6 +23,9 @@ module.exports = {
         'import/no-unresolved': ['error', {
             ignore: ['^!']
         }]
+=======
+        'linebreak-style': 'off'
+>>>>>>> origin/dx
     },
     settings: {
         react: {

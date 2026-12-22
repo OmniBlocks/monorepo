@@ -176,6 +176,18 @@ class TextTool extends paper.Tool {
         const textBoxMtx = this.textBox.matrix;
         const calculated = new paper.Matrix();
 
+<<<<<<< HEAD
+=======
+        // In RTL, the element is moved relative to its parent's right edge instead of its left
+        // edge. We need to correct for this in order for the element to overlap the object in paper.
+        let tx = 0;
+        if ((this.alignment === "right") && this.element.parentElement) {
+            tx = -this.element.parentElement.clientWidth;
+        }
+        if ((this.alignment === "center") && this.element.parentElement) {
+            tx = -this.element.parentElement.clientWidth / 2;
+        }
+>>>>>>> origin/dx
         // The transform origin in paper is x at justification side, y at the baseline of the text.
         // The offset from (0, 0) to the upper left corner is recorded by internalBounds
         // (so this.textBox.internalBounds.y is negative).
@@ -330,6 +342,7 @@ class TextTool extends paper.Tool {
         // The transform origin needs to be updated in RTL because this.textBox.internalBounds.x
         // changes as you type
         if (this.alignment === "right") {
+<<<<<<< HEAD
             this.element.style.textAlign = "right";
             this.element.style.transformOrigin =
                 `${-this.textBox.internalBounds.x}px ${-this.textBox.internalBounds.y}px`;
@@ -337,6 +350,14 @@ class TextTool extends paper.Tool {
         if (this.alignment === "center") {  
             this.element.style.textAlign = "center";
             this.element.style.transformOrigin = `center ${-this.textBox.internalBounds.y}px`;
+=======
+            this.element.style.transformOrigin =
+                `${-this.textBox.internalBounds.x}px ${-this.textBox.internalBounds.y}px`;
+        }
+        if (this.alignment === "center") {
+            this.element.style.transformOrigin =
+                `${-this.textBox.internalBounds.x / 2}px ${-this.textBox.internalBounds.y}px`;
+>>>>>>> origin/dx
         }
     }
     beginSelect () {

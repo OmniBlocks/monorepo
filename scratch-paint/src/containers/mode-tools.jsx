@@ -343,7 +343,11 @@ class ModeTools extends React.Component {
         });
     }
 
+<<<<<<< HEAD
     async handleMergeShape (event, operation = "unite") {
+=======
+    async handleMergeShape (specificOperation) {
+>>>>>>> origin/dx
         const selectedItems = getSelectedRootItems();
         if (selectedItems.length < 2) {
             // If nothing or not enough items are selected,
@@ -351,7 +355,11 @@ class ModeTools extends React.Component {
             return;
         }
 
+<<<<<<< HEAD
         // Convert possible text items to paths
+=======
+        // Convert text items to paths
+>>>>>>> origin/dx
         for (let i = 0; i < selectedItems.length; i++) {
             if (selectedItems[i].className === "PointText") {
                 const path = await this.convertText2Path(selectedItems[i]);
@@ -359,12 +367,17 @@ class ModeTools extends React.Component {
             }
         }
 
+<<<<<<< HEAD
         let topItem = selectedItems[0];
+=======
+        const topItem = selectedItems[0];
+>>>>>>> origin/dx
         if (topItem.className !== "PointText" && !topItem.unite) {
             // we cant unite this item, cancel
             return;
         }
 
+<<<<<<< HEAD
         if (typeof operation !== "string") operation = "unite";
 
         // unite the shapes together, creating a clone on top of the original
@@ -394,6 +407,32 @@ class ModeTools extends React.Component {
     }
     handleExcludeShape (event) {
         this.handleMergeShape(event, "exclude");
+=======
+        if (typeof specificOperation !== "string") specificOperation = "unite";
+        // unite the shapes together, creating a clone on top of the original
+        const results = [];
+        for (let i = 1; i < selectedItems.length; i++) {
+            const result = topItem[specificOperation](selectedItems[i]);
+            results.push(result);
+        }
+
+        if (results.length <= 1) {
+            setItemSelection(results[0], true);
+            this.props.onUpdateImage();
+        } else {
+            groupItems(results, this.props.clearSelectedItems, this.props.setSelectedItems, this.props.onUpdateImage);
+        }
+    }
+
+    handleMaskShape () {
+        this.handleMergeShape("intersect");
+    }
+    handleSubtractShape () {
+        this.handleMergeShape("subtract");
+    }
+    handleExcludeShape () {
+        this.handleMergeShape("exclude");
+>>>>>>> origin/dx
     }
 
     _handleFlip (horizontalScale, verticalScale, selectedItems) {

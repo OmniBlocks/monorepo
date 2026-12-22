@@ -17,7 +17,9 @@ test('changeBrushSize', () => {
     let defaultState;
     
     const newBrushSize = 8078;
+    const initialSimplifySize = 10;
 
+<<<<<<< HEAD
     assert.deepStrictEqual(
         brushReducer(defaultState /* state */, changeBrushSize(newBrushSize) /* action */),
         {brushSize: newBrushSize}
@@ -35,10 +37,21 @@ test('changeBrushSize', () => {
         eraserReducer(1 /* state */, changeEraserSize(newBrushSize) /* action */),
         {brushSize: newBrushSize}
     );
+=======
+    expect(brushReducer(defaultState /* state */, changeBrushSize(newBrushSize) /* action */))
+        .toEqual({brushSize: newBrushSize, simplifySize: initialSimplifySize, brushType: 'CIRCLE'});
+    expect(brushReducer(1 /* state */, changeBrushSize(newBrushSize) /* action */))
+        .toEqual({brushSize: newBrushSize});
+
+    expect(eraserReducer(defaultState /* state */, changeEraserSize(newBrushSize) /* action */))
+        .toEqual({brushSize: newBrushSize, simplifySize: initialSimplifySize});
+    expect(eraserReducer(1 /* state */, changeEraserSize(newBrushSize) /* action */))
+        .toEqual({brushSize: newBrushSize});
+>>>>>>> origin/dx
 });
 
 test('invalidChangeBrushSize', () => {
-    const origState = {brushSize: 1};
+    const origState = {brushSize: 1, simplifySize: 1};
 
     assert.strictEqual(
         brushReducer(origState /* state */, changeBrushSize('invalid argument') /* action */),

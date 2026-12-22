@@ -1,0 +1,68 @@
+{
+  "name": "scratch-vm",
+  "version": "2.1.46",
+  "description": "Virtual Machine for Scratch 3.0",
+  "author": "Massachusetts Institute of Technology",
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/scratchfoundation/scratch-vm#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/scratchfoundation/scratch-vm.git"
+  },
+  "main": "./src/index.js",
+  "files": [
+    "src/"
+  ],
+  "scripts": {
+    "webpack": "webpack --progress",
+    "docs": "jsdoc -c .jsdoc.json",
+    "lint": "eslint",
+    "start": "webpack serve",
+    "test": "npm run lint && npm run test:node",
+    "test:node": "node --test --test-force-exit --test-timeout=30000 test/unit/*.js test/integration/*.js",
+    "test:unit": "node --test --test-force-exit --test-timeout=30000 test/unit/*.js",
+    "test:integration": "node --test --test-force-exit --test-timeout=30000 test/integration/*.js",
+    "watch": "webpack --watch"
+  },
+  "dependencies": {
+    "@turbowarp/json": "^0.1.2",
+    "@turbowarp/jszip": "^4.0.0",
+    "@turbowarp/nanolog": "^1.0.1",
+    "@vernier/godirect": "1.5.0",
+    "canvas-toBlob": "1.0.0",
+    "decode-html": "2.0.0",
+    "diff-match-patch": "1.0.4",
+    "events": "^3.3.0",
+    "format-message": "6.2.1",
+    "htmlparser2": "^12.0.0",
+    "scratch-parser": "github:TurboWarp/scratch-parser#master",
+    "scratch-sb1-converter": "0.2.7",
+    "scratch-translate-extension-languages": "^1.0.7",
+    "text-encoding": "0.7.0",
+    "uuid": "8.3.2"
+  },
+  "peerDependencies": {
+    "@turbowarp/scratch-svg-renderer": "^2.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@turbowarp/scratch-render-fonts": "^1.0.0",
+    "scratch-storage": "workspace:*",
+    "adm-zip": "0.4.11",
+    "callsite": "1.0.0",
+    "copy-webpack-plugin": "^14.0.0",
+    "docdash": "2.0.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "js-md5": "0.7.3",
+    "jsdoc": "4.0.5",
+    "pngjs": "3.3.3",
+    "scratch-audio": "github:TurboWarp/scratch-audio#develop",
+    "scratch-render": "github:TurboWarp/scratch-render#develop",
+    "tiny-worker": "2.3.0",
+    "webpack": "^5.114.1",
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.4.1"
+  },
+  "private": true
+}

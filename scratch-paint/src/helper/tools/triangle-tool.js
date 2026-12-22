@@ -48,7 +48,11 @@ class TriangleTool extends paper.Tool {
         this.active = false;
 
         this.sideCount = 3;
+<<<<<<< HEAD
         this.spokeRatio = 1;
+=======
+        this.pointCount = 1;
+>>>>>>> origin/dx
     }
     getHitOptions() {
         return {
@@ -77,8 +81,13 @@ class TriangleTool extends paper.Tool {
         this.sideCount = sideCount;
         this.updateExistingShape();
     }
+<<<<<<< HEAD
     setSpokeRatio(spokeRatio) {
         this.spokeRatio = spokeRatio;
+=======
+    setPointCount(pointCount) {
+        this.pointCount = pointCount;
+>>>>>>> origin/dx
         this.updateExistingShape();
     }
     calculateSegments() {
@@ -89,8 +98,13 @@ class TriangleTool extends paper.Tool {
             let angleIn = angle + (1 / this.sideCount) * Math.PI;
 
             segs.push(new paper.Point(Math.sin(angle) * 50, -Math.cos(angle) * 50))
+<<<<<<< HEAD
             if (this.spokeRatio !== 1) {
                 segs.push(new paper.Point(Math.sin(angleIn) * 50 * this.spokeRatio, -Math.cos(angleIn) * 50 * this.spokeRatio));
+=======
+            if (this.pointCount !== 1) {
+                segs.push(new paper.Point(Math.sin(angleIn) * 50 * this.pointCount, -Math.cos(angleIn) * 50 * this.pointCount));
+>>>>>>> origin/dx
             }
         }
 

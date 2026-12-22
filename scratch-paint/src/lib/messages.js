@@ -46,19 +46,36 @@ const messages = defineMessages({
         description: 'Label for the text tool',
         id: 'paint.textMode.text'
     },
+<<<<<<< HEAD
     shape: {
         defaultMessage: 'Shapes',
         description: 'Label for the shape tool',
         id: 'pm.paint.shapeMode.shape'
+=======
+    sussy: {
+        defaultMessage: 'Shapes',
+        description: 'Label for the shape tool',
+        id: 'paint.shapeMode.shape'
+    },
+    dragon: {
+        defaultMessage: 'Dragon',
+        description: 'Label for the totally a normal dragon head drawer dragon drawing tool',
+        id: 'paint.dragonMode.dragon'
+>>>>>>> origin/dx
     },
     triangle: {
         defaultMessage: 'Triangle',
         description: 'Label for the triangle tool',
+<<<<<<< HEAD
         id: 'pm.paint.triangleMode.triangle'
+=======
+        id: 'paint.triangleMode.triangle'
+>>>>>>> origin/dx
     },
     arrow: {
         defaultMessage: 'Arrow',
         description: 'Label for the arrow tool',
+<<<<<<< HEAD
         id: 'pm.paint.arrowMode.arrow'
     },
     lasso: {
@@ -75,6 +92,9 @@ const messages = defineMessages({
         defaultMessage: 'Freeform',
         description: 'Label for the freeform tool',
         id: 'pm.paint.freeformMode.freeform'
+=======
+        id: 'paint.arrowMode.arrow'
+>>>>>>> origin/dx
     }
 });
 

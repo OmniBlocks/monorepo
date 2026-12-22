@@ -9,6 +9,7 @@
     flex-direction: column;
     padding: calc(3 * $grid-unit);
 }
+<<<<<<< HEAD
 
 .editor-container.fullscreen {
 	background: var(--assets-background, #fff);
@@ -20,6 +21,8 @@
     box-sizing: border-box;
     z-index: 500;
 }
+=======
+>>>>>>> origin/dx
 
 .row {
     display: flex;
@@ -246,6 +249,7 @@ $border-radius: 0.25rem;
 .button-text {
     width: 100%; /* Fixes button text wrapping in Edge */
     white-space: nowrap;
+<<<<<<< HEAD
 }
 
 .fullscreen-button {
@@ -259,4 +263,6 @@ $border-radius: 0.25rem;
 
 .fullscreen-button img {
     filter: $filter-icon-gray;
+=======
+>>>>>>> origin/dx
 }

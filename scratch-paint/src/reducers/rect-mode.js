@@ -5,7 +5,10 @@ const initialState = {roundedCornerSize: 0};
 
 const reducer = function (state, action) {
     if (typeof state === 'undefined') state = initialState;
+<<<<<<< HEAD
     let { roundedCornerSize } = state;
+=======
+>>>>>>> origin/dx
     switch (action.type) {
         case CHANGE_ROUNDED_CORNER_SIZE:
             if (isNaN(action.roundedCornerSize)) {

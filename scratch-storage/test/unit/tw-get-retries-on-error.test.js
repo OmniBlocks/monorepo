@@ -1,0 +1,25 @@
+const {test, mock} = require('node:test');
+const assert = require('node:assert/strict');
+
+let attempt = 0;
+const mockFetch = () => {
+    attempt++;
+    if (attempt === 1) {
+        return Promise.reject('Intentional error for testing');
+    }
+    return Promise.resolve({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(new Uint8Array([100, 101, 102, 103]).buffer)
+    });
+};
+mock.method(globalThis, 'fetch', mockFetch);
+
+const FetchTool = require('../../src/FetchTool');
+
+test('get() retries on error', async () => {
+    const tool = new FetchTool();
+    const result = await tool.get({url: 'url'});
+    assert.deepStrictEqual(new Uint8Array(result), new Uint8Array([
+        100, 101, 102, 103
+    ]));
+});

@@ -160,31 +160,31 @@ class IROptimizer {
 
         case InputOpcode.CAST_BOOLEAN: {
             const innerType = inputs.target.type;
-            if (innerType & InputType.BOOLEAN) return innerType;
+            if ((innerType & InputType.BOOLEAN) === innerType) return innerType;
             return InputType.BOOLEAN;
         }
 
         case InputOpcode.CAST_NUMBER: {
             const innerType = inputs.target.type;
-            if (innerType & InputType.NUMBER) return innerType;
+            if ((innerType & InputType.NUMBER) === innerType) return innerType;
             return InputType.NUMBER;
         }
 
         case InputOpcode.CAST_NUMBER_INDEX: {
             const innerType = inputs.target.type;
-            if (innerType & InputType.NUMBER_INDEX) return innerType;
+            if ((innerType & InputType.NUMBER_INDEX) === innerType) return innerType;
             return InputType.NUMBER_INDEX;
         }
 
         case InputOpcode.CAST_NUMBER_OR_NAN: {
             const innerType = inputs.target.type;
-            if (innerType & InputType.NUMBER_OR_NAN) return innerType;
+            if ((innerType & InputType.NUMBER_OR_NAN) === innerType) return innerType;
             return InputType.NUMBER_OR_NAN;
         }
 
         case InputOpcode.CAST_STRING: {
             const innerType = inputs.target.type;
-            if (innerType & InputType.STRING) return innerType;
+            if ((innerType & InputType.STRING) === innerType) return innerType;
             return InputType.STRING;
         }
 
@@ -510,10 +510,18 @@ class IROptimizer {
 
         switch (inputBlock.opcode) {
         case InputOpcode.ADDON_CALL:
+            modified = this.analyzeInputs(inputs.arguments, state) || modified;
+            modified = state.clear() || modified;
+            break;
+        case InputOpcode.COMPATIBILITY_LAYER:
+            modified = this.analyzeInputs(inputs.inputs, state) || modified;
+            modified = state.clear() || modified;
+            break;
+        case InputOpcode.OLD_COMPILER_COMPATIBILITY_LAYER:
             modified = state.clear() || modified;
             break;
         case InputOpcode.PROCEDURE_CALL: {
-            modified = this.analyzeInputs(inputs.inputs, state) || modified;
+            modified = this.analyzeInputs(inputs.arguments, state) || modified;
             const script = this.ir.procedures[inputs.variant];
 
             if (!script || !script.cachedAnalysisEndState) {
@@ -594,7 +602,8 @@ class IROptimizer {
             modified = state.or(trueState) || modified;
             break;
         }
-        case StackOpcode.CONTROL_STOP_SCRIPT: {
+        case StackOpcode.CONTROL_STOP_SCRIPT:
+        case StackOpcode.PROCEDURE_RETURN: {
             modified = this.analyzeInputs(inputs, state) || modified;
             this.addPossibleExitState(state);
             break;
@@ -604,9 +613,13 @@ class IROptimizer {
             modified = this.analyzeInputs(inputs, state) || modified;
             break;
         }
+        case StackOpcode.ADDON_CALL:
+            modified = this.analyzeInputs(inputs, state) || modified;
+            modified = this.analyzeInputs(inputs.arguments, state) || modified;
+            break;
         case StackOpcode.PROCEDURE_CALL: {
             modified = this.analyzeInputs(inputs, state) || modified;
-            modified = this.analyzeInputs(inputs.inputs, state) || modified;
+            modified = this.analyzeInputs(inputs.arguments, state) || modified;
             const script = this.ir.procedures[inputs.variant];
 
             if (!script || !script.cachedAnalysisEndState) {
@@ -620,9 +633,9 @@ class IROptimizer {
         }
         case StackOpcode.COMPATIBILITY_LAYER: {
             modified = this.analyzeInputs(inputs, state) || modified;
-            this.analyzeInputs(inputs.inputs, state);
+            modified = this.analyzeInputs(inputs.inputs, state) || modified;
             for (const substackName in inputs.substacks) {
-                const newState = state.clone();
+                const newState = new TypeState();
                 modified = this.analyzeStack(inputs.substacks[substackName], newState) || modified;
                 modified = state.or(newState) || modified;
             }
@@ -715,14 +728,18 @@ class IROptimizer {
      * @private
      */
     optimizeInput (input, state) {
-        for (const inputKey in input.inputs) {
-            const inputInput = input.inputs[inputKey];
-            if (inputInput instanceof IntermediateInput) {
-                input.inputs[inputKey] = this.optimizeInput(inputInput, state);
-            }
-        }
+        this.optimizeInputs(input.inputs, state);
 
         switch (input.opcode) {
+        case InputOpcode.ADDON_CALL:
+        case InputOpcode.PROCEDURE_CALL:
+            this.optimizeInputs(input.inputs.arguments, state);
+            return input;
+
+        case InputOpcode.COMPATIBILITY_LAYER:
+            this.optimizeInputs(input.inputs.inputs, state);
+            return input;
+
         case InputOpcode.CAST_BOOLEAN: {
             const targetType = input.inputs.target.type;
             if ((targetType & InputType.BOOLEAN) === targetType) {
@@ -768,6 +785,23 @@ class IROptimizer {
     }
 
     /**
+     * Optimize every input in an object or array of inputs, replacing them in place.
+     * @param {Object<any, any>|Array<any>} inputs
+     * @param {TypeState} state
+     * @private
+     */
+    optimizeInputs (inputs, state) {
+        for (const inputKey in inputs) {
+            const input = inputs[inputKey];
+            if (input instanceof IntermediateInput) {
+                inputs[inputKey] = this.optimizeInput(input, state);
+            } else if (input instanceof IntermediateStack) {
+                this.optimizeStack(input, state);
+            }
+        }
+    }
+
+    /**
      * @param {IntermediateStack?} stack
      * @param {TypeState} state The state of the project before this stack is run.
      * @private
@@ -776,14 +810,22 @@ class IROptimizer {
         if (!stack) return;
         for (const stackBlock of stack.blocks) {
             if (stackBlock.entryState) state = stackBlock.entryState;
-            for (const inputKey in stackBlock.inputs) {
-                const input = stackBlock.inputs[inputKey];
-                if (input instanceof IntermediateInput) {
-                    stackBlock.inputs[inputKey] = this.optimizeInput(input, state);
-                } else if (input instanceof IntermediateStack) {
-                    this.optimizeStack(input, state);
-                }
+
+            const inputs = stackBlock.inputs;
+            this.optimizeInputs(inputs, state);
+
+            switch (stackBlock.opcode) {
+            case StackOpcode.ADDON_CALL:
+            case StackOpcode.PROCEDURE_CALL:
+                this.optimizeInputs(inputs.arguments, state);
+                break;
+
+            case StackOpcode.COMPATIBILITY_LAYER:
+                this.optimizeInputs(inputs.inputs, state);
+                this.optimizeInputs(inputs.substacks, new TypeState());
+                break;
             }
+
             if (stackBlock.exitState) {
                 state = stackBlock.exitState;
             }
@@ -797,10 +839,10 @@ class IROptimizer {
      */
     optimizeScript (script, alreadyOptimized) {
         if (script.isProcedure) {
-            if (alreadyOptimized.has(script.procedureCode)) {
+            if (alreadyOptimized.has(script.procedureVariant)) {
                 return;
             }
-            alreadyOptimized.add(script.procedureCode);
+            alreadyOptimized.add(script.procedureVariant);
         }
 
         for (const procVariant of script.dependedProcedures) {

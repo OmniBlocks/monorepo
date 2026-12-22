@@ -7,6 +7,7 @@ const jsexecute = require('./jsexecute');
 const environment = require('./environment');
 const {StackOpcode, InputOpcode, InputType} = require('./enums.js');
 const oldCompilerCompatibility = require('./old-compiler-compatibility.js');
+const Sampler = require('../engine/tw-sampler.js');
 
 // These imports are used by jsdoc comments but eslint doesn't know that
 /* eslint-disable no-unused-vars */
@@ -22,9 +23,6 @@ const {
 /**
  * @fileoverview Convert intermediate representations to JavaScript functions.
  */
-
-/* eslint-disable max-len */
-/* eslint-disable prefer-template */
 
 const sanitize = string => {
     if (typeof string !== 'string') {
@@ -58,6 +56,11 @@ const isSafeInputForEqualsOptimization = (input, other) => {
     if (input.opcode !== InputOpcode.CONSTANT) return false;
     // Only optimize when the constant can always be thought of as a number
     if (input.isAlwaysType(InputType.NUMBER) || input.isAlwaysType(InputType.STRING_NUM)) {
+        if (!Number.isFinite(+input.inputs.value) && other.isSometimesType(InputType.STRING_NAN)) {
+            // Never optimize Infinity or -Infinity if the other input can be a non-numeric string.
+            // eg. "infinity" is NaN as a number, but '< "infinity" = Infinity >' is true.
+            return false;
+        }
         if (other.isSometimesType(InputType.NUMBER_NAN | InputType.STRING_NAN | InputType.BOOLEAN_INTERPRETABLE)) {
             // Never optimize 0 if the other input can be NaN, '' or a boolean.
             // eg. if '< 0 = "" >' was optimized it would turn into `0 === +""`,
@@ -120,11 +123,23 @@ class JSGenerator {
         this.localVariables = new VariablePool('a');
         this._setupVariablesPool = new VariablePool('b');
         this._setupVariables = {};
+        this.usesTemporaryLocal = false;
 
         this.descendedIntoModulo = false;
         this.isInHat = false;
 
         this.debug = this.target.runtime.debug;
+
+        const sampler = this.target.runtime.sampler;
+        /**
+         * The current sampler, iff sampling is enabled.
+         * @type {import('../engine/tw-sampler.js')|null}
+         */
+        this.sampler = sampler.enableCommands ? sampler : null;
+        /**
+         * ID of the current command block being sampled.
+         */
+        this.currentSamplerLocation = -1;
 
         this.oldCompilerStub = new oldCompilerCompatibility.JSGeneratorStub(this);
     }
@@ -181,13 +196,14 @@ class JSGenerator {
         case InputOpcode.CAST_BOOLEAN:
             return `toBoolean(${this.descendInput(node.target)})`;
         case InputOpcode.CAST_NUMBER:
-            if (node.target.isAlwaysType(InputType.BOOLEAN_INTERPRETABLE)) {
-                return `(+${this.descendInput(node.target.toType(InputType.BOOLEAN))})`;
+            if (node.target.isAlwaysType(InputType.BOOLEAN)) {
+                return `(+${this.descendInput(node.target)})`;
             }
+            this.usesTemporaryLocal = true;
             if (node.target.isAlwaysType(InputType.NUMBER_OR_NAN)) {
-                return `toNotNaN(${this.descendInput(node.target)})`;
+                return `((t = ${this.descendInput(node.target)}) === t ? t : 0)`;
             }
-            return `toNotNaN(+${this.descendInput(node.target)})`;
+            return `((t = +${this.descendInput(node.target)}) === t ? t : 0)`;
         case InputOpcode.CAST_NUMBER_OR_NAN:
             return `(+${this.descendInput(node.target)})`;
         case InputOpcode.CAST_NUMBER_INDEX:
@@ -244,7 +260,7 @@ class JSGenerator {
             return `listGet(${this.referenceVariable(node.list)}.value, ${this.descendInput(node.index)})`;
         }
         case InputOpcode.LIST_INDEX_OF:
-            return `listIndexOf(${this.referenceVariable(node.list)}, ${this.descendInput(node.item)})`;
+            return `(listFind(${this.referenceVariable(node.list)}.value, ${this.descendInput(node.item)}) + 1)`;
         case InputOpcode.LIST_LENGTH:
             return `${this.referenceVariable(node.list)}.value.length`;
 
@@ -399,9 +415,23 @@ case InputOpcode.OP_LTOREQ: {
             return `Math.log(${this.descendInput(node.value)})`;
         case InputOpcode.OP_LOG_10:
             return `(Math.log(${this.descendInput(node.value)}) / Math.LN10)`;
-        case InputOpcode.OP_MOD:
+        case InputOpcode.OP_MOD: {
             this.descendedIntoModulo = true;
-            return `mod(${this.descendInput(node.left)}, ${this.descendInput(node.right)})`;
+            const left = this.descendInput(node.left);
+            if (node.right.opcode === InputOpcode.CONSTANT) {
+                const modulus = node.right.inputs.value;
+                if (modulus >= 1 && modulus <= 2 ** 53 && 2 ** Math.round(Math.log2(modulus)) === modulus) {
+                    // Powers of 2 up to 2^31 can be optimized via bitwise operations.
+                    if (modulus <= 2 ** 31 && !node.left.isSometimesType(InputType.NUMBER_FRACT)) {
+                        this.usesTemporaryLocal = true;
+                        return `((t = ${left}) & ${modulus - 1} || t * 0)`;
+                    }
+                    // Powers of 2 up to 2^53 can be optimized via targeted float operations.
+                    return `modPowerOfTwo(${left}, ${modulus})`;
+                }
+            }
+            return `mod(${left}, ${this.descendInput(node.right)})`;
+        }
         case InputOpcode.OP_MULTIPLY:
             return `(${this.descendInput(node.left)} * ${this.descendInput(node.right)})`;
         case InputOpcode.OP_NOT:
@@ -434,8 +464,12 @@ case InputOpcode.OP_LTOREQ: {
             const procedureVariant = node.variant;
             const procedureData = this.ir.procedures[procedureVariant];
             if (procedureData.stack === null) {
-                // TODO still need to evaluate arguments for side effects
-                return '""';
+                // Still need to evaluate arguments for side effects.
+                if (node.arguments.length === 0) {
+                    return '""';
+                }
+                const args = node.arguments.map(input => `void (${this.descendInput(input)})`);
+                return `(${args.join(', ')}, "")`;
             }
 
             // Recursion makes this complicated because:
@@ -650,7 +684,7 @@ case InputOpcode.OP_LTOREQ: {
             if (node.times.isAlwaysType(InputType.NUMBER_INT | InputType.NUMBER_INF)) {
                 this.source += `for (var ${i} = ${this.descendInput(node.times)}; ${i} > 0; ${i}--) {\n`;
             } else {
-                this.source += `for (var ${i} = ${this.descendInput(node.times)}; ${i} >= 0.5; ${i}--) {\n`;
+                this.source += `for (var ${i} = Math.round(${this.descendInput(node.times)}); ${i} > 0; ${i}--) {\n`;
             }
             this.descendStack(node.do, new Frame(true));
             this.yieldLoop();
@@ -714,19 +748,16 @@ case InputOpcode.OP_LTOREQ: {
         case StackOpcode.LIST_ADD: {
             const list = this.referenceVariable(node.list);
             this.source += `${list}.value.push(${this.descendInput(node.item)});\n`;
-            this.source += `${list}._monitorUpToDate = false;\n`;
             break;
         }
         case StackOpcode.LIST_DELETE: {
             const list = this.referenceVariable(node.list);
             if (node.index.isConstant('last')) {
                 this.source += `${list}.value.pop();\n`;
-                this.source += `${list}._monitorUpToDate = false;\n`;
                 break;
             }
             if (node.index.isConstant(1)) {
                 this.source += `${list}.value.shift();\n`;
-                this.source += `${list}._monitorUpToDate = false;\n`;
                 break;
             }
             // do not need a special case for all as that is handled in IR generation (list.deleteAll)
@@ -744,7 +775,6 @@ case InputOpcode.OP_LTOREQ: {
             const item = this.descendInput(node.item);
             if (node.index.isConstant(1)) {
                 this.source += `${list}.value.unshift(${item});\n`;
-                this.source += `${list}._monitorUpToDate = false;\n`;
                 break;
             }
             this.source += `listInsert(${list}, ${this.descendInput(node.index)}, ${item});\n`;
@@ -901,28 +931,34 @@ case InputOpcode.OP_LTOREQ: {
             const procedureCode = node.code;
             const procedureVariant = node.variant;
             const procedureData = this.ir.procedures[procedureVariant];
-            if (procedureData.stack === null) {
-                // TODO still need to evaluate arguments
-                break;
-            }
-            const yieldForRecursion = !this.isWarp && procedureCode === this.script.procedureCode;
-            if (yieldForRecursion) {
-                // Direct yields.
-                this.yieldNotWarp();
-            }
-            if (procedureData.yields) {
-                this.source += 'yield* ';
-                if (!this.script.yields) {
-                    throw new Error('Script uses yielding procedure but is not marked as yielding.');
-                }
-            }
-            this.source += `thread.procedures["${sanitize(procedureVariant)}"](`;
             const args = [];
             for (const input of node.arguments) {
                 args.push(this.descendInput(input));
             }
-            this.source += args.join(',');
-            this.source += `);\n`;
+            if (procedureData.stack === null) {
+                // Still need to evaluate arguments for side effects.
+                for (const arg of args) {
+                    this.source += `void (${arg});\n`;
+                }
+                break;
+            }
+            if (procedureData.yields && !this.script.yields) {
+                throw new Error('Script uses yielding procedure but is not marked as yielding.');
+            }
+            const procedureReference = `thread.procedures["${sanitize(procedureVariant)}"]`;
+            const joinedArgs = args.join(',');
+            const yieldForRecursion = !this.isWarp && procedureCode === this.script.procedureCode;
+            if (yieldForRecursion) {
+                // Arguments must be evaluated *before* the yield, like the interpreter does.
+                const runtimeFunction = procedureData.yields ? 'yieldThenCallGenerator' : 'yieldThenCall';
+                this.source += `yield* ${runtimeFunction}(${procedureReference}, ${joinedArgs});\n`;
+                this.yielded();
+                break;
+            }
+            if (procedureData.yields) {
+                this.source += 'yield* ';
+            }
+            this.source += `${procedureReference}(${joinedArgs});\n`;
             break;
         }
         case StackOpcode.PROCEDURE_RETURN:
@@ -1003,10 +1039,26 @@ case InputOpcode.OP_LTOREQ: {
         // TODO: allow if/else to inherit values
         this.pushFrame(frame);
 
+        const parentSamplerLocation = this.currentSamplerLocation;
+
         for (let i = 0; i < stack.blocks.length; i++) {
             frame.isLastBlock = i === stack.blocks.length - 1;
-            this.descendStackedBlock(stack.blocks[i]);
+            const block = stack.blocks[i];
+
+            if (this.sampler && block.blockId) {
+                const originalTargetId = this.target.sprite.clones[0].id;
+                this.currentSamplerLocation = this.sampler.blockToLocation(originalTargetId, block.blockId);
+                this.source += `pc[0] = ${this.currentSamplerLocation};\n`;
+            }
+
+            this.descendStackedBlock(block);
         }
+
+        // Attribute the loop condition and yield back to the loop block itself.
+        if (this.sampler && frame.isLoop) {
+            this.source += `pc[0] = ${parentSamplerLocation};\n`;
+        }
+        this.currentSamplerLocation = parentSamplerLocation;
 
         // Leaving a stack -- any assumptions made in the current stack do not apply outside of it
         // TODO: in if/else this might create an extra unused object
@@ -1050,10 +1102,10 @@ case InputOpcode.OP_LTOREQ: {
 
     retire () {
         // After running retire() (sets thread status and cleans up some unused data), we need to return to the event loop.
-        // When in a procedure, return will only send us back to the previous procedure, so instead we yield back to the sequencer.
-        // Outside of a procedure, return will correctly bring us back to the sequencer.
+        // In procedures return just goes back 1 layer of the stack, so instead we throw a magic value that the runtime will
+        // know to ignore.
         if (this.isProcedure) {
-            this.source += 'retire(); yield;\n';
+            this.source += `retire(); throw ${jsexecute.RETIRE_MAGIC};\n`;
         } else {
             this.source += 'retire(); return;\n';
         }
@@ -1074,6 +1126,9 @@ case InputOpcode.OP_LTOREQ: {
         if (!this.isWarp) {
             this.source += 'yield;\n';
             this.yielded();
+            if (this.sampler) {
+                this.source += `pc[0] = ${this.currentSamplerLocation};\n`;
+            }
         }
     }
 
@@ -1082,11 +1137,17 @@ case InputOpcode.OP_LTOREQ: {
      */
     yieldStuckOrNotWarp () {
         if (this.isWarp) {
+            if (this.sampler) {
+                this.source += `pc[0] = ${Sampler.WARP_TIMER};\n`;
+            }
             this.source += 'if (isStuck()) yield;\n';
         } else {
             this.source += 'yield;\n';
         }
         this.yielded();
+        if (this.sampler) {
+            this.source += `pc[0] = ${this.currentSamplerLocation};\n`;
+        }
     }
 
     yielded () {
@@ -1176,12 +1237,15 @@ case InputOpcode.OP_LTOREQ: {
 
         // Setup the factory
         script += `(function ${this.getScriptFactoryName()}(thread) { `;
-        script += 'const target = thread.target; ';
-        script += 'const runtime = target.runtime; ';
-        script += 'const stage = runtime.getTargetForStage();\n';
+        script += 'var target = thread.target; ';
+        script += 'var runtime = target.runtime; ';
+        script += 'var stage = runtime.getTargetForStage();\n';
+        if (this.sampler) {
+            script += 'var pc = runtime.sampler.pc;\n';
+        }
         for (const varValue of Object.keys(this._setupVariables)) {
             const varName = this._setupVariables[varValue];
-            script += `const ${varName} = ${varValue};\n`;
+            script += `var ${varName} = ${varValue};\n`;
         }
 
         // Generated script
@@ -1201,6 +1265,10 @@ case InputOpcode.OP_LTOREQ: {
             script += args.join(',');
         }
         script += ') {\n';
+
+        if (this.usesTemporaryLocal) {
+            script += 'let t;\n';
+        }
 
         script += this.source;
 

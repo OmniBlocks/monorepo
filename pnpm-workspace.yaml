@@ -1,0 +1,12 @@
+packages:
+  - scratch-*
+  - extensions
+  - song-editor
+
+onlyBuiltDependencies:
+  - chromedriver
+  - core-js
+  - es5-ext
+  - fsevents
+  - playwright-chromium
+

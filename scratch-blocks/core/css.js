@@ -22,17 +22,17 @@
  * @fileoverview Inject Blockly's CSS synchronously.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
 /**
  * @name Blockly.Css
  * @namespace
  */
-goog.provide('Blockly.Css');
 
-goog.require('Blockly.Colours');
+import Blockly from './blockly_namespace.js';
+import './colours.js';
+import '../closure-library/closure/goog/useragent/useragent.js';
 
-goog.require('goog.userAgent');
+Blockly.Css = Blockly.Css || {};
 
 /**
  * List of cursors.
@@ -89,7 +89,7 @@ Blockly.Css.inject = function(hasCss, pathToMedia) {
     }
   }
   // Strip off any trailing slash (either Unix or Windows).
-  Blockly.Css.mediaPath_ = pathToMedia.replace(/[\\\/]$/, '');
+  Blockly.Css.mediaPath_ = pathToMedia.replace(/[\\/]$/, '');
   text = text.replace(/<<<PATH>>>/g, Blockly.Css.mediaPath_);
   // Dynamically replace colours in the CSS text, in case they have
   // been set at run-time injection.
@@ -554,6 +554,11 @@ Blockly.Css.CONTENT = [
 
   '.blocklyHidden {',
     'display: none;',
+  '}',
+
+  // Explicitly hiding the descendents too improves performance in Chrome.
+  '.blocklyCulled, .blocklyCulled * {',
+    'display: none !important;',
   '}',
 
   '.blocklyFieldDropdown:not(.blocklyHidden) {',

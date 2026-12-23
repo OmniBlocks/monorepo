@@ -44,8 +44,7 @@
     "react-responsive": "^5",
     "react-style-proptype": "^3",
     "react-tooltip": "^3",
-    "redux": "^3",
-    "scratch-render-fonts": "github:PenguinMod-Port/scratch-render-fonts#master"
+    "redux": "^3"
   },
   "devDependencies": {
     "@babel/cli": "^7.23.0",
@@ -99,7 +98,8 @@
     "url-loader": "^4.1.1",
     "webpack": "^5.112.2",
     "webpack-cli": "^6.0.1",
-    "webpack-dev-server": "^6.1.0"
+    "webpack-dev-server": "^6.1.0",
+    "scratch-render-fonts": "github:PenguinMod-Port/scratch-render-fonts#master"
   },
   "browserslist": [
     "last 3 versions",

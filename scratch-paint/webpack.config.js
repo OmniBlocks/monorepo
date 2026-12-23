@@ -20,7 +20,10 @@ const base = {
             include: path.resolve(__dirname, 'src'),
             options: {
                 plugins: ['transform-object-rest-spread'],
-                presets: [['env', {browsers: ['last 3 versions', 'Safari >= 8', 'iOS >= 8']}], 'react']
+                presets: [
+                    ['@babel/preset-env', {
+                        targets: ['last 3 versions', 'Safari >= 8', 'iOS >= 8']}],
+                    '@babel/preset-react']
             }
         },
         {
@@ -56,7 +59,10 @@ const base = {
         },
         {
             test: /\.svg$/,
-            loader: 'svg-url-loader?noquotes'
+            loader: 'svg-url-loader',
+            options: {
+                noquotes: true
+            }
         }]
     },
     optimization: {
@@ -72,8 +78,12 @@ const base = {
 module.exports = [
     // For the playground
     defaultsDeep({}, base, {
+        name: "playground",
         devServer: {
-            contentBase: path.resolve(__dirname, 'playground'),
+            static: {
+                directory: path.resolve(__dirname, "playground"),
+                watch: false
+            },
             host: '0.0.0.0',
             port: process.env.PORT || 8078
         },
@@ -94,7 +104,6 @@ module.exports = [
     // For use as a library
     defaultsDeep({}, base, {
         externals: {
-            'minilog': 'minilog',
             'prop-types': 'prop-types',
             'react': 'react',
             'react-dom': 'react-dom',

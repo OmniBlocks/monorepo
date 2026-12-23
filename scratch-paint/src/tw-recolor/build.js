@@ -1,6 +1,10 @@
 /* eslint-disable import/no-commonjs */
 
+<<<<<<< HEAD
+const OLD_PRIMARY_COLOR = '#855cd6';
+=======
 const OLD_PRIMARY_COLOR = '#00c3ff';
+>>>>>>> origin/dx
 
 const loader = source => `
     const original = ${JSON.stringify(source)};

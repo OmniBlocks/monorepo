@@ -17,7 +17,8 @@
 	"main": "build/editor/main.js",
 	"icon": "path.join(__dirname, 'icon.ico')",
 	"scripts": {
-		"build": "pnpm run build-synth && pnpm run build-player && pnpm run build-editor && pnpm run build-website",
+		"full-build": "pnpm run build-synth && pnpm run build-player && pnpm run build-editor && pnpm run build-website",
+		"build": "pnpm run build-synth && pnpm run build-player && pnpm run build-editor",	
 		"build-synth": "sh -x ./scripts/compile_beepbox_synth.sh",
 		"build-player": "sh -x ./scripts/compile_beepbox_player.sh",
 		"build-editor": "sh -x ./scripts/compile_beepbox_editor.sh",

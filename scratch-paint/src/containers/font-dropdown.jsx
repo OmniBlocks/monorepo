@@ -23,12 +23,19 @@ class FontDropdown extends React.Component {
             'handleChangeFontMarker',
             'handleChangeFontCurly',
             'handleChangeFontPixel',
+<<<<<<< HEAD
+            'handleChangeFontMopedLike',
+=======
+>>>>>>> origin/dx
             'handleChangeFontPlayful',
             'handleChangeFontBubbly',
             'handleChangeFontTechnological',
             'handleChangeFontBitsAndBytes',
             'handleChangeFontArcade',
+<<<<<<< HEAD
+=======
             'handleChangeFontScratch',
+>>>>>>> origin/dx
             'handleChangeFontArchivo',
             'handleChangeFontArchivoBlack',
             'handleChangeFontChinese',
@@ -56,8 +63,13 @@ class FontDropdown extends React.Component {
                 return '한국어';
             case Fonts.JAPANESE:
                 return '日本語';
+<<<<<<< HEAD
+            case Fonts.MOPED_LIKE:
+                return 'Mopeds';
+=======
             case Fonts.SCRATCH:
                 return 'Branches';
+>>>>>>> origin/dx
             default:
                 return font;
             }
@@ -226,6 +238,14 @@ class FontDropdown extends React.Component {
             this.props.changeFont(Fonts.PIXEL);
         }
     }
+<<<<<<< HEAD
+    handleChangeFontMopedLike () {
+        if (this.dropDown.isOpen()) {
+            this.props.changeFont(Fonts.MOPED_LIKE);
+        }
+    }
+=======
+>>>>>>> origin/dx
     handleChangeFontPlayful () {
         if (this.dropDown.isOpen()) {
             this.props.changeFont(Fonts.PLAYFUL);
@@ -261,11 +281,14 @@ class FontDropdown extends React.Component {
             this.props.changeFont(Fonts.ARCHIVOBLACK);
         }
     }
+<<<<<<< HEAD
+=======
     handleChangeFontScratch() {
         if (this.dropDown.isOpen()) {
             this.props.changeFont(Fonts.SCRATCH);
         }
     }
+>>>>>>> origin/dx
     handleChangeFontChinese () {
         if (this.dropDown.isOpen()) {
             this.props.changeFont(Fonts.CHINESE);
@@ -378,6 +401,10 @@ class FontDropdown extends React.Component {
                 onHoverKorean={this.handleChangeFontKorean}
                 onHoverMarker={this.handleChangeFontMarker}
                 onHoverPixel={this.handleChangeFontPixel}
+<<<<<<< HEAD
+                onHoverMopedLike={this.handleChangeFontMopedLike}
+=======
+>>>>>>> origin/dx
                 onHoverPlayful={this.handleChangeFontPlayful}
                 onHoverBubbly={this.handleChangeFontBubbly}
                 onHoverBitsAndBytes={this.handleChangeFontBitsAndBytes}
@@ -385,7 +412,10 @@ class FontDropdown extends React.Component {
                 onHoverArcade={this.handleChangeFontArcade}
                 onHoverArchivo={this.handleChangeFontArchivo}
                 onHoverArchivoBlack={this.handleChangeFontArchivoBlack}
+<<<<<<< HEAD
+=======
                 onHoverScratch={this.handleChangeFontScratch}
+>>>>>>> origin/dx
                 onHoverSansSerif={this.handleChangeFontSansSerif}
                 onHoverSerif={this.handleChangeFontSerif}
                 onOpenDropdown={this.handleOpenDropdown}

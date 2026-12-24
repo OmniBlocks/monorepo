@@ -88,6 +88,11 @@ const base = {
             'text-encoding$': path.resolve(__dirname, 'src/lib/tw-text-encoder')
         }
     },
+    snapshot: {
+        unmanagedPaths: [
+            /[\\/]node_modules[\\/](@turbowarp[\\/])?scratch-/
+        ]
+    },
     module: {
         rules: [{
             test: /\.jsx?$/,
@@ -231,6 +236,12 @@ module.exports = [
             ])
         },
         optimization: {
+            minimizeOptions: {
+                javascript: {
+                    ecma: 2017,
+                    compress: {passes: 2}
+                }
+            },
             splitChunks: {
                 chunks: 'all',
                 minChunks: 2,

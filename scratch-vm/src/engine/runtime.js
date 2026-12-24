@@ -269,7 +269,7 @@ class Runtime extends EventEmitter {
          * This is a two-step lookup: package name first, then primitive name.
          * @type {Object.<string, Function>}
          */
-        this._primitives = {};
+        this._primitives = Object.create(null);
 
         /**
          * Map to look up all block information by extended opcode.
@@ -283,14 +283,14 @@ class Runtime extends EventEmitter {
          * Keys are opcode for hat, values are metadata objects.
          * @type {Object.<string, Object>}
          */
-        this._hats = {};
+        this._hats = Object.create(null);
 
         /**
          * Map of opcode to information about whether the block's return value should be interpreted
          * for control flow purposes.
          * @type {Record<string, {conditional: boolean}>}
          */
-        this._flowing = {};
+        this._flowing = Object.create(null);
 
         /**
          * A list of script block IDs that were glowing during the previous frame.
@@ -329,7 +329,7 @@ class Runtime extends EventEmitter {
          * @type {object}
          * @private
          */
-        this.monitorBlockInfo = {};
+        this.monitorBlockInfo = Object.create(null);
 
         /**
          * Ordered map of all monitors, which are MonitorRecord objects.
@@ -1074,7 +1074,7 @@ class Runtime extends EventEmitter {
                 }
                 // Collect monitored from package.
                 if (packageObject.getMonitored) {
-                    this.monitorBlockInfo = Object.assign({}, this.monitorBlockInfo, packageObject.getMonitored());
+                    Object.assign(this.monitorBlockInfo, packageObject.getMonitored());
                 }
 
                 this.compilerRegisterExtension(packageName, packageObject);

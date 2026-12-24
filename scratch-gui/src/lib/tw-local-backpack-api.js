@@ -10,7 +10,7 @@ const STORE_NAME = 'backpack';
 
 // Generally, if people are storing something this big, that's a mistake.
 // Chrome also has a hard limit around 127MB.
-const MAX_SIZE_MB = 100;
+const MAX_SIZE_MB = 10000;
 
 const idbItemToBackpackItem = item => {
     // convert id to string

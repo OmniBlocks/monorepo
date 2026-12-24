@@ -1,7 +1,9 @@
 name: Full Build Run
+
 env:
   FORCE_COLOR: 1
-on: 
+
+on:
   workflow_dispatch:
     inputs:
       pr_number:
@@ -11,152 +13,263 @@ on:
 
 run-name: 'Full Build Run on PR #${{ inputs.pr_number }}'
 
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: full-build-pr-${{ inputs.pr_number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
   prepare:
     runs-on: ubuntu-latest
     outputs:
       base_ref: ${{ steps.get-pr.outputs.base_ref }}
+      head_ref: ${{ steps.get-pr.outputs.head_ref }}
     steps:
       - name: Get PR Info
         id: get-pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          REPO: ${{ github.repository }}
         run: |
-          BASE_REF=$(gh api repos/${{ github.repository }}/pulls/${{ inputs.pr_number }} --jq .base.ref || echo "main")
-          echo "base_ref=${BASE_REF:-main}" >> $GITHUB_OUTPUT
+          BASE_REF=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq .base.ref || echo "main")
+          HEAD_REF=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq .head.ref || echo "")
+          echo "base_ref=${BASE_REF:-main}" >> "$GITHUB_OUTPUT"
+          echo "head_ref=${HEAD_REF}" >> "$GITHUB_OUTPUT"
 
   build-base:
     needs: prepare
     runs-on: ubuntu-latest
+    outputs:
+      build_status: ${{ steps.build.outputs.build_status }}
     steps:
       - name: Checkout Base
         uses: actions/checkout@v4
         with:
           ref: ${{ needs.prepare.outputs.base_ref || 'main' }}
 
-      - name: Force git to get the branch instead of being headless like a dissapointment
-        run: git fetch origin main && git checkout -B main
-      
-      - name: Set up Node.js & pnpm
+      - name: Ensure named base branch checkout
+        env:
+          BASE_REF: ${{ needs.prepare.outputs.base_ref || 'main' }}
+        run: |
+          git fetch origin "$BASE_REF"
+          git checkout -B "$BASE_REF" FETCH_HEAD
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          cache: true          
+          cache: 'pnpm'
 
       - name: Build OmniBlocks (Base)
-        run: | 
+        id: build
+        env:
+          NODE_OPTIONS: '--openssl-legacy-provider'
+        run: |
+          set -uo pipefail
+          mkdir -p test-logs-base scratch-gui/build
+
           pnpm i --no-frozen-lockfile
-          mkdir -p scratch-gui/build
-          
+
           START_TIME=$(date +%s)
-          
-          # Build Editor
-          (NODE_ENV=production pnpm build) || true
-          
-          # Build Extensions Gallery if folder exists
-          if [ -d "extensions" ]; then
-            (cd extensions && pnpm build) || true
-            mkdir -p scratch-gui/build/extensions
-            cp -a extensions/build/. scratch-gui/build/extensions/ 2>/dev/null || true
+          BUILD_STATUS="success"
+
+          echo "=== Building Editor (Base) ==="
+          if ! NODE_ENV=production pnpm build 2>&1 | tee test-logs-base/base-build.log; then
+            BUILD_STATUS="failure"
+            echo "::error::Base editor build failed."
           fi
-          
+
+          if [ -d "extensions" ]; then
+            echo "=== Building Extensions Gallery (Base) ==="
+            if ! (cd extensions && pnpm build) 2>&1 | tee -a test-logs-base/base-build.log; then
+              BUILD_STATUS="failure"
+              echo "::error::Base extensions build failed."
+            else
+              mkdir -p scratch-gui/build/extensions
+              cp -a extensions/build/. scratch-gui/build/extensions/ 2>/dev/null || true
+            fi
+          fi
+
+          if [ "$BUILD_STATUS" = "success" ] && [ ! -s "scratch-gui/build/index.html" ]; then
+            BUILD_STATUS="failure"
+            echo "::error::Base build exited 0, but scratch-gui/build/index.html is missing or empty."
+          fi
+
           END_TIME=$(date +%s)
           echo "$((END_TIME - START_TIME))" > base-build-time.txt
+          echo "$BUILD_STATUS" > base-build-status.txt
+          echo "build_status=$BUILD_STATUS" >> "$GITHUB_OUTPUT"
+
+          if [ "$BUILD_STATUS" != "success" ]; then
+            echo "Base build failed — see test-logs-base/base-build.log"
+            exit 1
+          fi
 
       - name: Upload Base Build Time
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: base-build-time
-          path: base-build-time.txt
+          path: |
+            base-build-time.txt
+            base-build-status.txt
+            test-logs-base/
+          if-no-files-found: ignore
 
       - name: Upload Base Artifacts
+        if: steps.build.outputs.build_status == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: base-build-dist
           path: scratch-gui/build/
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   build-pr:
+    needs: prepare
     runs-on: ubuntu-latest
+    outputs:
+      build_status: ${{ steps.build.outputs.build_status }}
+      subtests_status: ${{ steps.subtests.outputs.subtests_status }}
     steps:
       - name: Checkout PR
         uses: actions/checkout@v4
         with:
           ref: refs/pull/${{ inputs.pr_number }}/head
           fetch-depth: 0
-      
-      - name: Force git to get the branch instead of being headless like a dissapointment
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          PR_BRANCH=$(gh api repos/${{ github.repository }}/pulls/${{ inputs.pr_number }} --jq .head.ref)
-          git fetch origin "pull/${{ inputs.pr_number }}/head"
-          git checkout -B "$PR_BRANCH" FETCH_HEAD
 
-      - name: Set up Node.js & pnpm
+      - name: Ensure named PR branch checkout
+        env:
+          PR_NUMBER: ${{ inputs.pr_number }}
+          PR_BRANCH: ${{ needs.prepare.outputs.head_ref }}
+        run: |
+          BRANCH_NAME="${PR_BRANCH:-pr-${PR_NUMBER}}"
+          git fetch origin "pull/${PR_NUMBER}/head"
+          git checkout -B "$BRANCH_NAME" FETCH_HEAD
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          cache: true 
+          cache: 'pnpm'
 
       - name: Build OmniBlocks (PR)
+        id: build
         env:
           NODE_OPTIONS: '--openssl-legacy-provider'
-        run: | 
+        run: |
+          set -uo pipefail
+          mkdir -p test-logs scratch-gui/build
+
           pnpm i --no-frozen-lockfile
-          mkdir -p test-logs
-          mkdir -p scratch-gui/build
-          
+
           START_TIME=$(date +%s)
-          
-          # Build Editor
-          NODE_ENV=production pnpm build 2>&1 | tee test-logs/scratch-gui-build.log || true
-          
-          # Build Extensions Gallery if folder exists
-          if [ -d "extensions" ]; then
-            (cd extensions && pnpm build) >> test-logs/scratch-gui-build.log 2>&1 || true
-            mkdir -p scratch-gui/build/extensions
-            cp -a extensions/build/. scratch-gui/build/extensions/ 2>/dev/null || true
+          BUILD_STATUS="success"
+
+          echo "=== Building Editor (PR) ==="
+          if ! NODE_ENV=production pnpm build 2>&1 | tee test-logs/scratch-gui-build.log; then
+            BUILD_STATUS="failure"
+            echo "::error::PR editor build failed."
           fi
-          
+
+          if [ -d "extensions" ]; then
+            echo "=== Building Extensions Gallery (PR) ==="
+            if ! (cd extensions && pnpm build) 2>&1 | tee -a test-logs/scratch-gui-build.log; then
+              BUILD_STATUS="failure"
+              echo "::error::PR extensions build failed."
+            else
+              mkdir -p scratch-gui/build/extensions
+              cp -a extensions/build/. scratch-gui/build/extensions/ 2>/dev/null || true
+            fi
+          fi
+
+          if [ "$BUILD_STATUS" = "success" ] && [ ! -s "scratch-gui/build/index.html" ]; then
+            BUILD_STATUS="failure"
+            echo "::error::PR build exited 0, but scratch-gui/build/index.html is missing or empty."
+          fi
+
           END_TIME=$(date +%s)
           echo "$((END_TIME - START_TIME))" > test-logs/pr-build-time.txt
-          grep -A 100 -B 20 "ERROR" test-logs/scratch-gui-build.log > test-logs/scratch-gui.log || true
+          echo "$BUILD_STATUS" > test-logs/pr-build-status.txt
+          echo "build_status=$BUILD_STATUS" >> "$GITHUB_OUTPUT"
+
+          # Extract errors cleanly; fall back to tail if no explicit ERROR line matched
+          if ! grep -iE -A 100 -B 20 "(error|module not found|failed to compile|syntaxerror|typeerror)" test-logs/scratch-gui-build.log > test-logs/scratch-gui.log; then
+            tail -n 200 test-logs/scratch-gui-build.log > test-logs/scratch-gui.log || true
+          fi
+
+          if [ "$BUILD_STATUS" != "success" ]; then
+            exit 1
+          fi
 
       - name: Run Sub-Package Tests
+        id: subtests
+        if: always()
         continue-on-error: true
         run: |
-          (cd scratch-vm && pnpm test) > test-logs/scratch-vm.log 2>&1 || true
-          (cd scratch-render && pnpm test) > test-logs/scratch-render.log 2>&1 || true
-          (cd scratch-blocks && pnpm test) > test-logs/scratch-blocks.log 2>&1 || true
-          (cd scratch-paint && pnpm test) > test-logs/scratch-paint.log 2>&1 || true
+          set -uo pipefail
+          mkdir -p test-logs
+          SUB_STATUS="success"
+          : > test-logs/sub-package-summary.log
+
+          for pkg in scratch-vm scratch-render scratch-blocks scratch-paint; do
+            if [ ! -d "$pkg" ]; then
+              echo "[SKIP] $pkg (directory not found)" >> test-logs/sub-package-summary.log
+              continue
+            fi
+
+            echo "=== Testing $pkg ==="
+            if (cd "$pkg" && pnpm test) > "test-logs/${pkg}.log" 2>&1; then
+              echo "[PASS] $pkg" >> test-logs/sub-package-summary.log
+            else
+              CODE=$?
+              echo "[FAIL] $pkg (exit code ${CODE})" >> test-logs/sub-package-summary.log
+              SUB_STATUS="failure"
+            fi
+          done
+
+          echo "subtests_status=$SUB_STATUS" >> "$GITHUB_OUTPUT"
+          if [ "$SUB_STATUS" != "success" ]; then
+            exit 1
+          fi
 
       - name: Upload Build Test Logs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-test-logs
           path: test-logs/
+          if-no-files-found: ignore
 
       - name: Upload PR Artifacts
+        if: steps.build.outputs.build_status == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: pr-build-dist
           path: scratch-gui/build/
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   test-matrix:
     needs: [build-base, build-pr]
+    if: needs.build-base.outputs.build_status == 'success' && needs.build-pr.outputs.build_status == 'success'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix: 
-        include: 
+      matrix:
+        include:
           - os: windows-latest
             browser: chromium
           - os: windows-latest
@@ -178,149 +291,357 @@ jobs:
         with:
           ref: refs/pull/${{ inputs.pr_number }}/head
 
-      - name: Set up Node.js & pnpm
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
       - name: Download Base Build
         uses: actions/download-artifact@v4
-        continue-on-error: true
         with:
           name: base-build-dist
           path: scratch-gui/build-base
 
       - name: Download PR Build
         uses: actions/download-artifact@v4
-        continue-on-error: true
         with:
           name: pr-build-dist
           path: scratch-gui/build-pr
 
       - name: Install Dependencies & Browsers
-        shell: bash
+        env:
+          MATRIX_OS: ${{ matrix.os }}
+          MATRIX_BROWSER: ${{ matrix.browser }}
         run: |
           pnpm i --no-frozen-lockfile
-          if [ "${{ matrix.os }}" = "ubuntu-latest" ]; then
-            pnpm exec playwright install ${{ matrix.browser }} --with-deps || pnpm exec playwright install ${{ matrix.browser }}
+          if [ "$MATRIX_OS" = "ubuntu-latest" ]; then
+            pnpm exec playwright install "$MATRIX_BROWSER" --with-deps || pnpm exec playwright install "$MATRIX_BROWSER"
           else
-            pnpm exec playwright install ${{ matrix.browser }}
+            pnpm exec playwright install "$MATRIX_BROWSER"
           fi
 
-      - name: Run Base Tests (Time & VRT)
-        shell: bash
+      - name: Create Zero-Dependency Static Server
         run: |
-          rm -rf scratch-gui/build || true
-          mkdir -p scratch-gui/build
-          if [ -d "scratch-gui/build-base" ]; then
-            cp -r scratch-gui/build-base/* scratch-gui/build/ 2>/dev/null || cp -r scratch-gui/build-base/. scratch-gui/build/ 2>/dev/null || true
+          cat > serve-static.cjs << 'EOF'
+          const http = require('http');
+          const fs = require('fs');
+          const path = require('path');
+
+          const rootDir = path.resolve(process.argv[2] || 'scratch-gui/build');
+          const port = Number(process.argv[3] || 8601);
+
+          const MIME_TYPES = {
+            '.html': 'text/html; charset=utf-8',
+            '.js': 'application/javascript; charset=utf-8',
+            '.mjs': 'application/javascript; charset=utf-8',
+            '.cjs': 'application/javascript; charset=utf-8',
+            '.css': 'text/css; charset=utf-8',
+            '.json': 'application/json; charset=utf-8',
+            '.wasm': 'application/wasm',
+            '.svg': 'image/svg+xml',
+            '.png': 'image/png',
+            '.jpg': 'image/jpeg',
+            '.jpeg': 'image/jpeg',
+            '.gif': 'image/gif',
+            '.webp': 'image/webp',
+            '.ico': 'image/x-icon',
+            '.woff': 'font/woff',
+            '.woff2': 'font/woff2',
+            '.ttf': 'font/ttf',
+            '.otf': 'font/otf',
+            '.mp3': 'audio/mpeg',
+            '.wav': 'audio/wav',
+            '.ogg': 'audio/ogg',
+            '.sb3': 'application/octet-stream',
+            '.map': 'application/json; charset=utf-8',
+            '.txt': 'text/plain; charset=utf-8',
+          };
+
+          const server = http.createServer((req, res) => {
+            const urlPath = (req.url || '/').split('?')[0];
+            let decoded;
+            try {
+              decoded = decodeURIComponent(urlPath);
+            } catch {
+              res.writeHead(400);
+              res.end('Bad Request');
+              return;
+            }
+
+            let filePath = path.resolve(rootDir, '.' + decoded);
+            if (filePath !== rootDir && !filePath.startsWith(rootDir + path.sep)) {
+              res.writeHead(403);
+              res.end('Forbidden');
+              return;
+            }
+
+            try {
+              const stat = fs.statSync(filePath);
+              if (stat.isDirectory()) {
+                filePath = path.join(filePath, 'index.html');
+              }
+              const data = fs.readFileSync(filePath);
+              const ext = path.extname(filePath).toLowerCase();
+              res.writeHead(200, {
+                'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+                'Cache-Control': 'no-store',
+                'Content-Length': data.length,
+              });
+              res.end(req.method === 'HEAD' ? undefined : data);
+            } catch {
+              res.writeHead(404);
+              res.end('Not Found');
+            }
+          });
+
+          server.listen(port, '127.0.0.1', () => {
+            console.log(`Static server listening on http://127.0.0.1:${port}/ serving ${rootDir}`);
+          });
+          EOF
+
+      - name: Run Base Tests (Time & VRT)
+        id: base-tests
+        env:
+          MATRIX_BROWSER: ${{ matrix.browser }}
+        run: |
+          set -uo pipefail
+          mkdir -p matrix-results screenshots-base
+          rm -rf scratch-gui/build screenshots
+          mkdir -p scratch-gui/build screenshots
+          cp -a scratch-gui/build-base/. scratch-gui/build/
+
+          if [ ! -s "scratch-gui/build/index.html" ]; then
+            echo "::error::scratch-gui/build-base/index.html is missing or empty."
+            echo "1" > base_exit.txt
+            exit 1
           fi
-          
-          npx --yes kill-port 8601 2>/dev/null || true
-          pnpm dlx http-server scratch-gui/build/ -p 8601 &
+
+          node serve-static.cjs scratch-gui/build 8601 > base-server.log 2>&1 &
           SERVER_PID=$!
-          sleep 3
-          
+          trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          READY=0
+          for i in $(seq 1 60); do
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              echo "::error::Static server crashed while starting (Base)."
+              cat base-server.log
+              echo "1" > base_exit.txt
+              exit 1
+            fi
+            if curl --fail --silent --output /dev/null http://127.0.0.1:8601/; then
+              READY=1
+              echo "Base server ready after ${i}s"
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "::error::Timed out waiting for Base static server on port 8601."
+            cat base-server.log
+            echo "1" > base_exit.txt
+            exit 1
+          fi
+
           START_TIME=$(date +%s)
-          pnpm exec playwright test tests/example.spec.ts --browser=${{ matrix.browser }} || true
+          set +e
+          pnpm exec playwright test tests/example.spec.ts --browser="$MATRIX_BROWSER" --retries=1 --timeout=60000 2>&1 | tee "matrix-results/playwright-base-${{ matrix.os }}-${{ matrix.browser }}.log"
+          BASE_EXIT=${PIPESTATUS[0]}
+          set -e
           END_TIME=$(date +%s)
-          
+
           echo "$((END_TIME - START_TIME))" > base_duration.txt
-          kill -9 $SERVER_PID 2>/dev/null || kill $SERVER_PID 2>/dev/null || true
-          npx --yes kill-port 8601 2>/dev/null || true
-          
-          mkdir -p screenshots-base
+          echo "$BASE_EXIT" > base_exit.txt
           mv screenshots/* screenshots-base/ 2>/dev/null || true
 
       - name: Run PR Tests (Time & VRT)
-        shell: bash
+        id: pr-tests
+        if: always() && steps.base-tests.outcome != 'cancelled'
+        env:
+          MATRIX_BROWSER: ${{ matrix.browser }}
         run: |
-          rm -rf scratch-gui/build || true
-          mkdir -p scratch-gui/build
-          if [ -d "scratch-gui/build-pr" ]; then
-            cp -r scratch-gui/build-pr/* scratch-gui/build/ 2>/dev/null || cp -r scratch-gui/build-pr/. scratch-gui/build/ 2>/dev/null || true
+          set -uo pipefail
+          mkdir -p matrix-results screenshots-pr
+          rm -rf scratch-gui/build screenshots
+          mkdir -p scratch-gui/build screenshots
+          cp -a scratch-gui/build-pr/. scratch-gui/build/
+
+          if [ ! -s "scratch-gui/build/index.html" ]; then
+            echo "::error::scratch-gui/build-pr/index.html is missing or empty."
+            echo "1" > pr_exit.txt
+            exit 1
           fi
-          
-          npx --yes kill-port 8601 2>/dev/null || true
-          pnpm dlx http-server scratch-gui/build/ -p 8601 &
+
+          node serve-static.cjs scratch-gui/build 8601 > pr-server.log 2>&1 &
           SERVER_PID=$!
-          sleep 3
-          
-          START_TIME=$(date +%s) 
-          pnpm exec playwright test tests/example.spec.ts --browser=${{ matrix.browser }} || true
+          trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          READY=0
+          for i in $(seq 1 60); do
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              echo "::error::Static server crashed while starting (PR)."
+              cat pr-server.log
+              echo "1" > pr_exit.txt
+              exit 1
+            fi
+            if curl --fail --silent --output /dev/null http://127.0.0.1:8601/; then
+              READY=1
+              echo "PR server ready after ${i}s"
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "::error::Timed out waiting for PR static server on port 8601."
+            cat pr-server.log
+            echo "1" > pr_exit.txt
+            exit 1
+          fi
+
+          START_TIME=$(date +%s)
+          set +e
+          pnpm exec playwright test tests/example.spec.ts --browser="$MATRIX_BROWSER" --retries=1 --timeout=60000 2>&1 | tee "matrix-results/playwright-pr-${{ matrix.os }}-${{ matrix.browser }}.log"
+          PR_EXIT=${PIPESTATUS[0]}
+          set -e
           END_TIME=$(date +%s)
-          
+
           echo "$((END_TIME - START_TIME))" > pr_duration.txt
-          kill -9 $SERVER_PID 2>/dev/null || kill $SERVER_PID 2>/dev/null || true
-          npx --yes kill-port 8601 2>/dev/null || true
-          
-          mkdir -p screenshots-pr
+          echo "$PR_EXIT" > pr_exit.txt
           mv screenshots/* screenshots-pr/ 2>/dev/null || true
 
-      - name: Analyze Results (Stitching & Speed Diff)
-        shell: bash
+      - name: Analyze Results (Stitching, Blank Screen & Speed Diff)
+        if: always()
+        env:
+          MATRIX_OS: ${{ matrix.os }}
+          MATRIX_BROWSER: ${{ matrix.browser }}
         run: |
-          pnpm add -D pngjs pixelmatch -w
-          mkdir -p matrix-results
-          
+          mkdir -p matrix-results .vrt-tools
+          npm install --prefix .vrt-tools --no-save --no-audit --no-fund pngjs pixelmatch
+
           BASE_SEC=$(cat base_duration.txt 2>/dev/null || echo "0")
           PR_SEC=$(cat pr_duration.txt 2>/dev/null || echo "0")
-          DIFF_SEC=$((PR_SEC - BASE_SEC))
-          
-          LOG_FILE="matrix-results/performance-${{ matrix.os }}-${{ matrix.browser }}.log"
-          echo "=== Speed Comparison (${{ matrix.os }} / ${{ matrix.browser }}) ===" > $LOG_FILE
-          echo "Base Branch Time: ${BASE_SEC}s" >> $LOG_FILE
-          echo "PR Branch Time:   ${PR_SEC}s" >> $LOG_FILE
-          if [ $DIFF_SEC -gt 0 ]; then
-            echo "Difference:       +${DIFF_SEC}s (Slower 🐢)" >> $LOG_FILE
+          BASE_EXIT=$(cat base_exit.txt 2>/dev/null || echo "1")
+          PR_EXIT=$(cat pr_exit.txt 2>/dev/null || echo "1")
+
+          LOG_FILE="matrix-results/performance-${MATRIX_OS}-${MATRIX_BROWSER}.log"
+          echo "=== Speed Comparison (${MATRIX_OS} / ${MATRIX_BROWSER}) ===" > "$LOG_FILE"
+          echo "Base Playwright Exit: ${BASE_EXIT}" >> "$LOG_FILE"
+          echo "PR Playwright Exit:   ${PR_EXIT}" >> "$LOG_FILE"
+          echo "Base Branch Time:     ${BASE_SEC}s" >> "$LOG_FILE"
+          echo "PR Branch Time:       ${PR_SEC}s" >> "$LOG_FILE"
+          if [ "$BASE_EXIT" -eq 0 ] && [ "$PR_EXIT" -eq 0 ]; then
+            DIFF_SEC=$((PR_SEC - BASE_SEC))
+            if [ "$DIFF_SEC" -gt 0 ]; then
+              echo "Difference:           +${DIFF_SEC}s (Slower 🐢)" >> "$LOG_FILE"
+            else
+              echo "Difference:           ${DIFF_SEC}s (Faster 🚀)" >> "$LOG_FILE"
+            fi
           else
-            echo "Difference:       ${DIFF_SEC}s (Faster 🚀)" >> $LOG_FILE
+            echo "Difference:           Skipped (one or both test runs failed)" >> "$LOG_FILE"
           fi
 
-          cat > compare.js << 'EOF'
+          cat > compare.cjs << 'EOF'
           const fs = require('fs');
           const path = require('path');
-          const { PNG } = require('pngjs');
-          const pixelmatchRaw = require('pixelmatch');
+          const toolsDir = path.resolve('.vrt-tools', 'node_modules');
+          const { PNG } = require(path.join(toolsDir, 'pngjs'));
+          const pixelmatchRaw = require(path.join(toolsDir, 'pixelmatch'));
           const pixelmatch = pixelmatchRaw.default || pixelmatchRaw;
 
           const baseDir = 'screenshots-base';
           const prDir = 'screenshots-pr';
           const outDir = 'matrix-results';
-          
+
           const os = process.env.MATRIX_OS;
           const browser = process.env.MATRIX_BROWSER;
-          
+          const baseExit = Number(process.env.BASE_EXIT || 1);
+          const prExit = Number(process.env.PR_EXIT || 1);
+
+          function isMostlySolidColor(png, thresholdRatio = 0.99) {
+            const totalPixels = png.width * png.height;
+            if (totalPixels === 0) return { solid: true, color: 'empty' };
+            const r0 = png.data[0], g0 = png.data[1], b0 = png.data[2], a0 = png.data[3];
+            let matching = 0;
+            for (let i = 0; i < png.data.length; i += 4) {
+              if (
+                Math.abs(png.data[i] - r0) <= 3 &&
+                Math.abs(png.data[i + 1] - g0) <= 3 &&
+                Math.abs(png.data[i + 2] - b0) <= 3 &&
+                Math.abs(png.data[i + 3] - a0) <= 3
+              ) {
+                matching++;
+              }
+            }
+            return {
+              solid: matching / totalPixels >= thresholdRatio,
+              ratio: ((matching / totalPixels) * 100).toFixed(2),
+              color: `rgba(${r0},${g0},${b0},${a0})`,
+            };
+          }
+
           let vrtLog = `=== Visual Regression Report (${os} / ${browser}) ===\n`;
-          const files = fs.existsSync(prDir) ? fs.readdirSync(prDir).filter(f => f.endsWith('.png')) : [];
-          
-          if (files.length === 0) vrtLog += "No screenshots found in PR.\n";
+          if (baseExit !== 0) vrtLog += `[TEST FAILED] Base Playwright exited with code ${baseExit}\n`;
+          if (prExit !== 0) vrtLog += `[TEST FAILED] PR Playwright exited with code ${prExit}\n`;
 
-          for (const file of files) {
-            if (!fs.existsSync(path.join(baseDir, file))) {
-               vrtLog += `[NEW] ${file}\n`;
-               fs.copyFileSync(path.join(prDir, file), path.join(outDir, file));
-               continue;
+          const baseFiles = fs.existsSync(baseDir) ? fs.readdirSync(baseDir).filter(f => f.endsWith('.png')) : [];
+          const prFiles = fs.existsSync(prDir) ? fs.readdirSync(prDir).filter(f => f.endsWith('.png')) : [];
+          const allFiles = Array.from(new Set([...baseFiles, ...prFiles])).sort();
+
+          if (allFiles.length === 0) {
+            vrtLog += "[NO SCREENSHOTS] No screenshots found in Base or PR.\n";
+          }
+
+          const prefix = `${os}-${browser}`;
+
+          for (const file of allFiles) {
+            const basePath = path.join(baseDir, file);
+            const prPath = path.join(prDir, file);
+            const hasBase = fs.existsSync(basePath);
+            const hasPr = fs.existsSync(prPath);
+
+            if (!hasBase && hasPr) {
+              vrtLog += `[NEW] ${file}\n`;
+              fs.copyFileSync(prPath, path.join(outDir, `${prefix}-NEW-${file}`));
+              continue;
             }
-            
-            const base = PNG.sync.read(fs.readFileSync(path.join(baseDir, file)));
-            const pr = PNG.sync.read(fs.readFileSync(path.join(prDir, file)));
+            if (hasBase && !hasPr) {
+              vrtLog += `[MISSING IN PR] ${file}\n`;
+              fs.copyFileSync(basePath, path.join(outDir, `${prefix}-MISSING-${file}`));
+              continue;
+            }
+
+            const base = PNG.sync.read(fs.readFileSync(basePath));
+            const pr = PNG.sync.read(fs.readFileSync(prPath));
+            const baseSolid = isMostlySolidColor(base);
+            const prSolid = isMostlySolidColor(pr);
+
+            if (baseSolid.solid || prSolid.solid) {
+              const which = baseSolid.solid && prSolid.solid ? 'Base & PR' : (prSolid.solid ? 'PR' : 'Base');
+              const info = prSolid.solid ? `${prSolid.ratio}% ${prSolid.color}` : `${baseSolid.ratio}% ${baseSolid.color}`;
+              vrtLog += `[BLANK SCREEN] ${file} (${which} appears blank/solid: ${info})\n`;
+            }
+
+            if (base.width !== pr.width || base.height !== pr.height) {
+              vrtLog += `[SIZE MISMATCH] ${file} (Base: ${base.width}x${base.height}, PR: ${pr.width}x${pr.height})\n`;
+              fs.copyFileSync(prPath, path.join(outDir, `${prefix}-PR-${file}`));
+              continue;
+            }
+
             const { width, height } = base;
-
-            if (width !== pr.width || height !== pr.height) {
-               vrtLog += `[SIZE MISMATCH] ${file} (Base: ${width}x${height}, PR: ${pr.width}x${pr.height})\n`;
-               continue;
-            }
-
             const diff = new PNG({ width, height });
             const numDiffPixels = pixelmatch(base.data, pr.data, diff.data, width, height, { threshold: 0.1 });
             const diffPercentage = ((numDiffPixels / (width * height)) * 100).toFixed(2);
 
             if (numDiffPixels > 0) {
-              vrtLog += `[DIFF DETECTED] ${file} - ${numDiffPixels} pixels (${diffPercentage}%)\n`;
-              
+              if (!baseSolid.solid && !prSolid.solid) {
+                vrtLog += `[DIFF DETECTED] ${file} - ${numDiffPixels} pixels (${diffPercentage}%)\n`;
+              }
+
               const stitched = new PNG({ width: width * 3, height });
               for (let y = 0; y < height; y++) {
                 for (let x = 0; x < width; x++) {
@@ -336,16 +657,16 @@ jobs:
                   }
                 }
               }
-              const prefix = `${os}-${browser}`;
               fs.writeFileSync(path.join(outDir, `${prefix}-DIFF-${file}`), PNG.sync.write(stitched));
-            } else {
+            } else if (!baseSolid.solid && !prSolid.solid) {
               vrtLog += `[MATCH] ${file} - 0 pixels diff\n`;
             }
           }
+
           fs.writeFileSync(path.join(outDir, `vrt-${os}-${browser}.log`), vrtLog);
           EOF
 
-          MATRIX_OS="${{ matrix.os }}" MATRIX_BROWSER="${{ matrix.browser }}" node compare.js
+          BASE_EXIT="$BASE_EXIT" PR_EXIT="$PR_EXIT" node compare.cjs
 
       - name: Upload Step Artifacts
         if: always()
@@ -355,16 +676,26 @@ jobs:
           path: matrix-results/
           if-no-files-found: ignore
 
+      - name: Fail job if Playwright failed
+        if: always()
+        run: |
+          BASE_EXIT=$(cat base_exit.txt 2>/dev/null || echo "1")
+          PR_EXIT=$(cat pr_exit.txt 2>/dev/null || echo "1")
+          if [ "$BASE_EXIT" -ne 0 ] || [ "$PR_EXIT" -ne 0 ]; then
+            echo "::error::Playwright failed (base exit=${BASE_EXIT}, pr exit=${PR_EXIT})."
+            exit 1
+          fi
+
   merge-artifacts:
     runs-on: ubuntu-latest
     needs: [build-base, build-pr, test-matrix]
     if: always()
     steps:
-      - name: Download Base Build Time
+      - name: Download Base Build Info & Logs
         uses: actions/download-artifact@v4
         with:
           name: base-build-time
-          path: .
+          path: base-info
         continue-on-error: true
 
       - name: Download Build Logs
@@ -382,45 +713,82 @@ jobs:
           merge-multiple: true
         continue-on-error: true
 
-      - name: Analyze Build Speeds
+      - name: Write Workflow Status & Analyze Build Speeds
+        env:
+          BASE_BUILD_STATUS: ${{ needs.build-base.outputs.build_status || needs.build-base.result }}
+          PR_BUILD_STATUS: ${{ needs.build-pr.outputs.build_status || needs.build-pr.result }}
+          SUBTESTS_STATUS: ${{ needs.build-pr.outputs.subtests_status || 'unknown' }}
+          MATRIX_RESULT: ${{ needs.test-matrix.result }}
         run: |
-          BASE_BUILD_SEC=$(cat base-build-time.txt 2>/dev/null || echo "0")
-          PR_BUILD_SEC=$(cat merged-artifacts/pr-build-time.txt 2>/dev/null || echo "0")
-          
-          if [ "$BASE_BUILD_SEC" -ne 0 ] && [ "$PR_BUILD_SEC" -ne 0 ]; then
-            DIFF_BUILD_SEC=$((PR_BUILD_SEC - BASE_BUILD_SEC))
-            
-            BUILD_LOG="merged-artifacts/build-performance.log"
-            echo "=== Build Speed Comparison (pnpm run build) ===" > $BUILD_LOG
-            echo "Base Branch Build Time: ${BASE_BUILD_SEC}s" >> $BUILD_LOG
-            echo "PR Branch Build Time:   ${PR_BUILD_SEC}s" >> $BUILD_LOG
-            if [ $DIFF_BUILD_SEC -gt 0 ]; then
-              echo "Difference:             +${DIFF_BUILD_SEC}s (Slower compile time 🐢)" >> $BUILD_LOG
-            else
-              echo "Difference:             ${DIFF_BUILD_SEC}s (Faster compile time 🚀)" >> $BUILD_LOG
-            fi
-            
-            rm -f merged-artifacts/pr-build-time.txt
+          mkdir -p merged-artifacts
+          if [ -d "base-info/test-logs-base" ]; then
+            cp -a base-info/test-logs-base/. merged-artifacts/ 2>/dev/null || true
           fi
 
+          cat > merged-artifacts/workflow-status.log << EOF
+          === Workflow Status Summary ===
+          Base Build:        ${BASE_BUILD_STATUS}
+          PR Build:          ${PR_BUILD_STATUS}
+          Sub-Package Tests: ${SUBTESTS_STATUS}
+          VRT Test Matrix:   ${MATRIX_RESULT}
+          EOF
+
+          BASE_BUILD_SEC=$(cat base-info/base-build-time.txt 2>/dev/null || echo "0")
+          PR_BUILD_SEC=$(cat merged-artifacts/pr-build-time.txt 2>/dev/null || echo "0")
+
+          if [ "$BASE_BUILD_STATUS" = "success" ] && [ "$PR_BUILD_STATUS" = "success" ] && [ "$BASE_BUILD_SEC" -ne 0 ] && [ "$PR_BUILD_SEC" -ne 0 ]; then
+            DIFF_BUILD_SEC=$((PR_BUILD_SEC - BASE_BUILD_SEC))
+            BUILD_LOG="merged-artifacts/build-performance.log"
+            echo "=== Build Speed Comparison (pnpm run build) ===" > "$BUILD_LOG"
+            echo "Base Branch Build Time: ${BASE_BUILD_SEC}s" >> "$BUILD_LOG"
+            echo "PR Branch Build Time:   ${PR_BUILD_SEC}s" >> "$BUILD_LOG"
+            if [ "$DIFF_BUILD_SEC" -gt 0 ]; then
+              echo "Difference:             +${DIFF_BUILD_SEC}s (Slower compile time 🐢)" >> "$BUILD_LOG"
+            else
+              echo "Difference:             ${DIFF_BUILD_SEC}s (Faster compile time 🚀)" >> "$BUILD_LOG"
+            fi
+          fi
+          rm -f merged-artifacts/pr-build-time.txt merged-artifacts/pr-build-status.txt
+
       - name: Generate Master VRT Markdown Table
-        shell: bash
+        env:
+          BASE_BUILD_STATUS: ${{ needs.build-base.outputs.build_status || needs.build-base.result }}
+          PR_BUILD_STATUS: ${{ needs.build-pr.outputs.build_status || needs.build-pr.result }}
+          MATRIX_RESULT: ${{ needs.test-matrix.result }}
         run: |
-          cat > generate-master-table.js << 'EOF'
+          cat > generate-master-table.cjs << 'EOF'
           const fs = require('fs');
           const path = require('path');
 
           const dir = 'merged-artifacts';
-          if (!fs.existsSync(dir)) {
-            console.log("No artifacts directory found.");
+          fs.mkdirSync(dir, { recursive: true });
+
+          const baseStatus = process.env.BASE_BUILD_STATUS;
+          const prStatus = process.env.PR_BUILD_STATUS;
+          const matrixResult = process.env.MATRIX_RESULT;
+
+          let markdown = "=== VRT_MASTER_TABLE_DO_NOT_EDIT ===\n";
+          markdown += "### Visual Regression Test Matrix Summary\n\n";
+
+          if (baseStatus !== 'success' || prStatus !== 'success') {
+            const reasons = [];
+            if (baseStatus !== 'success') reasons.push(`Base build ${baseStatus}`);
+            if (prStatus !== 'success') reasons.push(`PR build ${prStatus}`);
+            markdown += `⏭️ **VRT skipped** (${reasons.join(', ')}). Fix the build failure before trusting visual diffs.\n`;
+            markdown += "====================================\n";
+            fs.writeFileSync(path.join(dir, 'vrt-master-table.log'), markdown);
             process.exit(0);
           }
 
-          const files = fs.readdirSync(dir).filter(f => f.startsWith('vrt-') && f.endsWith('.log'));
-          
-          let markdown = "=== VRT_MASTER_TABLE_DO_NOT_EDIT ===\n";
-          markdown += "### Visual Regression Test Matrix Summary\n\n";
-          markdown += "| Platform | Browser | Status | Changes Detected |\n";
+          const files = fs.readdirSync(dir).filter(f => f.startsWith('vrt-') && f.endsWith('.log')).sort();
+          if (files.length === 0) {
+            markdown += `⚠️ No VRT logs were produced (test matrix result: ${matrixResult}).\n`;
+            markdown += "====================================\n";
+            fs.writeFileSync(path.join(dir, 'vrt-master-table.log'), markdown);
+            process.exit(0);
+          }
+
+          markdown += "| Platform | Browser | Status | Changes / Issues |\n";
           markdown += "|----------|---------|--------|------------------|\n";
 
           const platformNames = {
@@ -435,7 +803,7 @@ jobs:
             'webkit': 'WebKit'
           };
 
-          let totalChanges = 0;
+          let totalIssues = 0;
 
           for (const file of files) {
             const cleanName = file.replace('vrt-', '').replace('.log', '');
@@ -446,37 +814,45 @@ jobs:
             const pName = platformNames[platform] || platform;
             const bName = browserNames[browser] || browser;
 
-            const content = fs.readFileSync(path.join(dir, file), 'utf8');
-            const lines = content.split('\n');
-            
-            let changes = [];
+            const lines = fs.readFileSync(path.join(dir, file), 'utf8').split('\n');
+            const issues = [];
+            let hardFail = false;
+
             for (const line of lines) {
-              if (line.includes('[DIFF DETECTED]') || line.includes('[NEW]')) {
-                changes.push(line.replace('[DIFF DETECTED] ', '').replace('[NEW] ', 'New: '));
+              if (
+                line.includes('[TEST FAILED]') ||
+                line.includes('[NO SCREENSHOTS]') ||
+                line.includes('[BLANK SCREEN]') ||
+                line.includes('[MISSING IN PR]') ||
+                line.includes('[SIZE MISMATCH]')
+              ) {
+                hardFail = true;
+                issues.push(line.trim());
+              } else if (line.includes('[DIFF DETECTED]') || line.includes('[NEW]')) {
+                issues.push(line.replace('[DIFF DETECTED] ', '').replace('[NEW] ', 'New: ').trim());
               }
             }
 
             let status = "✅ Pass";
             let details = "No changes";
-            if (changes.length > 0) {
-              status = `⚠️ ${changes.length} Change(s)`;
-              details = changes.map(c => `\`${c.trim()}\``).join('<br>');
-              totalChanges += changes.length;
+            if (issues.length > 0) {
+              status = hardFail ? `❌ ${issues.length} Issue(s)` : `⚠️ ${issues.length} Change(s)`;
+              details = issues.map(c => `\`${c}\``).join('<br>');
+              totalIssues += issues.length;
             }
 
             markdown += `| ${pName} | ${bName} | ${status} | ${details} |\n`;
           }
 
           markdown += "\n";
-          if (totalChanges === 0) {
-            markdown += "No visual changes detected across any platform/browser combinations\n";
+          if (totalIssues === 0) {
+            markdown += "No visual changes detected across any platform/browser combinations.\n";
           }
           markdown += "====================================\n";
 
           fs.writeFileSync(path.join(dir, 'vrt-master-table.log'), markdown);
-          console.log("done");
           EOF
-          node generate-master-table.js
+          node generate-master-table.cjs
 
       - name: Upload Final Combined Results
         uses: actions/upload-artifact@v4
@@ -486,49 +862,93 @@ jobs:
           if-no-files-found: error
 
       - name: Download PR Build for Preview
+        if: needs.build-pr.outputs.build_status == 'success'
         uses: actions/download-artifact@v4
         with:
           name: pr-build-dist
           path: preview-build
         continue-on-error: true
 
-      - name: Push to gh-pages and vrt-images
+      - name: Push PR Preview to gh-pages
+        if: needs.build-pr.outputs.build_status == 'success'
+        env:
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
         run: |
+          if [ ! -s "preview-build/index.html" ]; then
+            echo "::warning::preview-build/index.html is missing; skipping gh-pages preview deploy."
+            exit 0
+          fi
+
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          
-          git clone --single-branch --branch gh-pages https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git gh-pages-repo || \
-          (git clone https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git gh-pages-repo && cd gh-pages-repo && git checkout --orphan gh-pages && git rm -rf .)
-           
-          mkdir -p gh-pages-repo/pr-${{ inputs.pr_number }}
-          if [ -z "$(ls -A preview-build 2>/dev/null)" ]; then
-          echo "::error::preview-build is empty. Was pr-build-dist uploaded? Did build-pr succeed?"
-          ls -la preview-build 2>/dev/null || true
-          exit 1
-          fi
-          
-          rm -rf gh-pages-repo/pr-${{ inputs.pr_number }}
-          mkdir -p gh-pages-repo/pr-${{ inputs.pr_number }}
-          cp -a preview-build/. gh-pages-repo/pr-${{ inputs.pr_number }}/
 
+          git clone --single-branch --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" gh-pages-repo || \
+            (git clone "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" gh-pages-repo && cd gh-pages-repo && git checkout --orphan gh-pages && git rm -rf .)
+
+          rm -rf "gh-pages-repo/pr-${PR_NUMBER}"
+          mkdir -p "gh-pages-repo/pr-${PR_NUMBER}"
+          cp -a preview-build/. "gh-pages-repo/pr-${PR_NUMBER}/"
           touch gh-pages-repo/.nojekyll
-          
+
           cd gh-pages-repo
           git add .
-          git commit -m "Deploy preview for PR #${{ inputs.pr_number }}" || true
+          git commit -m "Deploy preview for PR #${PR_NUMBER}" || true
           git push origin gh-pages
-          cd ..
 
-          git clone --single-branch --branch vrt-images https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git vrt-images-repo || \
-          (git clone https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git vrt-images-repo && cd vrt-images-repo && git checkout --orphan vrt-images && git rm -rf .)
-          
-          RUN_DIR="pr-${{ inputs.pr_number }}/run-${{ github.run_id }}"
-          mkdir -p "vrt-images-repo/$RUN_DIR"
-          
-          cp merged-artifacts/*.png "vrt-images-repo/$RUN_DIR/" 2>/dev/null || true
-          cp merged-artifacts/*.gif "vrt-images-repo/$RUN_DIR/" 2>/dev/null || true
-          
+      - name: Push VRT Screenshots to vrt-images
+        if: always()
+        env:
+          PR_NUMBER: ${{ inputs.pr_number }}
+          RUN_ID: ${{ github.run_id }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          if ! ls merged-artifacts/*.png merged-artifacts/*.gif >/dev/null 2>&1; then
+            echo "No VRT screenshots/gifs to push."
+            exit 0
+          fi
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          git clone --single-branch --branch vrt-images "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" vrt-images-repo || \
+            (git clone "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" vrt-images-repo && cd vrt-images-repo && git checkout --orphan vrt-images && git rm -rf .)
+
+          RUN_DIR="pr-${PR_NUMBER}/run-${RUN_ID}"
+          mkdir -p "vrt-images-repo/${RUN_DIR}"
+          cp merged-artifacts/*.png "vrt-images-repo/${RUN_DIR}/" 2>/dev/null || true
+          cp merged-artifacts/*.gif "vrt-images-repo/${RUN_DIR}/" 2>/dev/null || true
+
           cd vrt-images-repo
           git add .
-          git commit -m "VRT assets for PR #${{ inputs.pr_number }} run #${{ github.run_id }}" || true
+          git commit -m "VRT assets for PR #${PR_NUMBER} run #${RUN_ID}" || true
           git push origin vrt-images
+
+      - name: Fail Workflow if Any Required Check Failed
+        if: always()
+        env:
+          BASE_BUILD_STATUS: ${{ needs.build-base.outputs.build_status || needs.build-base.result }}
+          PR_BUILD_STATUS: ${{ needs.build-pr.outputs.build_status || needs.build-pr.result }}
+          SUBTESTS_STATUS: ${{ needs.build-pr.outputs.subtests_status || 'unknown' }}
+          MATRIX_RESULT: ${{ needs.test-matrix.result }}
+        run: |
+          FAILED=0
+          if [ "$BASE_BUILD_STATUS" != "success" ]; then
+            echo "::error::Base build failed ($BASE_BUILD_STATUS)."
+            FAILED=1
+          fi
+          if [ "$PR_BUILD_STATUS" != "success" ]; then
+            echo "::error::PR build failed ($PR_BUILD_STATUS)."
+            FAILED=1
+          fi
+          if [ "$SUBTESTS_STATUS" != "success" ]; then
+            echo "::error::One or more sub-package tests failed ($SUBTESTS_STATUS)."
+            FAILED=1
+          fi
+          if [ "$MATRIX_RESULT" != "success" ]; then
+            echo "::error::Test matrix did not succeed ($MATRIX_RESULT)."
+            FAILED=1
+          fi
+          exit "$FAILED"

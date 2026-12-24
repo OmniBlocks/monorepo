@@ -19,7 +19,6 @@ test('changeBrushSize', () => {
     const newBrushSize = 8078;
     const initialSimplifySize = 10;
 
-<<<<<<< HEAD
     assert.deepStrictEqual(
         brushReducer(defaultState /* state */, changeBrushSize(newBrushSize) /* action */),
         {brushSize: newBrushSize}

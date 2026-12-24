@@ -13,6 +13,9 @@ const postcssVars = require('postcss-simple-vars');
 const postcssImport = require('postcss-import');
 
 const {APP_NAME} = require('./src/lib/brand');
+const {version} = require('./package.json');
+const {getOVSVersion} = require('./scripts/ovs');
+const fullVersion = getOVSVersion(version);
 
 const root = process.env.ROOT || '';
 if (root.length > 0 && !root.endsWith('/')) {
@@ -30,7 +33,11 @@ const CACHE_EPOCH = 'pentapod';
 
 const base = {
     mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
-    devtool: process.env.SOURCEMAP || (process.env.NODE_ENV === 'production' ? false : 'cheap-module-source-map'),
+    devtool:
+        process.env.SOURCEMAP ||
+        (process.env.NODE_ENV === 'production' ?
+            false :
+            'cheap-module-source-map'),
     devServer: {
         static: false,
         host: '0.0.0.0',
@@ -42,6 +49,7 @@ const base = {
         port: process.env.PORT || 8601,
         headers: {
             // Enable SharedArrayBuffer
+            // TODO: (OmniBlocks) Make this toggleable via service worker just in case people still want authenticated embedding
             'Document-Isolation-Policy': 'isolate-and-credentialless'
         },
         // allows ROUTING_STYLE=wildcard to work properly
@@ -53,7 +61,8 @@ const base = {
                 {from: /^\/\d+\/embed\/?$/, to: '/embed.html'},
                 {from: /^\/addons\/?$/, to: '/addons.html'}
             ]
-        }
+        },
+        hot: true
     },
     output: {
         filename: (
@@ -169,12 +178,26 @@ const base = {
                     force: true
                 }
             ]
+        }),
+        // See python-tab.jsx.
+        new CopyWebpackPlugin({
+            patterns: [
+                {
+                    from: 'node_modules/monaco-editor/min/vs',
+                    to: 'static/vs'
+                },
+                {
+                    from: 'node_modules/browser-basedpyright/dist',
+                    to: 'static/pyright'
+                }
+            ]
         })
     ]
 };
 
 if (!process.env.CI) {
     base.plugins.push(new webpack.ProgressPlugin());
+    base.plugins.push(new webpack.HotModuleReplacementPlugin());
 }
 
 module.exports = [
@@ -229,16 +252,21 @@ module.exports = [
         plugins: base.plugins.concat([
             new webpack.DefinePlugin({
                 'process.env.DEBUG': Boolean(process.env.DEBUG),
-                'process.env.ENABLE_SERVICE_WORKER': JSON.stringify(process.env.ENABLE_SERVICE_WORKER || ''),
+                'process.env.ENABLE_SERVICE_WORKER': JSON.stringify(
+                    process.env.ENABLE_SERVICE_WORKER || ''
+                ),
                 'process.env.ROOT': JSON.stringify(root),
-                'process.env.ROUTING_STYLE': JSON.stringify(process.env.ROUTING_STYLE || 'filehash'),
-                'process.env.ENABLE_WINDCHIMES': JSON.stringify(process.env.ENABLE_WINDCHIMES || '')
+                'process.env.ROUTING_STYLE': JSON.stringify(
+                    process.env.ROUTING_STYLE || 'filehash'
+                ),
+                'process.env.APP_VERSION': JSON.stringify(version || ''),
+                'process.env.FULL_VERSION': JSON.stringify(fullVersion || '')
             }),
             new HtmlWebpackPlugin({
                 chunks: ['editor'],
                 template: 'src/playground/index.ejs',
                 filename: 'editor.html',
-                title: `${APP_NAME} - Run Scratch projects faster`,
+                title: `${APP_NAME} - The Ultimate MultiLanguage IDE | Editor`,
                 isEditor: true,
                 ...htmlWebpackPluginCommon
             }),
@@ -246,14 +274,14 @@ module.exports = [
                 chunks: ['player'],
                 template: 'src/playground/index.ejs',
                 filename: 'index.html',
-                title: `${APP_NAME} - Run Scratch projects faster`,
+                title: `${APP_NAME} - The Ultimate MultiLanguage IDE`,
                 ...htmlWebpackPluginCommon
             }),
             new HtmlWebpackPlugin({
                 chunks: ['fullscreen'],
                 template: 'src/playground/index.ejs',
                 filename: 'fullscreen.html',
-                title: `${APP_NAME} - Run Scratch projects faster`,
+                title: `${APP_NAME} - The Ultimate MultiLanguage IDE`,
                 ...htmlWebpackPluginCommon
             }),
             new HtmlWebpackPlugin({
@@ -274,7 +302,7 @@ module.exports = [
                 chunks: ['credits'],
                 template: 'src/playground/simple.ejs',
                 filename: 'credits.html',
-                title: `${APP_NAME} Credits`,
+                title: `${APP_NAME} - Credits`,
                 ...htmlWebpackPluginCommon
             }),
             new CopyWebpackPlugin({
@@ -282,6 +310,19 @@ module.exports = [
                     {
                         from: 'static',
                         to: ''
+                    },
+                    {
+                        /* OB:
+                        not a webpack plugin, but the logic for copying files is already
+                        here, so might as well use this to copy extensions from monorepo
+
+                        */
+                        from: '../extensions/build',
+                        to: 'extensions'
+                    },
+                    {
+                        from: '../extensions/build-l10n',
+                        to: 'extensions'
                     }
                 ]
             }),

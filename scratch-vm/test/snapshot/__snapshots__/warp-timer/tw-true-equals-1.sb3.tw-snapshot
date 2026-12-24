@@ -1,0 +1,40 @@
+// TW Snapshot
+// Input SHA-256: 70cf221f35f1459c3b81ece31ed7b377098ff26eeafb66eba3788dd82c90bdd5
+
+// Sprite1 script
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ () {
+let t;
+runtime.ext_scratch3_looks._say("plan 8", target);
+if (!("true".toLowerCase() === "1".toLowerCase())) {
+runtime.ext_scratch3_looks._say("pass", target);
+}
+if (!("1".toLowerCase() === "true".toLowerCase())) {
+runtime.ext_scratch3_looks._say("pass", target);
+}
+if (((+(2 === 2)) === 1)) {
+runtime.ext_scratch3_looks._say("pass", target);
+}
+if ((1 === (+(2 === 2)))) {
+runtime.ext_scratch3_looks._say("pass", target);
+}
+b0.value = (2 === 2);
+b1.value = ("tr" + "ue");
+if (!(((t = +b1.value) === t ? t : 0) === 1)) {
+runtime.ext_scratch3_looks._say("pass", target);
+}
+if (!(1 === ((t = +b1.value) === t ? t : 0))) {
+runtime.ext_scratch3_looks._say("pass", target);
+}
+if (((+b0.value) === 1)) {
+runtime.ext_scratch3_looks._say("pass", target);
+}
+if ((1 === (+b0.value))) {
+runtime.ext_scratch3_looks._say("pass", target);
+}
+runtime.ext_scratch3_looks._say("end", target);
+retire(); return;
+});
+var b0 = stage.variables["{vwNMZe-LO,q/k3(A,.`"];
+var b1 = stage.variables["DKX$)W98mALB-eeMoj(d"];
+})

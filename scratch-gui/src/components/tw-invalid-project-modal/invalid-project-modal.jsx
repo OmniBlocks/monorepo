@@ -22,14 +22,6 @@ const formatError = error => {
     return `${message}\n\n---\n\nURL: ${location.href}\nUser-Agent: ${navigator.userAgent}`;
 };
 
-const errorMatches = (error, regex) => regex.test(`${error}`);
-
-const isZipCorruptionWithSignatureIntact = error => (
-    errorMatches(error, /Corrupted zip|uncompressed data size mismatch/)
-);
-
-const isJSONValidationError = error => errorMatches(error, /validationError/);
-
 const InvalidProjectModal = props => (
     <Modal
         className={styles.modalContent}

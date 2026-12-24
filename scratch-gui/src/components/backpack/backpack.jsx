@@ -13,6 +13,7 @@ const noop = () => {};
 const dragTypeMap = { // Keys correspond with the backpack-server item types
     costume: DragConstants.BACKPACK_COSTUME,
     sound: DragConstants.BACKPACK_SOUND,
+    song: DragConstants.BACKPACK_SONG,
     script: DragConstants.BACKPACK_CODE,
     sprite: DragConstants.BACKPACK_SPRITE
 };
@@ -37,6 +38,11 @@ const labelMap = defineMessages({
         id: 'gui.backpack.spriteLabel',
         defaultMessage: 'sprite',
         description: 'Label for sprite backpack item'
+    },
+    song: {
+        id: 'gui.backpack.songLabel',
+        defaultMessage: 'song',
+        description: 'Label for song backpack item'
     }
 });
 

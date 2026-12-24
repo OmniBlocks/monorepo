@@ -1,0 +1,50 @@
+{
+  "name": "scratch-render",
+  "version": "0.1.0",
+  "description": "WebGL Renderer for Scratch 3.0",
+  "author": "Massachusetts Institute of Technology",
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/LLK/scratch-render#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/LLK/scratch-render.git"
+  },
+  "main": "./src/index.js",
+  "files": [
+    "src/"
+  ],
+  "scripts": {
+    "webpack": "webpack --progress ",
+    "docs": "jsdoc -c .jsdoc.json",
+    "start": "webpack serve --config-name playground",
+    "test": "npm run test:lint && npm run webpack && npm run test:unit && npm run test:integration",
+    "test:lint": "eslint",
+    "test:unit": "node --test \"test/unit/*.test.js\"",
+    "test:integration": "node --test --test-concurrency=1 \"test/integration/*.test.js\"",
+    "watch": "webpack --watch"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "scratch-storage": "workspace:*",
+    "copy-webpack-plugin": "^14.0.0",
+    "docdash": "2.0.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "jsdoc": "4.0.5",
+    "playwright": "1.66.1",
+    "scratch-vm": "workspace:*",
+    "webpack": "^5.114.1",
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.4.1"
+  },
+  "dependencies": {
+    "@turbowarp/ancient-hull.js": "^0.2.13",
+    "@turbowarp/nanolog": "^1.0.1",
+    "@turbowarp/scratch-svg-renderer": "^2.0.0",
+    "events": "^3.3.0",
+    "linebreak": "^2.2.0",
+    "twgl.js": "4.4.0",
+    "unicode-trie": "^3.0.0"
+  },
+  "private": true
+}

@@ -1,9 +1,4 @@
-import {
-    isUniversalHex,
-    separateUniversalHex
-} from '@microbit/microbit-universal-hex';
-import {WebUSB, DAPLink} from 'dapjs';
-import keyMirror from 'keymirror';
+// ob: We don't support this yet.
 
 import log from './log.js';
 
@@ -156,8 +151,9 @@ const selectAndUpdateMicroBit = async progress => {
  * Checks if the browser supports updating a micro:bit.
  * @returns {boolean} True if the browser appears to support updating a micro:bit.
  */
+// ob: Always returns false.
 const isMicroBitUpdateSupported = () =>
-    !!(navigator.usb && navigator.usb.requestDevice);
+    false;
 
 export {
     isMicroBitUpdateSupported,

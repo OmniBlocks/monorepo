@@ -12,6 +12,7 @@
   "main": "./src/index.js",
   "scripts": {
     "webpack": "webpack --bail",
+    "build": "webpack --bail --progress",
     "start": "webpack-dev-server",
     "test": "npm run test:lint && npm run test:unit",
     "test:lint": "eslint",

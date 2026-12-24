@@ -1,0 +1,31 @@
+// TW Snapshot
+// Input SHA-256: 38075839898d1ba3d2556f350ff18438a205c5b6b3cb809d07d3f738bd37dad9
+
+// Sprite1 script
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function* genXYZ () {
+runtime.ext_scratch3_looks._say("plan 1", target);
+yield* b0();
+if ((("" + b1.value).toLowerCase() === "bwah".toLowerCase())) {
+runtime.ext_scratch3_looks._say("pass", target);
+}
+runtime.ext_scratch3_looks._say("end", target);
+retire(); return;
+});
+var b0 = getProcedure("Wa");
+var b1 = stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
+})
+
+// Sprite1 Wa
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function* genXYZ_a () {
+b0.value = b1.value.length;
+for (var a0 = b0.value; a0 > 0; a0--) {
+b0.value = "bwah";
+if (isStuck()) yield;
+}
+return "";
+});
+var b0 = stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
+var b1 = stage.variables["6h7bpiz0`;;x^G1B3(%["];
+})

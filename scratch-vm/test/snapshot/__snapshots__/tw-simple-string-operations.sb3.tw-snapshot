@@ -1,0 +1,43 @@
+// TW Snapshot
+// Input SHA-256: e6a6f5ea252886949eab2f4b5608526dc3686160d65f6e07c2d864c82db24326
+
+// Sprite1 script
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ () {
+runtime.ext_scratch3_looks._say("plan 1", target);
+b0();
+if ((b1.value.toLowerCase() === "babab".toLowerCase())) {
+runtime.ext_scratch3_looks._say("pass", target);
+}
+runtime.ext_scratch3_looks._say("end", target);
+retire(); return;
+});
+var b0 = getProcedure("Wa");
+var b1 = stage.variables["PJl9-2GypE.OstQk*B_*"];
+})
+
+// Sprite1 Wa
+(function factoryXYZ(target, getProcedure, setFunction) { var runtime = target.runtime; var stage = runtime.getTargetForStage();
+setFunction(function funXYZ_a () {
+b0.value = "ababa";
+b1.value = "";
+b2.value = 1;
+var v0 = b0.value;
+var v1 = b2.value;
+var v2 = b1.value;
+for (var a0 = v0.length; a0 > 0; a0--) {
+if (((v0).charAt(v1 - 1).toLowerCase() === "a".toLowerCase())) {
+v2 = (v2 + "b");
+} else {
+v2 = (v2 + "a");
+}
+v1 = (v1 + 1);
+}
+b2.value = v1;
+b1.value = v2;
+return "";
+});
+var b0 = stage.variables["uEt-Ix{%|r3`}-W%+kdm"];
+var b1 = stage.variables["PJl9-2GypE.OstQk*B_*"];
+var b2 = stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
+})

@@ -1,5 +1,3 @@
-/* eslint-env worker */
-
 const isNullResponse = require('./isNullResponse');
 const saferFetch = require('./safer-fetch');
 
@@ -46,6 +44,5 @@ const onMessage = ({data: job}) => {
         .then(checkCompleted);
 };
 
-// crossFetch means "fetch" is now always supported
 postMessage({support: {fetch: true}});
 self.addEventListener('message', onMessage);

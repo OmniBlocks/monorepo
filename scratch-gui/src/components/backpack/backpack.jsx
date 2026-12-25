@@ -96,7 +96,6 @@ const Backpack = ({
                 onMouseEnter={onMouseEnter}
                 onMouseLeave={onMouseLeave}
             >
-                {/* eslint-disable-next-line no-negated-condition */}
                 {error !== false ? (
                     <div className={styles.statusMessage}>
                         <FormattedMessage
@@ -127,7 +126,7 @@ const Backpack = ({
                                         dragType={dragTypeMap[item.type]}
                                         id={item.id}
                                         key={item.id}
-                                        name={intl.formatMessage(labelMap[item.type])}
+                                        name={labelMap[item.type] ? intl.formatMessage(labelMap[item.type]) : '?'}
                                         selected={false}
                                         onClick={noop}
                                         onDeleteButtonClick={onDelete}

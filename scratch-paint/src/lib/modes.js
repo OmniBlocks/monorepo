@@ -7,6 +7,17 @@ const vectorModesObj = {
     FILL: null,
     SELECT: null,
     RESHAPE: null,
+<<<<<<< HEAD
+    LASSO: null,
+    PAN: null,
+    OVAL: null,
+    RECT: null,
+    TEXT: null,
+    SHAPE: null,
+    TRIANGLE: null,
+    ARROW: null,
+    FREEFORM: null,
+=======
     PEN: null,
     OVAL: null,
     RECT: null,
@@ -17,6 +28,7 @@ const vectorModesObj = {
     TRIANGLE: null,
 
     ARROW: null
+>>>>>>> origin/dx
 };
 const bitmapModesObj = {
     BIT_BRUSH: null,
@@ -26,7 +38,9 @@ const bitmapModesObj = {
     BIT_TEXT: null,
     BIT_FILL: null,
     BIT_ERASER: null,
-    BIT_SELECT: null
+    BIT_SELECT: null,
+    BIT_LASSO: null,
+    BIT_PAN: null
 };
 const VectorModes = keyMirror(vectorModesObj);
 const BitmapModes = keyMirror(bitmapModesObj);
@@ -36,10 +50,12 @@ const GradientToolsModes = keyMirror({
     FILL: null,
     SELECT: null,
     RESHAPE: null,
+    LASSO: null,
     OVAL: null,
     RECT: null,
     ROUNDED_RECT: null,
     LINE: null,
+    FREEFORM: null,
 
     BIT_OVAL: null,
     BIT_RECT: null,
@@ -47,10 +63,15 @@ const GradientToolsModes = keyMirror({
     BIT_FILL: null,
 
     TEXT: null,
+<<<<<<< HEAD
+    SHAPE: null,
+    TRIANGLE: null,
+=======
 
     SUSSY: null,
     TRIANGLE: null,
     
+>>>>>>> origin/dx
     ARROW: null
 });
 

@@ -58,6 +58,9 @@ import {
     isBrowserSupported,
 } from "../../lib/tw-environment-support-prober";
 
+import {isRendererSupported, isBrowserSupported} from '../../lib/tw-environment-support-prober';
+
+i
 import styles from "./gui.css";
 import addExtensionIcon from "./icon--extensions.svg";
 import codeIcon from "!../../lib/tw-recolor/build!./icon--code.svg";

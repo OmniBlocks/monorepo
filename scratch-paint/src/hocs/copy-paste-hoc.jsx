@@ -26,7 +26,12 @@ const CopyPasteHOC = function (WrappedComponent) {
             bindAll(this, [
                 'handleCopy',
                 'handleCut',
+<<<<<<< HEAD
+                'handlePaste',
+                'handleDuplicate'
+=======
                 'handlePaste'
+>>>>>>> origin/dx
             ]);
         }
         handleCopy () {
@@ -61,6 +66,9 @@ const CopyPasteHOC = function (WrappedComponent) {
             this.props.setClipboardItems(clipboardItems);
         }
         handleCut () {
+<<<<<<< HEAD
+            this.handleCopy();
+=======
             let selectedItems = [];
             if (this.props.mode === Modes.RESHAPE) {
                 const leafItems = getSelectedLeafItems();
@@ -90,6 +98,7 @@ const CopyPasteHOC = function (WrappedComponent) {
                 clipboardItems.push(jsonItem);
             }
             this.props.setClipboardItems(clipboardItems);
+>>>>>>> origin/dx
             // delete items
             if (deleteSelection(this.props.mode, this.props.onUpdateImage)) {
                 clearSelection(this.props.clearSelectedItems);
@@ -124,6 +133,14 @@ const CopyPasteHOC = function (WrappedComponent) {
             this.props.setSelectedItems(this.props.format);
             this.props.onUpdateImage();
         }
+        handleDuplicate () {
+            // im a lazy bum
+            const previousClipboardItems = this.props.clipboardItems;
+            this.props.setClipboardItems([]);
+            this.handleCopy();
+            this.handlePaste();
+            this.props.setClipboardItems(previousClipboardItems);
+        }
         render () {
             const componentProps = omit(this.props, [
                 'clearSelectedItems',
@@ -139,6 +156,7 @@ const CopyPasteHOC = function (WrappedComponent) {
                     onCopyToClipboard={this.handleCopy}
                     onCutToClipboard={this.handleCut}
                     onPasteFromClipboard={this.handlePaste}
+                    onDuplicateItems={this.handleDuplicate}
                     {...componentProps}
                 />
             );

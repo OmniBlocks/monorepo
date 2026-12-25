@@ -85,7 +85,11 @@ class BrushMode extends React.Component {
 BrushMode.propTypes = {
     brushModeState: PropTypes.shape({
         brushSize: PropTypes.number.isRequired,
+<<<<<<< HEAD
+        smoothingSize: PropTypes.number
+=======
         simplifySize: PropTypes.number
+>>>>>>> origin/dx
     }),
     clearGradient: PropTypes.func.isRequired,
     clearSelectedItems: PropTypes.func.isRequired,

@@ -36,11 +36,6 @@ const messages = defineMessages({
         description: 'Label for the reshape tool, which allows changing the points in the lines of the vectors',
         id: 'paint.reshapeMode.reshape'
     },
-    roundedRect: {
-        defaultMessage: 'Rounded Rectangle',
-        description: 'Label for the rounded rectangle tool',
-        id: 'paint.roundedRectMode.roundedRect'
-    },
     select: {
         defaultMessage: 'Select',
         description: 'Label for the select tool, which allows selecting, moving, and resizing shapes',
@@ -51,6 +46,12 @@ const messages = defineMessages({
         description: 'Label for the text tool',
         id: 'paint.textMode.text'
     },
+<<<<<<< HEAD
+    shape: {
+        defaultMessage: 'Shapes',
+        description: 'Label for the shape tool',
+        id: 'pm.paint.shapeMode.shape'
+=======
     sussy: {
         defaultMessage: 'Shapes',
         description: 'Label for the shape tool',
@@ -60,16 +61,40 @@ const messages = defineMessages({
         defaultMessage: 'Dragon',
         description: 'Label for the totally a normal dragon head drawer dragon drawing tool',
         id: 'paint.dragonMode.dragon'
+>>>>>>> origin/dx
     },
     triangle: {
         defaultMessage: 'Triangle',
         description: 'Label for the triangle tool',
+<<<<<<< HEAD
+        id: 'pm.paint.triangleMode.triangle'
+=======
         id: 'paint.triangleMode.triangle'
+>>>>>>> origin/dx
     },
     arrow: {
         defaultMessage: 'Arrow',
         description: 'Label for the arrow tool',
+<<<<<<< HEAD
+        id: 'pm.paint.arrowMode.arrow'
+    },
+    lasso: {
+        defaultMessage: 'Lasso',
+        description: 'Label for the lasso tool',
+        id: 'pm.paint.lassoMode.lasso'
+    },
+    pan: {
+        defaultMessage: 'Pan',
+        description: 'Label for the pan tool',
+        id: 'pm.paint.panMode.pan'
+    },
+    freeform: {
+        defaultMessage: 'Freeform',
+        description: 'Label for the freeform tool',
+        id: 'pm.paint.freeformMode.freeform'
+=======
         id: 'paint.arrowMode.arrow'
+>>>>>>> origin/dx
     }
 });
 

@@ -112,7 +112,6 @@ const Footer = () => (
         <div className={styles.footerContent}>
             <div className={styles.footerText}>
                 <FormattedMessage
-                    // eslint-disable-next-line max-len
                     defaultMessage="{APP_NAME} is not affiliated with Scratch, the Scratch Team, or the Scratch Foundation."
                     description="Disclaimer that OmniBlocks or Turbowarp are not connected to Scratch"
                     id="tw.footer.disclaimer"
@@ -279,7 +278,6 @@ class Interface extends React.Component {
         }
 
         const {
-            /* eslint-disable no-unused-vars */
             intl,
             hasCloudVariables,
             description,
@@ -288,7 +286,6 @@ class Interface extends React.Component {
             isPlayerOnly,
             isRtl,
             projectId,
-            /* eslint-enable no-unused-vars */
             ...props
         } = this.props;
         const isHomepage = isPlayerOnly && !isFullScreen;
@@ -403,9 +400,8 @@ class Interface extends React.Component {
                             <div className={styles.section}>
                                 <p>
                                     <FormattedMessage
-                                        // eslint-disable-next-line max-len
                                         defaultMessage="{APP_NAME} is a Scratch mod that has many different features with different editors. Some notable features include free client-side python execution, and music creation built in."
-                                        description="Description of Omniblocks on the homepage"
+                                        description="Description of OmniBlocks on the homepage"
                                         id="tw.home.description"
                                         values={{
                                             APP_NAME

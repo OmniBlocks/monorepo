@@ -22,14 +22,12 @@
  * @fileoverview Object representing a warning.
  * @author fraser@google.com (Neil Fraser)
  */
-'use strict';
 
-goog.provide('Blockly.Warning');
-
-goog.require('Blockly.Bubble');
-goog.require('Blockly.Events.Ui');
-goog.require('Blockly.Icon');
-
+import goog from '../closure-library/closure/goog/base.js';
+import Blockly from './blockly_namespace.js';
+import './bubble.js';
+import './ui_events.js';
+import './icon.js';
 
 /**
  * Class for a warning.
@@ -185,7 +183,9 @@ Blockly.Warning.prototype.setText = function(text, id) {
 Blockly.Warning.prototype.getText = function() {
   var allWarnings = [];
   for (var id in this.text_) {
-    allWarnings.push(this.text_[id]);
+    if (Object.prototype.hasOwnProperty.call(this.text_, id)) {
+      allWarnings.push(this.text_[id]);
+    }
   }
   return allWarnings.join('\n');
 };

@@ -1,5 +1,3 @@
-/* eslint-disable no-use-before-define */
-
 const {scratchFetch} = require('./scratchFetch');
 
 // This throttles and retries scratchFetch() to mitigate the effect of random network errors and

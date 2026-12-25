@@ -7,10 +7,16 @@
     <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
         <g id="copy-v2">
             <g id="copy" transform="translate(0.000000, 0.000000)">
+<<<<<<< HEAD
+                <g id="copy" transform="translate(-2.000000, -2.000000) scale(1.2)">
+                    <circle cx="12.5" cy="7.5" r="5" fill="#855cd6"></circle>
+                    <rect x="2.5" y="8" width="8.5" height="8.5" rx="2" fill="#855cd6"></rect>
+=======
                 <circle cx="10" cy="10" r="10" fill="#00c3ff"></circle>
                 <g id="copy" transform="translate(1.000000, 1.000000) scale(0.9)">
                     <circle cx="12.5" cy="7.5" r="5" fill="white"></circle>
                     <rect x="2.5" y="8" width="8.5" height="8.5" rx="1" fill="white"></rect>
+>>>>>>> origin/dx
                 </g>
             </g>
         </g>

@@ -3,6 +3,10 @@ import paper from '@turbowarp/paper';
 import {styleBlob} from '../../helper/style-path';
 import log from '../../log/log';
 import {snapDeltaToAngle} from '../math';
+<<<<<<< HEAD
+import BrushShapes from '../../lib/brush-shapes';
+=======
+>>>>>>> origin/dx
 
 /**
  * Broad brush functions to add as listeners on the mouse. Call them when the corresponding mouse event happens
@@ -30,8 +34,13 @@ class BroadBrushHelper {
         this.steps = 0;
         // End caps round out corners and are not merged into the path until the end.
         this.endCaps = [];
+<<<<<<< HEAD
+        // brush shape
+        this.brushShape = BrushShapes.CIRCLE;
+=======
         // toggle wether we're using a square brush
         this.isSquareBrush = false;
+>>>>>>> origin/dx
     }
 
     onBroadMouseDown (event, tool, options) {
@@ -39,7 +48,11 @@ class BroadBrushHelper {
         this.smoothed = 0;
         this.lastVec = null;
         const size = options.brushSize / 2;
+<<<<<<< HEAD
+        if (this.brushShape === BrushShapes.SQUARE) {
+=======
         if (this.isSquareBrush) {
+>>>>>>> origin/dx
             tool.minDistance = Math.max(1, (size / paper.view.zoom) / 2);
             tool.maxDistance = options.brushSize;
         } else {
@@ -48,7 +61,11 @@ class BroadBrushHelper {
         }
         if (event.event.button > 0) return; // only first mouse button
 
+<<<<<<< HEAD
+        this.finalPath = this.brushShape === BrushShapes.SQUARE ? new paper.Path.Rectangle(
+=======
         this.finalPath = this.isSquareBrush ? new paper.Path.Rectangle(
+>>>>>>> origin/dx
             new paper.Rectangle(
                 new paper.Point(event.point.x - size, event.point.y - size),
                 new paper.Point(event.point.x + size, event.point.y + size)
@@ -74,7 +91,11 @@ class BroadBrushHelper {
         }
         const point = this.lastPoint.add(delta);
 
+<<<<<<< HEAD
+        if (this.brushShape === BrushShapes.SQUARE) this.squareHandler({ point, delta }, tool, options);
+=======
         if (this.isSquareBrush) this.squareHandler({ point, delta }, tool, options);
+>>>>>>> origin/dx
         else this.roundHandler({ point, delta }, tool, options);
     }
     // square brush
@@ -107,7 +128,11 @@ class BroadBrushHelper {
         // Add an end cap if the mouse has changed direction very quickly
         if (this.lastVec) {
             const angle = this.lastVec.getDirectedAngle(step);
+<<<<<<< HEAD
+            if (Math.abs(angle) > 126 && options.smoothingSize > 0) {
+=======
             if (Math.abs(angle) > 126 && options.simplifySize > 0) {
+>>>>>>> origin/dx
                 // This will cause us to skip simplifying this sharp angle. Running simplify on
                 // sharp angles causes the stroke to blob outwards.
                 this.simplify(1);
@@ -166,9 +191,15 @@ class BroadBrushHelper {
         this.finalPath.add(point.add(step));
         this.finalPath.insert(0, point.subtract(step));
 
+<<<<<<< HEAD
+        if (options.smoothingSize > 0) {
+            if (this.finalPath.segments.length > this.smoothed + (this.smoothingThreshold * 2)) {
+                this.simplify(options.smoothingSize);
+=======
         if (options.simplifySize > 0) {
             if (this.finalPath.segments.length > this.smoothed + (this.smoothingThreshold * 2)) {
                 this.simplify(options.simplifySize);
+>>>>>>> origin/dx
             }
         }
 
@@ -252,8 +283,13 @@ class BroadBrushHelper {
         }
 
         // no need for normalization with the square brush
+<<<<<<< HEAD
+        if (this.brushShape === BrushShapes.SQUARE) {
+            if (options.smoothingSize > 0 && this.finalPath.segments) this.simplify(options.smoothingSize);
+=======
         if (this.isSquareBrush) {
             if (options.simplifySize > 0 && this.finalPath.segments) this.simplify(options.simplifySize);
+>>>>>>> origin/dx
             return this.finalPath;
         }
 
@@ -289,7 +325,11 @@ class BroadBrushHelper {
         }
 
         // Simplify before adding end cap so cap doesn't get warped
+<<<<<<< HEAD
+        if (options.smoothingSize > 0) {
+=======
         if (options.simplifySize > 0) {
+>>>>>>> origin/dx
             this.simplify(1);
         }
         const handleVec = delta.normalize(options.brushSize / 2);

@@ -143,10 +143,17 @@ const ModeToolsComponent = props => (
                 <Button
                     className={classNames(styles.modMenuItem)}
                     onClick={props.onChoose}
+<<<<<<< HEAD
+                    onMouseOver={props.onHoverMopedLike}
+                >
+                    <DisplayFont
+                        font={Fonts.MOPED_LIKE}
+=======
                     onMouseOver={props.onHoverScratch}
                 >
                     <DisplayFont
                         font={Fonts.SCRATCH}
+>>>>>>> origin/dx
                         getFontName={props.getFontName}
                     />
                 </Button>
@@ -269,12 +276,19 @@ ModeToolsComponent.propTypes = {
     onHoverKorean: PropTypes.func,
     onHoverMarker: PropTypes.func,
     onHoverPixel: PropTypes.func,
+<<<<<<< HEAD
+    onHoverMopedLike: PropTypes.func,
+=======
+>>>>>>> origin/dx
     onHoverPlayful: PropTypes.func,
     onHoverBubbly: PropTypes.func,
     onHoverBitsAndBytes: PropTypes.func,
     onHoverTechnological: PropTypes.func,
     onHoverArcade: PropTypes.func,
+<<<<<<< HEAD
+=======
     onHoverScratch: PropTypes.func,
+>>>>>>> origin/dx
     onHoverArchivo: PropTypes.func,
     onHoverArchivoBlack: PropTypes.func,
     onHoverSansSerif: PropTypes.func,

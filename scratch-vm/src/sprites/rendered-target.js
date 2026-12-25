@@ -38,6 +38,12 @@ class RenderedTarget extends Target {
         this.drawableID = null;
 
         /**
+         * The renderer's Drawable for drawableID.
+         * @type {Drawable|null}
+         */
+        this._drawable = null;
+
+        /**
          * Drag state of this rendered target. If true, x/y position can't be
          * changed by blocks.
          * @type {boolean}
@@ -177,6 +183,7 @@ class RenderedTarget extends Target {
     initDrawable (layerGroup) {
         if (this.renderer) {
             this.drawableID = this.renderer.createDrawable(layerGroup);
+            this._drawable = this.renderer._allDrawables[this.drawableID] || null;
         }
         // If we're a clone, start the hats.
         if (!this.isOriginal) {
@@ -187,10 +194,8 @@ class RenderedTarget extends Target {
     }
 
     get audioPlayer () {
-        /* eslint-disable no-console */
         console.warn('get audioPlayer deprecated, please update to use .sprite.soundBank methods');
         console.warn(new Error('stack for debug').stack);
-        /* eslint-enable no-console */
         const bank = this.sprite.soundBank;
         const audioPlayerProxy = {
             playSound: soundId => bank.play(this, soundId)
@@ -265,14 +270,17 @@ class RenderedTarget extends Target {
         if (this.dragging && !force) return;
         const oldX = this.x;
         const oldY = this.y;
-        if (this.renderer) {
-            const position = this.runtime.runtimeOptions.fencing ?
-                this.renderer.getFencedPositionOfDrawable(this.drawableID, [x, y]) :
-                [x, y];
-            this.x = position[0];
-            this.y = position[1];
-
-            this.renderer.updateDrawablePosition(this.drawableID, position);
+        const drawable = this._drawable;
+        if (drawable) {
+            if (!this.runtime.runtimeOptions.fencing || drawable.isProvablyUnfenced(x, y)) {
+                this.x = x;
+                this.y = y;
+            } else {
+                const position = this.renderer.getFencedPositionOfDrawable(this.drawableID, [x, y]);
+                this.x = position[0];
+                this.y = position[1];
+            }
+            drawable.setPosition(this.x, this.y);
             if (this.visible) {
                 this.emitVisualChange();
                 this.runtime.requestRedraw();
@@ -506,24 +514,10 @@ class RenderedTarget extends Target {
      * this target only has one costume.
      */
     deleteCostume (index) {
-        const originalCostumeCount = this.sprite.costumes.length;
-        if (originalCostumeCount === 1) return null;
-
-        if (index < 0 || index >= originalCostumeCount) {
-            return null;
+        const deletedCostume = this.sprite.deleteCostume(index);
+        if (deletedCostume) {
+            this.runtime.requestTargetsUpdate(this);
         }
-
-        const deletedCostume = this.sprite.deleteCostumeAt(index);
-
-        if (index === this.currentCostume && index === originalCostumeCount - 1) {
-            this.setCostume(index - 1);
-        } else if (index < this.currentCostume) {
-            this.setCostume(this.currentCostume - 1);
-        } else {
-            this.setCostume(this.currentCostume);
-        }
-
-        this.runtime.requestTargetsUpdate(this);
         return deletedCostume;
     }
 
@@ -563,13 +557,10 @@ class RenderedTarget extends Target {
      * @return {object} The deleted sound object, or null if no sound was deleted.
      */
     deleteSound (index) {
-        // Make sure the sound index is not out of bounds
-        if (index < 0 || index >= this.sprite.sounds.length) {
-            return null;
+        const deletedSound = this.sprite.deleteSound(index);
+        if (deletedSound) {
+            this.runtime.requestTargetsUpdate(this);
         }
-        // Delete the sound at the given index
-        const deletedSound = this.sprite.sounds.splice(index, 1)[0];
-        this.runtime.requestTargetsUpdate(this);
         return deletedSound;
     }
     /**
@@ -723,7 +714,7 @@ class RenderedTarget extends Target {
         if (newIndex === soundIndex) return false;
 
         const sound = this.sprite.sounds[soundIndex];
-        this.deleteSound(soundIndex);
+        this.sprite.deleteSoundAt(soundIndex);
         this.addSound(sound, newIndex);
         return true;
     }
@@ -1171,16 +1162,17 @@ class RenderedTarget extends Target {
         }
         this.runtime.stopForTarget(this);
         this.runtime.removeExecutable(this);
-        this.sprite.removeClone(this);
         if (this.renderer && this.drawableID !== null) {
             this.renderer.destroyDrawable(this.drawableID, this.isStage ?
                 StageLayering.BACKGROUND_LAYER :
                 StageLayering.SPRITE_LAYER);
+            this._drawable = null;
             if (this.visible) {
                 this.emitVisualChange();
                 this.runtime.requestRedraw();
             }
         }
+        this.sprite.removeClone(this);
     }
 }
 

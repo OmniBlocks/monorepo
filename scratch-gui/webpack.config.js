@@ -1,4 +1,5 @@
 const defaultsDeep = require('lodash.defaultsdeep');
+const fs = require('fs');
 const path = require('path');
 const webpack = require('webpack');
 
@@ -11,7 +12,6 @@ const autoprefixer = require('autoprefixer');
 const postcssVars = require('postcss-simple-vars');
 const postcssImport = require('postcss-import');
 
-const STATIC_PATH = process.env.STATIC_PATH || '/static';
 const {APP_NAME} = require('./src/lib/brand');
 const {version} = require('./package.json');
 const {getOVSVersion} = require('./scripts/ovs');
@@ -39,14 +39,18 @@ const base = {
             false :
             'cheap-module-source-map'),
     devServer: {
-        contentBase: path.resolve(__dirname, 'build'),
+        static: false,
         host: '0.0.0.0',
-        disableHostCheck: true,
+        allowedHosts: 'all',
+        client: {
+            overlay: false
+        },
         compress: true,
         port: process.env.PORT || 8601,
         headers: {
-            'Cross-Origin-Embedder-Policy': 'require-corp',
-            'Cross-Origin-Opener-Policy': 'same-origin'
+            // Enable SharedArrayBuffer
+            // TODO: (OmniBlocks) Make this toggleable via service worker just in case people still want authenticated embedding
+            'Document-Isolation-Policy': 'isolate-and-credentialless'
         },
         // allows ROUTING_STYLE=wildcard to work properly
         historyApiFallback: {
@@ -61,95 +65,101 @@ const base = {
         hot: true
     },
     output: {
-        library: 'GUI',
-        filename:
-            process.env.NODE_ENV === 'production' ?
-                `js/${CACHE_EPOCH}/[name].[contenthash].js` :
-                'js/[name].js',
-        chunkFilename:
-            process.env.NODE_ENV === 'production' ?
-                `js/${CACHE_EPOCH}/[name].[contenthash].js` :
-                'js/[name].js',
+        filename: (
+            process.env.NODE_ENV === 'production' ? `js/${CACHE_EPOCH}/[name].[contenthash].js` : 'js/[name].js'
+        ),
+        chunkFilename: (
+            process.env.NODE_ENV === 'production' ? `js/${CACHE_EPOCH}/[name].[contenthash].js` : 'js/[name].js'
+        ),
         publicPath: root
     },
+    performance: {
+        hints: false
+    },
+    ignoreWarnings: [
+        {
+            module: /react-virtualized/,
+            message: /bpfrpt_proptype_WindowScroller/
+        }
+    ],
     resolve: {
         symlinks: false,
         alias: {
-            'text-encoding$': path.resolve(
-                __dirname,
-                'src/lib/tw-text-encoder'
-            ),
-            'scratch-render-fonts$': path.resolve(
-                __dirname,
-                'src/lib/tw-scratch-render-fonts'
-            )
+            'text-encoding$': path.resolve(__dirname, 'src/lib/tw-text-encoder')
         }
     },
+    snapshot: {
+        unmanagedPaths: [
+            /[\\/]node_modules[\\/](@turbowarp[\\/])?scratch-/
+        ]
+    },
     module: {
-        rules: [
-            {
-                test: /\.(?:m?jsx?|cjs)$/,
-                loader: 'babel-loader',
-                include: [
-                    path.resolve(__dirname, 'src'),
-                    /node_modules[\\/]scratch-[^\\/]+[\\/]src/,
-                    /node_modules[\\/]pify/,
-                    /node_modules[\\/]@vernier[\\/]godirect/,
-                    // These ship modern syntax (optional chaining, etc.) that webpack 4's
-                    // built-in parser can't read; transpile them down like our own source.
-                    /node_modules[\\/]vscode-jsonrpc/,
-                    /node_modules[\\/]vscode-languageserver-protocol/,
-                    /node_modules[\\/]vscode-languageserver-types/,
-                    /song-editor/,
-                    /node_modules[\\/]song-editor/,
-                    path.resolve(__dirname, '../song-editor')
-                ],
-                options: {
-                    // Explicitly disable babelrc so we don't catch various config
-                    // in much lower dependencies.
-                    babelrc: false,
-                    plugins: [
-                        [
-                            'react-intl',
-                            {
-                                messagesDir: './translations/messages/'
-                            }
-                        ]
+        rules: [{
+            test: /\.jsx?$/,
+            loader: 'babel-loader',
+            include: [
+                path.resolve(__dirname, 'src'),
+                /node_modules[\\/]scratch-[^\\/]+[\\/]src/,
+                /node_modules[\\/](htmlparser2|domhandler|domutils|dom-serializer|entities)[\\/]/,
+                /node_modules[\\/]pify/,
+                /node_modules[\\/]@vernier[\\/]godirect/
+            ],
+            options: {
+                // Explicitly disable babelrc so we don't catch various config
+                // in much lower dependencies.
+                babelrc: false,
+                overrides: [{
+                    test: [
+                        path.resolve(__dirname, 'src'),
+                        /node_modules[\\/]scratch-paint[\\/]src/
                     ],
-                    presets: ['@babel/preset-env', '@babel/preset-react']
-                }
-            },
-            {
-                test: /\.css$/,
-                use: [
-                    {
-                        loader: 'style-loader'
-                    },
-                    {
-                        loader: 'css-loader',
-                        options: {
-                            modules: true,
-                            importLoaders: 1,
-                            localIdentName: '[name]_[local]_[hash:base64:5]',
-                            camelCase: true
-                        }
-                    },
-                    {
-                        loader: 'postcss-loader',
-                        options: {
-                            ident: 'postcss',
-                            plugins: function () {
-                                return [
-                                    postcssImport,
-                                    postcssVars,
-                                    autoprefixer
-                                ];
+                    plugins: [
+                        ['formatjs', {
+                            onMsgExtracted: (filename, messages) => {
+                                if (messages.length === 0) return;
+                                const outputPath = path.join(
+                                    __dirname, 'translations/messages', path.relative(__dirname, filename)
+                                ).replace(/\.jsx?$/, '.json');
+                                fs.mkdirSync(path.dirname(outputPath), {recursive: true});
+                                fs.writeFileSync(outputPath, JSON.stringify(messages, null, 2));
                             }
-                        }
-                    }
+                        }]
+                    ]
+                }],
+                presets: [
+                    '@babel/preset-env',
+                    ['@babel/preset-react', {runtime: 'classic'}]
                 ]
             }
-        ]
+        },
+        {
+            test: /\.css$/,
+            use: [{
+                loader: 'style-loader'
+            }, {
+                loader: 'css-loader',
+                options: {
+                    modules: {
+                        localIdentName: '[name]_[local]_[hash:base64:5]',
+                        namedExport: false,
+                        exportLocalsConvention: 'camelCase'
+                    },
+                    importLoaders: 1,
+                    sourceMap: false
+                }
+            }, {
+                loader: 'postcss-loader',
+                options: {
+                    postcssOptions: {
+                        plugins: [
+                            postcssImport,
+                            postcssVars,
+                            autoprefixer
+                        ]
+                    }
+                }
+            }]
+        }]
     },
     plugins: [
         new CopyWebpackPlugin({
@@ -202,22 +212,36 @@ module.exports = [
             'credits': './src/playground/credits/credits.jsx'
         },
         output: {
-            path: path.resolve(__dirname, 'build')
+            path: path.resolve(__dirname, 'build'),
+            clean: true
         },
         module: {
             rules: base.module.rules.concat([
                 {
+                    resourceQuery: /raw/,
+                    type: 'asset/source'
+                },
+                {
                     test: /\.(svg|png|wav|mp3|gif|jpg|woff2|hex)$/,
-                    loader: 'url-loader',
-                    options: {
-                        limit: 2048,
-                        outputPath: 'static/assets/',
-                        esModule: false
+                    type: 'asset',
+                    parser: {
+                        dataUrlCondition: {
+                            maxSize: 2048
+                        }
+                    },
+                    generator: {
+                        filename: 'static/assets/[contenthash][ext]'
                     }
                 }
             ])
         },
         optimization: {
+            minimizeOptions: {
+                javascript: {
+                    ecma: 2017,
+                    compress: {passes: 2}
+                }
+            },
             splitChunks: {
                 chunks: 'all',
                 minChunks: 2,
@@ -227,7 +251,6 @@ module.exports = [
         },
         plugins: base.plugins.concat([
             new webpack.DefinePlugin({
-                'process.env.NODE_ENV': `"${process.env.NODE_ENV}"`,
                 'process.env.DEBUG': Boolean(process.env.DEBUG),
                 'process.env.ENABLE_SERVICE_WORKER': JSON.stringify(
                     process.env.ENABLE_SERVICE_WORKER || ''
@@ -287,6 +310,19 @@ module.exports = [
                     {
                         from: 'static',
                         to: ''
+                    },
+                    {
+                        /* OB:
+                        not a webpack plugin, but the logic for copying files is already
+                        here, so might as well use this to copy extensions from monorepo
+
+                        */
+                        from: '../extensions/build',
+                        to: 'extensions'
+                    },
+                    {
+                        from: '../extensions/build-l10n',
+                        to: 'extensions'
                     }
                 ]
             }),
@@ -301,72 +337,4 @@ module.exports = [
             })
         ])
     })
-].concat(
-    process.env.NODE_ENV === 'production' || process.env.BUILD_MODE === 'dist' ? // export as library
-        defaultsDeep({}, base, {
-            target: 'web',
-            entry: {
-                'scratch-gui': './src/index.js'
-            },
-            output: {
-                libraryTarget: 'umd',
-                filename: 'js/[name].js',
-                chunkFilename: 'js/[name].js',
-                path: path.resolve('dist'),
-                publicPath: `${STATIC_PATH}/`
-            },
-            externals: {
-                'react': 'react',
-                'react-dom': 'react-dom'
-            },
-            module: {
-                rules: base.module.rules.concat([
-                    {
-                        test: /\.(svg|png|wav|mp3|gif|jpg|woff2|hex)$/,
-                        loader: 'url-loader',
-                        options: {
-                            limit: 2048,
-                            outputPath: 'static/assets/',
-                            publicPath: `${STATIC_PATH}/assets/`,
-                            esModule: false
-                        }
-                    }
-                ])
-            },
-            plugins: base.plugins.concat([
-                new CopyWebpackPlugin({
-                    patterns: [
-                        {
-                            from: 'extension-worker.{js,js.map}',
-                            context: 'node_modules/scratch-vm/dist/web',
-                            noErrorOnMissing: true
-                        }
-                    ]
-                }),
-                // Include library JSON files for scratch-desktop to use for downloading
-                new CopyWebpackPlugin({
-                    patterns: [
-                        {
-                            from: 'src/lib/libraries/*.json',
-                            to: 'libraries',
-                            flatten: true
-                        },
-                        {
-                            /* OB:
-                            not a webpack plugin, but the logic for copying files is already
-                            here, so might as well use this to copy extensions from monorepo
-
-                            */
-                           from: '../extensions/build',
-                           to: 'extensions'
-                        },
-                        {
-                            from: '../extensions/build-l10n',
-                            to: 'extensions'
-                        }
-                    ]
-                })
-            ])
-        }) :
-        []
-);
+];

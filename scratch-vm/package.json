@@ -47,7 +47,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@turbowarp/scratch-render-fonts": "^1.0.0",
-    "@turbowarp/scratch-storage": "github:TurboWarp/scratch-storage#develop",
+    "scratch-storage": "workspace:*",
     "adm-zip": "0.4.11",
     "callsite": "1.0.0",
     "copy-webpack-plugin": "^14.0.0",

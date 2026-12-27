@@ -33,7 +33,7 @@ const isIOS18_7 = iosVersion && iosVersion.startsWith('18.7');
         <ReactModal
             isOpen
             className={styles.modalContent}
-            contentLabel={intl.formatMessage({...messages.label})}
+            contentLabel={intl.formatMessage(messages.label)}
             overlayClassName={styles.modalOverlay}
             onRequestClose={props.onBack}
         >

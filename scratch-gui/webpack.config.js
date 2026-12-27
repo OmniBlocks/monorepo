@@ -16,6 +16,12 @@ const {APP_NAME} = require('./src/lib/brand');
 const {version} = require('./package.json');
 const {getOVSVersion} = require('./scripts/ovs');
 const fullVersion = getOVSVersion(version);
+const scratchParserPath = path.dirname(require.resolve('scratch-parser/package.json', {
+    paths: [path.resolve(__dirname, '../scratch-vm')]
+}));
+const scratchParserUcs2Length = require.resolve('ajv/dist/runtime/ucs2length', {
+    paths: [scratchParserPath]
+});
 
 const root = process.env.ROOT || '';
 if (root.length > 0 && !root.endsWith('/')) {
@@ -85,7 +91,8 @@ const base = {
     resolve: {
         symlinks: false,
         alias: {
-            'text-encoding$': path.resolve(__dirname, 'src/lib/tw-text-encoder')
+            'text-encoding$': path.resolve(__dirname, 'src/lib/tw-text-encoder'),
+            'ajv/dist/runtime/ucs2length$': scratchParserUcs2Length
         }
     },
     snapshot: {

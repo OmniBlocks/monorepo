@@ -31,11 +31,7 @@ class EraserMode extends React.Component {
         } else if (!nextProps.isEraserModeActive && this.props.isEraserModeActive) {
             this.deactivateTool();
         } else if (nextProps.isEraserModeActive && this.props.isEraserModeActive) {
-<<<<<<< HEAD
             this.props.eraserModeState.brushShape = this.props.brushModeState?.brushShape;
-=======
-            this.props.eraserModeState.brushType = this.props.brushModeState ? this.props.brushModeState.brushType : undefined;
->>>>>>> origin/dx
             this.blob.setOptions({
                 isEraser: true,
                 ...nextProps.eraserModeState
@@ -51,11 +47,7 @@ class EraserMode extends React.Component {
         }
     }
     activateTool () {
-<<<<<<< HEAD
         this.props.eraserModeState.brushShape = this.props.brushModeState?.brushShape;
-=======
-        this.props.eraserModeState.brushType = this.props.brushModeState ? this.props.brushModeState.brushType : undefined;
->>>>>>> origin/dx
         this.blob.activateTool({isEraser: true, ...this.props.eraserModeState});
     }
     deactivateTool () {
@@ -75,7 +67,6 @@ EraserMode.propTypes = {
     clearSelectedItems: PropTypes.func.isRequired,
     eraserModeState: PropTypes.shape({
         brushSize: PropTypes.number.isRequired,
-<<<<<<< HEAD
         smoothingSize: PropTypes.number,
         brushShape: BrushShapes.CIRCLE
     }),
@@ -84,16 +75,6 @@ EraserMode.propTypes = {
         brushSize: PropTypes.number.isRequired,
         smoothingSize: PropTypes.number,
         brushShape: BrushShapes.CIRCLE
-=======
-        simplifySize: PropTypes.number,
-        brushType: "CIRCLE"
-    }),
-    /* used to extract brush type */
-    brushModeState: PropTypes.shape({
-        brushSize: PropTypes.number.isRequired,
-        simplifySize: PropTypes.number,
-        brushType: "CIRCLE"
->>>>>>> origin/dx
     }),
     handleMouseDown: PropTypes.func.isRequired,
     isEraserModeActive: PropTypes.bool.isRequired,

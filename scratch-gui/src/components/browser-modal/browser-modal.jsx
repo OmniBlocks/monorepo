@@ -29,7 +29,7 @@ const BrowserModal = ({intl, ...props}) => {
         <ReactModal
             isOpen
             className={styles.modalContent}
-            contentLabel={intl.formatMessage({...messages.label})}
+            contentLabel={intl.formatMessage(messages.label)}
             overlayClassName={styles.modalOverlay}
             onRequestClose={noop}
         >

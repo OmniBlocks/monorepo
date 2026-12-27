@@ -13,11 +13,7 @@ import { changeStrokeColor, clearStrokeGradient } from '../reducers/stroke-style
 import { changeMode } from '../reducers/modes';
 import { clearSelectedItems, setSelectedItems } from '../reducers/selected-items';
 import { setCursor } from '../reducers/cursor';
-<<<<<<< HEAD
 import { changeSideCount, changeSpokeRatio } from '../reducers/triangle-mode';
-=======
-import { changeTrianglePolyCount, changeTrianglePointCount } from '../reducers/triangle-mode';
->>>>>>> origin/dx
 
 import { clearSelection, getSelectedLeafItems } from '../helper/selection';
 import TriangleTool from '../helper/tools/triangle-tool';
@@ -47,13 +43,8 @@ class TriangleMode extends React.Component {
         if (this.tool && nextProps.sideCount !== this.props.sideCount) {
             this.tool.setSideCount(nextProps.sideCount);
         }
-<<<<<<< HEAD
         if (this.tool && nextProps.spokeRatio !== this.props.spokeRatio) {
             this.tool.setSpokeRatio(nextProps.spokeRatio);
-=======
-        if (this.tool && nextProps.pointCount !== this.props.pointCount) {
-            this.tool.setPointCount(nextProps.pointCount);
->>>>>>> origin/dx
         }
 
         if (nextProps.isTriangleModeActive && !this.props.isTriangleModeActive) {
@@ -77,13 +68,8 @@ class TriangleMode extends React.Component {
         if (typeof this.props.sideCount !== "number") {
             this.props.onSetSideCount(3);
         }
-<<<<<<< HEAD
         if (typeof this.props.spokeRatio !== "number") {
             this.props.onSetSpokeRatio(1);
-=======
-        if (typeof this.props.pointCount !== "number") {
-            this.props.onSetPointCount(1);
->>>>>>> origin/dx
         }
 
         this.tool = new TriangleTool(
@@ -93,11 +79,7 @@ class TriangleMode extends React.Component {
             this.props.onUpdateImage
         );
         this.tool.setSideCount(this.props.sideCount);
-<<<<<<< HEAD
         this.tool.setSpokeRatio(this.props.spokeRatio);
-=======
-        this.tool.setPointCount(this.props.pointCount);
->>>>>>> origin/dx
         this.tool.setColorState(this.props.colorState);
         this.tool.activate();
     }
@@ -179,28 +161,17 @@ TriangleMode.propTypes = {
     setCursor: PropTypes.func.isRequired,
     setSelectedItems: PropTypes.func.isRequired,
     sideCount: PropTypes.number.isRequired,
-<<<<<<< HEAD
     spokeRatio: PropTypes.number.isRequired,
     onSetSideCount: PropTypes.func.isRequired,
     onSetSpokeRatio: PropTypes.func.isRequired,
-=======
-    pointCount: PropTypes.number.isRequired,
-    onSetSideCount: PropTypes.func.isRequired,
-    onSetPointCount: PropTypes.func.isRequired,
->>>>>>> origin/dx
 };
 
 const mapStateToProps = state => ({
     colorState: state.scratchPaint.color,
     isTriangleModeActive: state.scratchPaint.mode === Modes.TRIANGLE,
     selectedItems: state.scratchPaint.selectedItems,
-<<<<<<< HEAD
     sideCount: state.scratchPaint.triangleMode.sideCount,
     spokeRatio: state.scratchPaint.triangleMode.spokeRatio,
-=======
-    sideCount: state.scratchPaint.triangleMode.trianglePolyCount,
-    pointCount: state.scratchPaint.triangleMode.trianglePointCount,
->>>>>>> origin/dx
 });
 const mapDispatchToProps = dispatch => ({
     clearSelectedItems: () => {
@@ -228,17 +199,10 @@ const mapDispatchToProps = dispatch => ({
         dispatch(changeStrokeColor(strokeColor));
     },
     onSetSideCount: sideCount => {
-<<<<<<< HEAD
         dispatch(changeSideCount(sideCount));
     },
     onSetSpokeRatio: spokeRatio => {
         dispatch(changeSpokeRatio(spokeRatio));
-=======
-        dispatch(changeTrianglePolyCount(sideCount));
-    },
-    onSetPointCount: pointCount => {
-        dispatch(changeTrianglePointCount(pointCount));
->>>>>>> origin/dx
     }
 });
 

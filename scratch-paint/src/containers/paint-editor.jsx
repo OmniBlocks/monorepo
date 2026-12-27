@@ -205,14 +205,9 @@ class PaintEditor extends React.Component {
             case Modes.BRUSH:
                 this.props.changeMode(Modes.BIT_BRUSH);
                 break;
-<<<<<<< HEAD
 
             case Modes.ARROW:
             case Modes.FREEFORM:
-=======
-            case Modes.ARROW:
-                /* falls through */
->>>>>>> origin/dx
             case Modes.LINE:
                 this.props.changeMode(Modes.BIT_LINE);
                 break;
@@ -221,15 +216,8 @@ class PaintEditor extends React.Component {
             case Modes.OVAL:
                 this.props.changeMode(Modes.BIT_OVAL);
                 break;
-<<<<<<< HEAD
 
             case Modes.TRIANGLE:
-=======
-            case Modes.ROUNDED_RECT:
-                /* falls through */
-            case Modes.SUSSY:
-                /* falls through */
->>>>>>> origin/dx
             case Modes.RECT:
                 this.props.changeMode(Modes.BIT_RECT);
                 break;

@@ -11,7 +11,10 @@ pnpm exec rollup build/synth/synth.js \
 	--output.name beepbox \
 	--context exports \
 	--sourcemap \
-	--plugin @rollup/plugin-node-resolve
+	--plugin @rollup/plugin-node-resolve \
+	--logLevel debug \
+	--perf
+	
 
 # Minify website/beepbox_synth.js into website/beepbox_synth.min.js
 pnpm exec terser \

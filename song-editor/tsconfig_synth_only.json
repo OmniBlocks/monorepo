@@ -16,6 +16,9 @@
 		"noFallthroughCasesInSwitch": true,
 		"noUnusedLocals": true,
 		"skipLibCheck": true,
+		"explainFiles": true,
+		"extendedDiagnostics": true,
+		"listEmittedFiles": true,
 		"lib": [
 			"DOM",
 			"ES5",

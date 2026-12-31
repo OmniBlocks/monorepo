@@ -1,7 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import PropTypes from 'prop-types';
 import $ from 'jquery';
-import 'select2';
+import select2 from 'select2';
 
 import Box from '../box/box.jsx';
 
@@ -10,6 +10,7 @@ import styles from './song-editor.css';
 if (typeof window !== 'undefined') {
     window.jQuery = $;
     window.$ = $;
+    select2(window, $);
 }
 
 const SongEditor = ({

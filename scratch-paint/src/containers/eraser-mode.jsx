@@ -68,13 +68,13 @@ EraserMode.propTypes = {
     eraserModeState: PropTypes.shape({
         brushSize: PropTypes.number.isRequired,
         smoothingSize: PropTypes.number,
-        brushShape: BrushShapes.CIRCLE
+        brushShape: PropTypes.oneOf(Object.values(BrushShapes))
     }),
     /* used to extract brush shape */
     brushModeState: PropTypes.shape({
         brushSize: PropTypes.number.isRequired,
         smoothingSize: PropTypes.number,
-        brushShape: BrushShapes.CIRCLE
+        brushShape: PropTypes.oneOf(Object.values(BrushShapes))
     }),
     handleMouseDown: PropTypes.func.isRequired,
     isEraserModeActive: PropTypes.bool.isRequired,

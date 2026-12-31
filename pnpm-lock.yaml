@@ -28,7 +28,7 @@ importers:
         version: 3.6.7
       '@turbowarp/types':
         specifier: git+https://github.com/TurboWarp/types-tw.git#tw
-        version: https://codeload.github.com/TurboWarp/types-tw/tar.gz/0ecbbc277cc4336998836f47897145afa6bc955e
+        version: https://codeload.github.com/TurboWarp/types-tw/tar.gz/990c7a432b7dce123938b84b45366422875e40f9
       adm-zip:
         specifier: ^0.5.16
         version: 0.5.18
@@ -141,6 +141,9 @@ importers:
       bowser:
         specifier: 1.9.4
         version: 1.9.4
+      buffer:
+        specifier: ^6.0.3
+        version: 6.0.3
       classnames:
         specifier: 2.2.6
         version: 2.2.6
@@ -177,6 +180,9 @@ importers:
       intl-messageformat:
         specifier: ^2.2.0
         version: 2.2.0
+      jquery:
+        specifier: ^4.1.0
+        version: 4.1.0
       keymirror:
         specifier: 0.1.1
         version: 0.1.1
@@ -224,19 +230,19 @@ importers:
         version: 16.14.0
       react-contextmenu:
         specifier: 2.9.4
-        version: 2.9.4(prop-types@15.8.1)(react-dom@16.4.0(react@16.14.0))(react@16.14.0)
+        version: 2.9.4(prop-types@15.8.1)(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
       react-dom:
-        specifier: ^16.0.0
-        version: 16.4.0(react@16.14.0)
+        specifier: 16.14.0
+        version: 16.14.0(react@16.14.0)
       react-draggable:
         specifier: ^3.3.2
-        version: 3.3.2(react-dom@16.4.0(react@16.14.0))(react@16.14.0)
+        version: 3.3.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
       react-intl:
         specifier: 2.9.0
         version: 2.9.0(prop-types@15.8.1)(react@16.14.0)
       react-modal:
         specifier: 3.9.1
-        version: 3.9.1(react-dom@16.4.0(react@16.14.0))(react@16.14.0)
+        version: 3.9.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
       react-popover:
         specifier: 0.5.10
         version: 0.5.10
@@ -257,10 +263,10 @@ importers:
         version: 2.3.0(react@16.14.0)
       react-tooltip:
         specifier: 3.8.0
-        version: 3.8.0(react-dom@16.4.0(react@16.14.0))(react@16.14.0)
+        version: 3.8.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
       react-virtualized:
         specifier: 9.22.6
-        version: 9.22.6(react-dom@16.4.0(react@16.14.0))(react@16.14.0)
+        version: 9.22.6(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
       redux:
         specifier: 3.7.2
         version: 3.7.2
@@ -269,7 +275,7 @@ importers:
         version: 0.1.1
       scratch-audio:
         specifier: github:TurboWarp/scratch-audio#develop
-        version: https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/dc47bf3bc177289531ed8a4fb616fed895dc303a
+        version: https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/d6cfda64016be1ddb16576b6dbdfcb1faa1f0d7e
       scratch-blocks:
         specifier: workspace:*
         version: link:../scratch-blocks
@@ -285,6 +291,9 @@ importers:
       scratch-vm:
         specifier: workspace:*
         version: link:../scratch-vm
+      select2:
+        specifier: ^4.0.13
+        version: 4.1.0
       song-editor:
         specifier: workspace:*
         version: link:../song-editor
@@ -660,7 +669,7 @@ importers:
         version: 12.0.0
       scratch-parser:
         specifier: github:TurboWarp/scratch-parser#master
-        version: https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/f0d650c6d76106c792969bc8e402dd81d3afbeac
+        version: https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/25881142869a4a21b183a7955cae4ddde734b8e6
       scratch-sb1-converter:
         specifier: 0.2.7
         version: 0.2.7
@@ -712,7 +721,7 @@ importers:
         version: https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/d6cfda64016be1ddb16576b6dbdfcb1faa1f0d7e
       scratch-render:
         specifier: github:TurboWarp/scratch-render#develop
-        version: https://codeload.github.com/TurboWarp/scratch-render/tar.gz/5b4834d069f240ae8e10ae5488f0eb00722f05e8(@turbowarp/scratch-render-fonts@1.0.0)
+        version: https://codeload.github.com/TurboWarp/scratch-render/tar.gz/a5d80596c09723531f2182ab50876fa490b1e581(@turbowarp/scratch-render-fonts@1.0.0)
       scratch-storage:
         specifier: workspace:*
         version: link:../scratch-storage
@@ -2626,8 +2635,8 @@ packages:
     version: 0.13.0
     engines: {node: '>=8.0.0'}
 
-  '@turbowarp/sb3fix@0.6.0':
-    resolution: {integrity: sha512-Xs69hkrO06YRyMzIQu5+njHdPT8gOAiJ3aGgW4GE4nCXZNPS/1m+raXxPnSS8iESMlB3v8waJkMCYHYpjbao0Q==}
+  '@turbowarp/sb3fix@1.0.0':
+    resolution: {integrity: sha512-4zR5PHALjaasD/c00y2QszPHCztg4boLL2+FJloDCRLSjDBx4Vx8vNmRyxcQLSACHra7xjJTJJ9PlSQDs2CXBg==}
 
   '@turbowarp/scratch-l10n@3.1001.202405101234':
     resolution: {integrity: sha512-a0JTugOunBFQqAKtjdkViUSmLxuDWwtdNi+1gbqnbDQyGfHOBdOe1xVkmQekw/CzR2HgsBAlL8aS4rsuVXzR3Q==}
@@ -2652,9 +2661,9 @@ packages:
   '@turbowarp/startaudiocontext@1.0.0':
     resolution: {integrity: sha512-BJ7EVYVwuTH/Tr6tEaLaXA5TCi8qKxNWsxohNqxIEDzykN+FscgOALhEMUlNc6vgcmOi7yQFJ82Prx9bnY5DgA==}
 
-  '@turbowarp/types@https://codeload.github.com/TurboWarp/types-tw/tar.gz/0ecbbc277cc4336998836f47897145afa6bc955e':
-    resolution: {tarball: https://codeload.github.com/TurboWarp/types-tw/tar.gz/0ecbbc277cc4336998836f47897145afa6bc955e}
-    version: 0.0.14
+  '@turbowarp/types@https://codeload.github.com/TurboWarp/types-tw/tar.gz/990c7a432b7dce123938b84b45366422875e40f9':
+    resolution: {tarball: https://codeload.github.com/TurboWarp/types-tw/tar.gz/990c7a432b7dce123938b84b45366422875e40f9}
+    version: 0.0.15
 
   '@types/babel__core@7.20.5':
     resolution: {integrity: sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA==}
@@ -3399,6 +3408,9 @@ packages:
 
   buffer@5.7.1:
     resolution: {integrity: sha512-EHcyIPBQ4BSGlvjB16k5KgAJ27CIsHY/2JBmCRReo48y9rQ3MaUzWX3KVlBa4U7MyX02HdVj0K7C3WaB3ju7FQ==}
+
+  buffer@6.0.3:
+    resolution: {integrity: sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA==}
 
   bundle-name@4.1.1:
     resolution: {integrity: sha512-DdH81/zPLVS11EUgWq3tEu/xn+EzljlMYooDNdzWEnFha3R3NBMpMV1UqYIpjYHV/SgpFKMIX1Oh7o06SjM/oA==}
@@ -5359,6 +5371,9 @@ packages:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
 
+  jquery@4.1.0:
+    resolution: {integrity: sha512-tnN2N83S+xD3yhmdBP4nnJ1XOO0Fl586rG23FA5h/JAe8XN3W9a1zGwDMltBptn+UpcqEKicnO61+jQ0EiF2fw==}
+
   js-md5@0.7.3:
     resolution: {integrity: sha512-ZC41vPSTLKGwIRjqDh8DfXoCrdQIyBgspJVPXHBGu4nZlAEvG3nf+jO9avM9RmLiGakg7vz974ms99nEV0tmTQ==}
 
@@ -6543,6 +6558,11 @@ packages:
       react: ^0.14.0 || ^15.0.0 || ^16.0.0
       react-dom: ^0.14.0 || ^15.0.0 || ^16.0.0
 
+  react-dom@16.14.0:
+    resolution: {integrity: sha512-1gCeQXDLoIqMgqD3IO2Ah9bnf0w9kzhwN5q4FGnHZ67hBm9yePzB5JJAIQCc8x3pFnNlwFq4RidZggNAAkzWWw==}
+    peerDependencies:
+      react: ^16.14.0
+
   react-dom@16.4.0:
     resolution: {integrity: sha512-bbLd+HYpBEnYoNyxDe9XpSG2t9wypMohwQPvKw8Hov3nF7SJiJIgK56b46zHpBUpHb06a1iEuw7G3rbrsnNL6w==}
     deprecated: 'This version of react-dom/server contains a minor vulnerability. Please update react-dom to 16.4.2+. Learn more: https://fb.me/cve-2018-6341'
@@ -6931,12 +6951,8 @@ packages:
     resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/d6cfda64016be1ddb16576b6dbdfcb1faa1f0d7e}
     version: 0.1.0
 
-  scratch-audio@https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/dc47bf3bc177289531ed8a4fb616fed895dc303a:
-    resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/dc47bf3bc177289531ed8a4fb616fed895dc303a}
-    version: 0.1.0
-
-  scratch-parser@https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/f0d650c6d76106c792969bc8e402dd81d3afbeac:
-    resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/f0d650c6d76106c792969bc8e402dd81d3afbeac}
+  scratch-parser@https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/25881142869a4a21b183a7955cae4ddde734b8e6:
+    resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/25881142869a4a21b183a7955cae4ddde734b8e6}
     version: 0.0.0-development
     engines: {node: '>=8.0'}
 
@@ -6944,8 +6960,8 @@ packages:
     resolution: {tarball: https://codeload.github.com/PenguinMod-Port/scratch-render-fonts/tar.gz/170d4f52478f721d6a50991d8a9a9b8a140a0c7e}
     version: 1.0.0
 
-  scratch-render@https://codeload.github.com/TurboWarp/scratch-render/tar.gz/5b4834d069f240ae8e10ae5488f0eb00722f05e8:
-    resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-render/tar.gz/5b4834d069f240ae8e10ae5488f0eb00722f05e8}
+  scratch-render@https://codeload.github.com/TurboWarp/scratch-render/tar.gz/a5d80596c09723531f2182ab50876fa490b1e581:
+    resolution: {tarball: https://codeload.github.com/TurboWarp/scratch-render/tar.gz/a5d80596c09723531f2182ab50876fa490b1e581}
     version: 0.1.0
 
   scratch-sb1-converter@0.2.7:
@@ -10016,7 +10032,7 @@ snapshots:
 
   '@turbowarp/paper@https://codeload.github.com/PenguinMod-Port/paper.js/tar.gz/9ad6635b453efc6f6bb3e00a4f3db93ddb0b34b6': {}
 
-  '@turbowarp/sb3fix@0.6.0':
+  '@turbowarp/sb3fix@1.0.0':
     dependencies:
       '@turbowarp/jszip': 4.0.0
 
@@ -10056,7 +10072,7 @@ snapshots:
 
   '@turbowarp/startaudiocontext@1.0.0': {}
 
-  '@turbowarp/types@https://codeload.github.com/TurboWarp/types-tw/tar.gz/0ecbbc277cc4336998836f47897145afa6bc955e': {}
+  '@turbowarp/types@https://codeload.github.com/TurboWarp/types-tw/tar.gz/990c7a432b7dce123938b84b45366422875e40f9': {}
 
   '@types/babel__core@7.20.5':
     dependencies:
@@ -10879,6 +10895,11 @@ snapshots:
   buffer-from@1.1.2: {}
 
   buffer@5.7.1:
+    dependencies:
+      base64-js: 1.5.1
+      ieee754: 1.2.1
+
+  buffer@6.0.3:
     dependencies:
       base64-js: 1.5.1
       ieee754: 1.2.1
@@ -13341,6 +13362,8 @@ snapshots:
 
   jiti@2.7.0: {}
 
+  jquery@4.1.0: {}
+
   js-md5@0.7.3: {}
 
   js-tokens@10.0.3: {}
@@ -14515,13 +14538,21 @@ snapshots:
     dependencies:
       cross-spawn-windows-exe: 1.2.0
 
-  react-contextmenu@2.9.4(prop-types@15.8.1)(react-dom@16.4.0(react@16.14.0))(react@16.14.0):
+  react-contextmenu@2.9.4(prop-types@15.8.1)(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
     dependencies:
       classnames: 2.2.6
       object-assign: 4.1.1
       prop-types: 15.8.1
       react: 16.14.0
-      react-dom: 16.4.0(react@16.14.0)
+      react-dom: 16.14.0(react@16.14.0)
+
+  react-dom@16.14.0(react@16.14.0):
+    dependencies:
+      loose-envify: 1.4.0
+      object-assign: 4.1.1
+      prop-types: 15.8.1
+      react: 16.14.0
+      scheduler: 0.19.1
 
   react-dom@16.4.0(react@16.14.0):
     dependencies:
@@ -14531,12 +14562,12 @@ snapshots:
       prop-types: 15.8.1
       react: 16.14.0
 
-  react-draggable@3.3.2(react-dom@16.4.0(react@16.14.0))(react@16.14.0):
+  react-draggable@3.3.2(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
     dependencies:
       classnames: 2.2.6
       prop-types: 15.8.1
       react: 16.14.0
-      react-dom: 16.4.0(react@16.14.0)
+      react-dom: 16.14.0(react@16.14.0)
 
   react-intl-redux@2.0.0(react-intl@2.9.0(prop-types@15.8.1)(react@16.14.0))(react-redux@5.1.0(react@16.14.0)(redux@3.7.2)):
     dependencies:
@@ -14558,12 +14589,12 @@ snapshots:
 
   react-lifecycles-compat@3.0.4: {}
 
-  react-modal@3.9.1(react-dom@16.4.0(react@16.14.0))(react@16.14.0):
+  react-modal@3.9.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
     dependencies:
       exenv: 1.2.2
       prop-types: 15.8.1
       react: 16.14.0
-      react-dom: 16.4.0(react@16.14.0)
+      react-dom: 16.14.0(react@16.14.0)
       react-lifecycles-compat: 3.0.4
       warning: 4.0.3
 
@@ -14636,12 +14667,12 @@ snapshots:
       react-is: 16.13.1
       schedule: 0.4.0
 
-  react-tooltip@3.8.0(react-dom@16.4.0(react@16.14.0))(react@16.14.0):
+  react-tooltip@3.8.0(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
     dependencies:
       classnames: 2.2.6
       prop-types: 15.8.1
       react: 16.14.0
-      react-dom: 16.4.0(react@16.14.0)
+      react-dom: 16.14.0(react@16.14.0)
 
   react-tooltip@3.8.4(react-dom@16.4.0(react@16.14.0))(react@16.14.0):
     dependencies:
@@ -14651,7 +14682,7 @@ snapshots:
       react-dom: 16.4.0(react@16.14.0)
       sanitize-html-react: 1.13.0
 
-  react-virtualized@9.22.6(react-dom@16.4.0(react@16.14.0))(react@16.14.0):
+  react-virtualized@9.22.6(react-dom@16.14.0(react@16.14.0))(react@16.14.0):
     dependencies:
       '@babel/runtime': 7.21.0
       clsx: 1.2.1
@@ -14659,7 +14690,7 @@ snapshots:
       loose-envify: 1.4.0
       prop-types: 15.8.1
       react: 16.14.0
-      react-dom: 16.4.0(react@16.14.0)
+      react-dom: 16.14.0(react@16.14.0)
       react-lifecycles-compat: 3.0.4
 
   react@16.14.0:
@@ -15036,16 +15067,11 @@ snapshots:
       '@turbowarp/startaudiocontext': 1.0.0
       events: 3.3.0
 
-  scratch-audio@https://codeload.github.com/TurboWarp/scratch-audio/tar.gz/dc47bf3bc177289531ed8a4fb616fed895dc303a:
-    dependencies:
-      '@turbowarp/nanolog': 0.2.0
-      '@turbowarp/startaudiocontext': 1.0.0
-
-  scratch-parser@https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/f0d650c6d76106c792969bc8e402dd81d3afbeac:
+  scratch-parser@https://codeload.github.com/TurboWarp/scratch-parser/tar.gz/25881142869a4a21b183a7955cae4ddde734b8e6:
     dependencies:
       '@turbowarp/json': 0.1.2
       '@turbowarp/jszip': 4.0.0
-      '@turbowarp/sb3fix': 0.6.0
+      '@turbowarp/sb3fix': 1.0.0
       ajv: 8.20.0
       pify: 4.0.1
 
@@ -15053,7 +15079,7 @@ snapshots:
     dependencies:
       base64-loader: 1.0.0
 
-  scratch-render@https://codeload.github.com/TurboWarp/scratch-render/tar.gz/5b4834d069f240ae8e10ae5488f0eb00722f05e8(@turbowarp/scratch-render-fonts@1.0.0):
+  scratch-render@https://codeload.github.com/TurboWarp/scratch-render/tar.gz/a5d80596c09723531f2182ab50876fa490b1e581(@turbowarp/scratch-render-fonts@1.0.0):
     dependencies:
       '@turbowarp/ancient-hull.js': 0.2.13
       '@turbowarp/nanolog': 1.0.1

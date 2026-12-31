@@ -250,6 +250,7 @@ class TargetPane extends React.Component {
             onActivateTab,
             onCloseImporting,
             onHighlightTarget,
+            onOpenExportJustModal,
             onReceivedBlocks,
             onShowImporting,
             workspaceMetrics,

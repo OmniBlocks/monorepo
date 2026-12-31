@@ -2,7 +2,7 @@
 set -e
 
 # Compile editor/main.ts into build/editor/main.js and dependencies
-pnpm exec tsc -p tsconfig_editor.json --diagnostics --listEmittedFiles
+pnpm exec tsc -p tsconfig_editor.json 
 
 # Combine build/editor/main.js and dependencies into website/beepbox_editor.js
 pnpm exec rollup build/editor/main.js \
@@ -11,7 +11,9 @@ pnpm exec rollup build/editor/main.js \
 	--output.name beepbox \
 	--context exports \
 	--sourcemap \
-	--plugin @rollup/plugin-node-resolve
+	--plugin @rollup/plugin-node-resolve \
+	--logLevel debug \
+	--perf
 
 # Minify website/beepbox_editor.js into website/beepbox_editor.min.js
 pnpm exec terser \

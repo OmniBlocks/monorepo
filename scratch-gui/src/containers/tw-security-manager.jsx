@@ -128,8 +128,8 @@ let allowedNotify = false;
 let allowedGeolocation = false;
 
 const resetPermissions = () => {
-    fetchHostsTrustedByUser.clear();
-    embedHostsTrustedByUser.clear();
+    fetchOriginsTrustedByUser.clear();
+    embedOriginsTrustedByUser.clear();
     allowedAudio = false;
     allowedVideo = false;
     allowedReadClipboard = false;

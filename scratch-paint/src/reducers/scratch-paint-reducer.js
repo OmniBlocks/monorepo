@@ -1,6 +1,5 @@
 import {combineReducers} from 'redux';
 import modeReducer from './modes';
-import addonUtilReducer from './addon-util';
 import bitBrushSizeReducer from './bit-brush-size';
 import bitEraserSizeReducer from './bit-eraser-size';
 import brushModeReducer from './brush-mode';
@@ -32,7 +31,6 @@ import panelReducer from './panels';
 
 export default combineReducers({
     mode: modeReducer,
-    addonUtil: addonUtilReducer,
     bitBrushSize: bitBrushSizeReducer,
     bitEraserSize: bitEraserSizeReducer,
     brushMode: brushModeReducer,

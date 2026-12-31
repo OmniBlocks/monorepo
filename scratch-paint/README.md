@@ -1,7 +1,6 @@
-# OmniBlocks/OmniBlocks-paint
+# TurboWarp/scratch-paint
 
-Modified version of scratch-paint from TurboWarp for use in OmniBlocks.
-Uses @turbowarp/paper as it includes some nice fixes.
+Modified version of scratch-paint for TurboWarp
 
 ## Building
 

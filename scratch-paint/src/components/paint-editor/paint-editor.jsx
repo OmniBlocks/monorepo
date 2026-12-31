@@ -28,7 +28,6 @@ import Loupe from '../loupe/loupe.jsx';
 import FixedToolsContainer from '../../containers/fixed-tools.jsx';
 import ModeToolsContainer from '../../containers/mode-tools.jsx';
 import OvalMode from '../../containers/oval-mode.jsx';
-import PenMode from '../../containers/pen-mode.jsx';
 import RectMode from '../../containers/rect-mode.jsx';
 import ShapeMode from '../../containers/shape-mode.jsx';
 import TriangleMode from '../../containers/triangle-mode.jsx';
@@ -110,7 +109,7 @@ const PaintEditorComponent = props => (
     >
         {props.canvas !== null ? ( // eslint-disable-line no-negated-condition
             <div className={styles.editorContainerTop}>
-                {/* First Row */}
+                {/* First row */}
                 <div className={styles.row}>
                     <FixedToolsContainer
                         canRedo={props.canRedo}
@@ -219,9 +218,6 @@ const PaintEditorComponent = props => (
                     <EraserMode
                         onUpdateImage={props.onUpdateImage}
                     />
-                    <PenMode
-                        onUpdateSvg={props.onUpdateImage}
-                    />
                     <FillMode
                         onUpdateImage={props.onUpdateImage}
                     />
@@ -262,20 +258,6 @@ const PaintEditorComponent = props => (
                         ]}
                     />
                     <ShapeMode
-                        onUpdateImage={props.onUpdateImage}
-                    />
-                    <ArrowMode
-                        onUpdateImage={props.onUpdateImage}
-                    />
-                    {props.showRoundedRectMode && (
-                        <RoundedRectMode
-                            onUpdateImage={props.onUpdateImage}
-                        />
-                    )}
-                    <TriangleMode
-                        onUpdateImage={props.onUpdateImage}
-                    />
-                    <SussyMode
                         onUpdateImage={props.onUpdateImage}
                     />
                     <ArrowMode
@@ -527,7 +509,6 @@ PaintEditorComponent.propTypes = {
     rtl: PropTypes.bool,
     setCanvas: PropTypes.func.isRequired,
     setTextArea: PropTypes.func.isRequired,
-    showRoundedRectMode: PropTypes.bool,
     textArea: PropTypes.instanceOf(Element),
     theme: PropTypes.string,
     width: PropTypes.number,
@@ -535,10 +516,4 @@ PaintEditorComponent.propTypes = {
     zoomLevelId: PropTypes.string
 };
 
-const mapStateToProps = state => ({
-    showRoundedRectMode: state.scratchPaint.addonUtil.showRoundedRectMode
-});
-
-export default connect(
-    mapStateToProps,
-)(injectIntl(PaintEditorComponent));
+export default injectIntl(PaintEditorComponent);

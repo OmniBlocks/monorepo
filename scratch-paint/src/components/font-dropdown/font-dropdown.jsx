@@ -29,7 +29,7 @@ const ModeToolsComponent = props => (
         className={classNames(styles.modUnselect, styles.fontDropdown)}
         enterExitTransitionDurationMs={60}
         popoverContent={
-            <InputGroup className={styles.fontContextMenu}>
+            <InputGroup className={styles.modContextMenu}>
                 <Button
                     className={classNames(styles.modMenuItem)}
                     onClick={props.onChoose}
@@ -247,14 +247,9 @@ const ModeToolsComponent = props => (
 
 ModeToolsComponent.propTypes = {
     componentRef: PropTypes.func.isRequired,
-    customExists: PropTypes.bool,
-    customClass: PropTypes.string,
-    customName: PropTypes.string,
     font: PropTypes.string,
     getFontName: PropTypes.func.isRequired,
     onChoose: PropTypes.func.isRequired,
-    onChooseCustom: PropTypes.func,
-    onChooseExisting: PropTypes.func,
     onClickOutsideDropdown: PropTypes.func,
     customFonts: PropTypes.arrayOf(PropTypes.shape({
         name: PropTypes.string.isRequired,

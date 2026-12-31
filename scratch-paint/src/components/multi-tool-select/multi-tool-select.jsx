@@ -25,7 +25,10 @@ class MultiToolSelectComponent extends React.Component {
         return (<div className={classNames(styles.multiTool, {[styles.selected]: isSelected})} style={{"--index": index}}>
             <img alt="" className={styles.arrow} src={arrow} />
             <div className={styles.tools}>
-                {this.props.tools.map(tool => <div className={styles.tool}>
+                {this.props.tools.map((tool, toolIndex) => <div
+                    className={styles.tool}
+                    key={this.props.modes[toolIndex]}
+                >
                     {tool}
                 </div>)}
             </div>
@@ -46,6 +49,5 @@ const mapStateToProps = state => ({
 });
 
 export default connect(
-    mapStateToProps,
-    _ => {}
+    mapStateToProps
 )(MultiToolSelectComponent);

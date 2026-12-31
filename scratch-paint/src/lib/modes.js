@@ -40,7 +40,6 @@ const GradientToolsModes = keyMirror({
     LASSO: null,
     OVAL: null,
     RECT: null,
-    ROUNDED_RECT: null,
     LINE: null,
     FREEFORM: null,
 

@@ -19,8 +19,7 @@ class LassoMode extends React.Component {
         super(props);
         bindAll(this, [
             'activateTool',
-            'deactivateTool',
-            'validateColorState'
+            'deactivateTool'
         ]);
     }
     componentDidMount () {
@@ -29,14 +28,8 @@ class LassoMode extends React.Component {
         }
     }
     componentWillReceiveProps (nextProps) {
-        if (this.tool && nextProps.colorState !== this.props.colorState) {
-            this.tool.setColorState(nextProps.colorState);
-        }
-        if (this.tool && nextProps.selectedItems !== this.props.selectedItems) {
-            this.tool.onSelectionChanged(nextProps.selectedItems);
-        }
-        if (this.tool && nextProps.roundedCornerSize !== this.props.roundedCornerSize) {
-            this.tool.setRoundedCornerSize(nextProps.roundedCornerSize);
+        if (this.tool && nextProps.hoveredItemId !== this.props.hoveredItemId) {
+            this.tool.setPrevHoveredItemId(nextProps.hoveredItemId);
         }
         if (this.tool && nextProps.selectedItems !== this.props.selectedItems) {
             this.tool.onSelectionChanged(nextProps.selectedItems);
@@ -66,54 +59,7 @@ class LassoMode extends React.Component {
             this.props.onUpdateImage,
             this.props.switchToTextTool
         );
-        this.tool.setRoundedCornerSize(this.props.roundedCornerSize);
-        this.tool.setColorState(this.props.colorState);
         this.tool.activate();
-    }
-    validateColorState () { // TODO move to shared class
-        // Make sure that at least one of fill/stroke is set, and that MIXED is not one of the colors.
-        // If fill and stroke color are both missing, set fill to default and stroke to transparent.
-        // If exactly one of fill or stroke color is set, set the other one to transparent.
-        const {strokeWidth} = this.props.colorState;
-        const fillColor1 = this.props.colorState.fillColor.primary;
-        let fillColor2 = this.props.colorState.fillColor.secondary;
-        let fillGradient = this.props.colorState.fillColor.gradientType;
-        const strokeColor1 = this.props.colorState.strokeColor.primary;
-        let strokeColor2 = this.props.colorState.strokeColor.secondary;
-        let strokeGradient = this.props.colorState.strokeColor.gradientType;
-
-        if (fillColor2 === MIXED) {
-            this.props.clearFillGradient();
-            fillColor2 = null;
-            fillGradient = GradientTypes.SOLID;
-        }
-        if (strokeColor2 === MIXED) {
-            this.props.clearStrokeGradient();
-            strokeColor2 = null;
-            strokeGradient = GradientTypes.SOLID;
-        }
-
-        const fillColorMissing = fillColor1 === MIXED ||
-            (fillGradient === GradientTypes.SOLID && fillColor1 === null) ||
-            (fillGradient !== GradientTypes.SOLID && fillColor1 === null && fillColor2 === null);
-        const strokeColorMissing = strokeColor1 === MIXED ||
-            strokeWidth === null ||
-            strokeWidth === 0 ||
-            (strokeGradient === GradientTypes.SOLID && strokeColor1 === null) ||
-            (strokeGradient !== GradientTypes.SOLID && strokeColor1 === null && strokeColor2 === null);
-
-        if (fillColorMissing && strokeColorMissing) {
-            this.props.onChangeFillColor(DEFAULT_COLOR);
-            this.props.clearFillGradient();
-            this.props.onChangeStrokeColor(null);
-            this.props.clearStrokeGradient();
-        } else if (fillColorMissing && !strokeColorMissing) {
-            this.props.onChangeFillColor(null);
-            this.props.clearFillGradient();
-        } else if (!fillColorMissing && strokeColorMissing) {
-            this.props.onChangeStrokeColor(null);
-            this.props.clearStrokeGradient();
-        }
     }
     deactivateTool () {
         this.tool.deactivateTool();
@@ -133,11 +79,6 @@ class LassoMode extends React.Component {
 LassoMode.propTypes = {
     clearHoveredItem: PropTypes.func.isRequired,
     clearSelectedItems: PropTypes.func.isRequired,
-    colorState: PropTypes.shape({
-        fillColor: ColorStyleProptype,
-        strokeColor: ColorStyleProptype,
-        strokeWidth: PropTypes.number
-    }).isRequired,
     handleMouseDown: PropTypes.func.isRequired,
     hoveredItemId: PropTypes.number,
     isSelectModeActive: PropTypes.bool.isRequired,
@@ -155,14 +96,14 @@ const mapStateToProps = state => ({
     selectedItems: state.scratchPaint.selectedItems
 });
 const mapDispatchToProps = dispatch => ({
+    setHoveredItem: hoveredItemId => {
+        dispatch(setHoveredItem(hoveredItemId));
+    },
+    clearHoveredItem: () => {
+        dispatch(clearHoveredItem());
+    },
     clearSelectedItems: () => {
         dispatch(clearSelectedItems());
-    },
-    clearFillGradient: () => {
-        dispatch(clearFillGradient());
-    },
-    clearStrokeGradient: () => {
-        dispatch(clearStrokeGradient());
     },
     setSelectedItems: () => {
         dispatch(setSelectedItems(getSelectedLeafItems(), false /* bitmapMode */));

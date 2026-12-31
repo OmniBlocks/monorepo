@@ -26,7 +26,6 @@ import CostumeLibrary from "../../containers/costume-library.jsx";
 import BackdropLibrary from "../../containers/backdrop-library.jsx";
 import Watermark from "../../containers/watermark.jsx";
 import SongsTab from "../../containers/songs-tab.jsx";
-import PythonTab from "../../containers/python-tab.jsx";
 import Backpack from "../../containers/backpack.jsx";
 import BrowserModal from "../browser-modal/browser-modal.jsx";
 import TipsLibrary from "../../containers/tips-library.jsx";
@@ -58,11 +57,10 @@ import {isRendererSupported, isBrowserSupported} from '../../lib/tw-environment-
 
 import styles from "./gui.css";
 import addExtensionIcon from "./icon--extensions.svg";
-import codeIcon from "!../../lib/tw-recolor/build!./icon--code.svg";
-import costumesIcon from "!../../lib/tw-recolor/build!./icon--costumes.svg";
-import soundsIcon from "!../../lib/tw-recolor/build!./icon--sounds.svg";
-import songsIcon from "!../../lib/tw-recolor/build!./icon--songs.svg";
-import pythonIcon from "!../../lib/tw-recolor/build!./icon--python.svg";
+import codeIcon from "!../../lib/tw-recolor/build!./icon--code.svg?recolor";
+import costumesIcon from "!../../lib/tw-recolor/build!./icon--costumes.svg?recolor";
+import soundsIcon from "!../../lib/tw-recolor/build!./icon--sounds.svg?recolor";
+import songsIcon from "!../../lib/tw-recolor/build!./icon--songs.svg?recolor";
 
 const messages = defineMessages({
     addExtension: {
@@ -143,7 +141,6 @@ const GUIComponent = (props) => {
         onActivateSoundsTab,
         onActivateSongsTab,
         onActivateTab,
-        onActivatePythonTab,
         onClickLogo,
         onExtensionButtonClick,
         onOpenCustomExtensionModal,
@@ -164,7 +161,6 @@ const GUIComponent = (props) => {
         showSaveFilePicker,
         soundsTabVisible,
         songsTabVisible,
-        pythonTabVisible,
         stageSizeMode,
         targetIsStage,
         telemetryModalVisible,
@@ -433,20 +429,6 @@ const GUIComponent = (props) => {
                                                     id="gui.gui.songsTab"
                                                 />
                                             </Tab>
-                                            <Tab
-                                                className={tabClassNames.tab}
-                                                onClick={onActivatePythonTab}
-                                            >
-                                                <img
-                                                    draggable={false}
-                                                    src={pythonIcon()}
-                                                />
-                                                <FormattedMessage
-                                                    defaultMessage="Python"
-                                                    description="Button to get to the Python cofr panel"
-                                                    id="gui.gui.pythonTab"
-                                                />
-                                            </Tab>
                                         </TabList>
                                         <TabPanel
                                             className={tabClassNames.tabPanel}
@@ -520,16 +502,7 @@ const GUIComponent = (props) => {
                                                 <SongsTab vm={vm} />
                                             ) : null}
                                         </TabPanel>
-                                        <TabPanel
-                                            className={tabClassNames.tabPanel}
-                                        >
-                                            {pythonTabVisible ? (
-                                                <PythonTab
-                                                    basePath={basePath}
-                                                    vm={vm}
-                                                />
-                                            ) : null}
-                                        </TabPanel>
+
                                     </Tabs>
                                     {backpackVisible ? (
                                         <Backpack host={backpackHost} />

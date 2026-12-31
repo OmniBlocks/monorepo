@@ -1,6 +1,6 @@
 /* eslint-disable no-case-declarations */
 import classNames from 'classnames';
-import { connect } from 'react-redux';
+import {connect} from 'react-redux';
 import PropTypes from 'prop-types';
 import React from 'react';
 
@@ -23,15 +23,15 @@ import FontDropdown from '../../containers/font-dropdown.jsx';
 import TWRenderRecoloredImage from '../../tw-recolor/render.jsx';
 import LiveInputHOC from '../forms/live-input-hoc.jsx';
 import Label from '../forms/label.jsx';
-import { defineMessages, injectIntl, intlShape } from 'react-intl';
+import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import Input from '../forms/input.jsx';
 import InputGroup from '../input-group/input-group.jsx';
 import ButtonGroup from '../button-group/button-group.jsx';
 import Button from '../button/button.jsx';
 import LabeledIconButton from '../labeled-icon-button/labeled-icon-button.jsx';
 import Modes from '../../lib/modes';
-import Formats, { isBitmap, isVector } from '../../lib/format';
-import { hideLabel } from '../../lib/hide-label';
+import Formats, {isBitmap, isVector} from '../../lib/format';
+import {hideLabel} from '../../lib/hide-label';
 import styles from './mode-tools.css';
 import {
     selectableShapes as shapeToolShapes,
@@ -40,20 +40,20 @@ import {
     categorizeShapes as categorizeShapeToolShapes,
 } from '../../helper/selectable-shapes.js';
 
-import copyIcon from '!../../tw-recolor/build!./icons/copy.svg';
-import cutIcon from '!../../tw-recolor/build!./icons/cut.svg';
-import pasteIcon from '!../../tw-recolor/build!./icons/paste.svg';
-import deleteIcon from '!../../tw-recolor/build!./icons/delete.svg';
+import copyIcon from '!../../tw-recolor/build!./icons/copy.svg?recolor';
+import cutIcon from '!../../tw-recolor/build!./icons/cut.svg?recolor';
+import pasteIcon from '!../../tw-recolor/build!./icons/paste.svg?recolor';
+import deleteIcon from '!../../tw-recolor/build!./icons/delete.svg?recolor';
 
-import roundLine from '!../../tw-recolor/build!./icons/round-line.svg';
-import squareLine from '!../../tw-recolor/build!./icons/square-line.svg';
-import miterLineJoin from '!../../tw-recolor/build!./icons/miter-line-join.svg';
-import roundLineJoin from '!../../tw-recolor/build!./icons/round-line-join.svg';
-import bevelLineJoin from '!../../tw-recolor/build!./icons/bevel-line-join.svg';
-import shapeMergeIcon from '!../../tw-recolor/build!./icons/merge.svg';
-import shapeMaskIcon from '!../../tw-recolor/build!./icons/mask.svg';
-import shapeSubtractIcon from '!../../tw-recolor/build!./icons/subtract.svg';
-import shapeFilterIcon from '!../../tw-recolor/build!./icons/filter.svg';
+import roundLine from '!../../tw-recolor/build!./icons/round-line.svg?recolor';
+import squareLine from '!../../tw-recolor/build!./icons/square-line.svg?recolor';
+import miterLineJoin from '!../../tw-recolor/build!./icons/miter-line-join.svg?recolor';
+import roundLineJoin from '!../../tw-recolor/build!./icons/round-line-join.svg?recolor';
+import bevelLineJoin from '!../../tw-recolor/build!./icons/bevel-line-join.svg?recolor';
+import shapeMergeIcon from '!../../tw-recolor/build!./icons/merge.svg?recolor';
+import shapeMaskIcon from '!../../tw-recolor/build!./icons/mask.svg?recolor';
+import shapeSubtractIcon from '!../../tw-recolor/build!./icons/subtract.svg?recolor';
+import shapeFilterIcon from '!../../tw-recolor/build!./icons/filter.svg?recolor';
 import alignLeftIcon from './icons/alignLeft.svg';
 import alignRightIcon from './icons/alignRight.svg';
 import alignCenterIcon from './icons/alignCenter.svg';
@@ -61,22 +61,22 @@ import bitBrushIcon from '../bit-brush-mode/brush.svg';
 import bitEraserIcon from '../bit-eraser-mode/eraser.svg';
 import bitLineIcon from '../bit-line-mode/line.svg';
 import brushIcon from '../brush-mode/brush.svg';
-import curvedPointIcon from '!../../tw-recolor/build!./icons/curved-point.svg';
+import curvedPointIcon from '!../../tw-recolor/build!./icons/curved-point.svg?recolor';
 import eraserIcon from '../eraser-mode/eraser.svg';
 import roundedRectIcon from '../rect-mode/rounded-rectangle.svg';
 import triangleIcon from '../triangle-mode/triangle.svg';
 import triangleSpokeRatioIcon from './icons/triangle-spoke-ratio.svg';
-import flipHorizontalIcon from '!../../tw-recolor/build!./icons/flip-horizontal.svg';
-import flipVerticalIcon from '!../../tw-recolor/build!./icons/flip-vertical.svg';
-import centerSelectionIcon from '!../../tw-recolor/build!./icons/centerSelection.svg';
-import straightPointIcon from '!../../tw-recolor/build!./icons/straight-point.svg';
-import pressureIcon from '!../../tw-recolor/build!./icons/pressure.svg';
+import flipHorizontalIcon from '!../../tw-recolor/build!./icons/flip-horizontal.svg?recolor';
+import flipVerticalIcon from '!../../tw-recolor/build!./icons/flip-vertical.svg?recolor';
+import centerSelectionIcon from '!../../tw-recolor/build!./icons/centerSelection.svg?recolor';
+import straightPointIcon from '!../../tw-recolor/build!./icons/straight-point.svg?recolor';
+import pressureIcon from '!../../tw-recolor/build!./icons/pressure.svg?recolor';
 import bitOvalIcon from '../bit-oval-mode/oval.svg';
 import bitRectIcon from '../bit-rect-mode/rectangle.svg';
 import bitOvalOutlinedIcon from '../bit-oval-mode/oval-outlined.svg';
 import bitRectOutlinedIcon from '../bit-rect-mode/rectangle-outlined.svg';
-import brushCircleIcon from '!../../tw-recolor/build!./icons/brush-circle.svg';
-import brushSquareIcon from '!../../tw-recolor/build!./icons/brush-square.svg';
+import brushCircleIcon from '!../../tw-recolor/build!./icons/brush-circle.svg?recolor';
+import brushSquareIcon from '!../../tw-recolor/build!./icons/brush-square.svg?recolor';
 
 import {MAX_STROKE_WIDTH} from '../../reducers/stroke-width';
 import BrushShapes from '../../lib/brush-shapes';

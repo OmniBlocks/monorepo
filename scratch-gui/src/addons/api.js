@@ -189,6 +189,20 @@ updateClasses();
 
 const getInternalKey = element => Object.keys(element).find(key => key.startsWith('__reactInternalInstance$'));
 
+const findPaintTool = fiber => {
+    while (fiber) {
+        const instance = fiber.stateNode;
+        if (instance) {
+            if (instance.tool) return instance.tool;
+            if (instance.blob && instance.blob.tool) return instance.blob.tool;
+        }
+        const childTool = findPaintTool(fiber.child);
+        if (childTool) return childTool;
+        fiber = fiber.sibling;
+    }
+    return null;
+};
+
 class Tab extends EventTargetShim {
     constructor (id) {
         super();
@@ -216,22 +230,8 @@ class Tab extends EventTargetShim {
                 });
                 const reactInternalKey = Object.keys(modeSelector)
                     .find(key => key.startsWith('__reactInternalInstance$'));
-                const internalState = modeSelector[reactInternalKey].child;
-                // .tool or .blob.tool only exists on the selected tool
-                let toolState = internalState;
-                let tool;
-                while (toolState) {
-                    const toolInstance = toolState.child.stateNode;
-                    if (toolInstance.tool) {
-                        tool = toolInstance.tool;
-                        break;
-                    }
-                    if (toolInstance.blob && toolInstance.blob.tool) {
-                        tool = toolInstance.blob.tool;
-                        break;
-                    }
-                    toolState = toolState.sibling;
-                }
+                const internalState = modeSelector[reactInternalKey];
+                const tool = internalState && findPaintTool(internalState.child);
                 if (tool) {
                     const paperScope = tool._scope;
                     return paperScope;

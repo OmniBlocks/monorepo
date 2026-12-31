@@ -38,6 +38,10 @@ const htmlWebpackPluginCommon = {
 const CACHE_EPOCH = 'pentapod';
 
 const base = {
+    stats: {
+        moduleTrace: true,
+        errorDetails: true
+    },
     mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
     devtool:
         process.env.SOURCEMAP ||
@@ -102,6 +106,12 @@ const base = {
     },
     module: {
         rules: [{
+            test: /node_modules[\\/]select2[\\/]dist[\\/]js[\\/]select2\.js$/,
+            parser: {
+                amd: false
+            }
+        },
+        {
             test: /\.jsx?$/,
             loader: 'babel-loader',
             include: [
@@ -140,6 +150,18 @@ const base = {
             }
         },
         {
+            test: /\.m?js$/,
+            include: path.resolve(__dirname, 'node_modules/song-editor'),
+            resolve: {
+                fullySpecified: false
+            }
+        },
+        {
+            test: /\.svg$/,
+            resourceQuery: /recolor/,
+            type: 'javascript/auto'
+        },
+        {
             test: /\.css$/,
             use: [{
                 loader: 'style-loader'
@@ -169,6 +191,9 @@ const base = {
         }]
     },
     plugins: [
+        new webpack.ProvidePlugin({
+            Buffer: ['buffer', 'Buffer']
+        }),
         new CopyWebpackPlugin({
             patterns: [
                 {
@@ -183,19 +208,6 @@ const base = {
                     from: 'src/lib/themes/blocks/high-contrast-media/blocks-media',
                     to: 'static/blocks-media/high-contrast',
                     force: true
-                }
-            ]
-        }),
-        // See python-tab.jsx.
-        new CopyWebpackPlugin({
-            patterns: [
-                {
-                    from: 'node_modules/monaco-editor/min/vs',
-                    to: 'static/vs'
-                },
-                {
-                    from: 'node_modules/browser-basedpyright/dist',
-                    to: 'static/pyright'
                 }
             ]
         })
@@ -230,6 +242,7 @@ module.exports = [
                 },
                 {
                     test: /\.(svg|png|wav|mp3|gif|jpg|woff2|hex)$/,
+                    resourceQuery: {not: [/recolor/]},
                     type: 'asset',
                     parser: {
                         dataUrlCondition: {
@@ -243,12 +256,6 @@ module.exports = [
             ])
         },
         optimization: {
-            minimizeOptions: {
-                javascript: {
-                    ecma: 2017,
-                    compress: {passes: 2}
-                }
-            },
             splitChunks: {
                 chunks: 'all',
                 minChunks: 2,

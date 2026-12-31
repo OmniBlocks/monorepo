@@ -12,7 +12,6 @@ pnpm exec rollup build/synth/synth.js \
 	--context exports \
 	--sourcemap \
 	--plugin @rollup/plugin-node-resolve \
-	--logLevel debug \
 	--perf
 	
 

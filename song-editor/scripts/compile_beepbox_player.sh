@@ -11,8 +11,7 @@ pnpm exec rollup build/player/main.js \
 	--output.name beepbox \
 	--context exports \
 	--sourcemap \
-	--plugin @rollup/plugin-node-resolve \
-	--perf
+	--plugin @rollup/plugin-node-resolve
 
 # Minify website/player/beepbox_player.js into website/player/beepbox_player.min.js
 pnpm exec terser \

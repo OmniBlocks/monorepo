@@ -83,13 +83,6 @@ const colorMatches = (a, b, offset) => (
     (a[2] & 0b11110000) === (b[offset + 2] & 0b11110000)
 );
 
-/**
- * Sprite Fencing - The number of pixels a sprite is required to leave remaining
- * onscreen around the edge of the staging area.
- * @type {number}
- */
-const FENCE_WIDTH = 15;
-
 // Loading text wrapper takes a while because of some of its dependencies, so only do so when needed.
 let _TextWrapper;
 const lazilyLoadTextWrapper = () => {
@@ -238,6 +231,12 @@ class RenderWebGL extends EventEmitter {
 
         /** @type {function} */
         this._exitRegion = null;
+
+        /**
+         * Reused by each stamp to avoid allocations.
+         * @type {module:twgl/m4.Mat4}
+         */
+        this._stampProjection = twgl.m4.identity();
 
         /** @type {object} */
         this._backgroundDrawRegionId = {
@@ -700,7 +699,6 @@ class RenderWebGL extends EventEmitter {
         newSkin.setTextBubble(type, text, pointsLeft);
         this._reskin(skinId, newSkin);
     }
-
 
     /**
      * Destroy an existing skin. Do not use the skin or its ID after calling this.
@@ -1883,13 +1881,23 @@ class RenderWebGL extends EventEmitter {
         const aabb = drawable._skin.getFenceBounds(drawable, __fenceBounds);
         const inset = Math.floor(Math.min(aabb.width, aabb.height) / 2);
 
-        const sx = this._xRight - Math.min(FENCE_WIDTH, inset);
+        if (drawable._fenceReach !== Infinity) {
+            if (Number.isNaN(inset)) {
+                // Disable fast fencing for this drawable because it's gotten itself into a strange and invalid spot.
+                drawable._fenceReach = -Infinity;
+            } else if (drawable._fenceReach === -Infinity) {
+                // It went somewhere normal. Allow fast fencing again.
+                drawable._fenceReach = drawable._calculateFenceReach();
+            }
+        }
+
+        const sx = this._xRight - Math.min(RenderConstants.FENCE_WIDTH, inset);
         if (aabb.right + dx < -sx) {
             x = Math.ceil(drawable._position[0] - (sx + aabb.right));
         } else if (aabb.left + dx > sx) {
             x = Math.floor(drawable._position[0] + (sx - aabb.left));
         }
-        const sy = this._yTop - Math.min(FENCE_WIDTH, inset);
+        const sy = this._yTop - Math.min(RenderConstants.FENCE_WIDTH, inset);
         if (aabb.top + dy < -sy) {
             y = Math.ceil(drawable._position[1] - (sy + aabb.top));
         } else if (aabb.bottom + dy > sy) {
@@ -1966,7 +1974,7 @@ class RenderWebGL extends EventEmitter {
         const skin = /** @type {PenSkin} */ this._allSkins[penSkinID];
 
         const gl = this._gl;
-        twgl.bindFramebufferInfo(gl, skin._framebuffer);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, skin._framebuffer.framebuffer);
 
         // Limit size of viewport to the bounds around the stamp Drawable and create the projection matrix for the draw.
         // TW: We upscale the "stage space" to "screen space" and then snap the coordinates so that tiled projects
@@ -1990,7 +1998,8 @@ class RenderWebGL extends EventEmitter {
             bounds.top / quality,
             bounds.bottom / quality,
             -1,
-            1
+            1,
+            this._stampProjection
         );
 
         // Draw the stamped sprite onto the PenSkin's framebuffer.

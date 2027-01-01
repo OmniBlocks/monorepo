@@ -36,7 +36,7 @@ module.exports = {
   APP_NAME: 'OmniBlocks',
   // the name of the mod
   APP_VERSION: "0.6.0-alpha" || 0,
-  FULL_VERSION: "0.6.0a+dev+01Jan27-0014+dx+browser" || 0
+  FULL_VERSION: "0.6.0a+dev+01Jan27-0041+dx+browser" || 0
 };
 
 /***/ },

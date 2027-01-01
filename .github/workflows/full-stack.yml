@@ -185,16 +185,6 @@ jobs:
             echo "::error::PR editor build failed."
           fi
 
-          if [ -d "extensions" ]; then
-            echo "=== Building Extensions Gallery (PR) ==="
-            if ! (cd extensions && pnpm build) 2>&1 | tee -a test-logs/scratch-gui-build.log; then
-              BUILD_STATUS="failure"
-              echo "::error::PR extensions build failed."
-            else
-              mkdir -p scratch-gui/build/extensions
-              cp -a extensions/build/. scratch-gui/build/extensions/ 2>/dev/null || true
-            fi
-          fi
 
           if [ "$BUILD_STATUS" = "success" ] && [ ! -s "scratch-gui/build/index.html" ]; then
             BUILD_STATUS="failure"

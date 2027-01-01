@@ -2234,8 +2234,8 @@ class Runtime extends EventEmitter {
             this.threads[i] = newThread;
             return newThread;
         }
-        this.threads.push(thread);
-        return thread;
+        this.threads.push(newThread);
+        return newThread;
     }
 
     emitCompileError (target, error) {

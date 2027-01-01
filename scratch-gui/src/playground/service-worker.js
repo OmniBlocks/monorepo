@@ -1,64 +1,33 @@
-// Service Worker for OmniBlocks - Full Offline PWA Support
-/* eslint-disable func-style, require-jsdoc, no-use-before-define */
-const CACHE_NAME = 'omniblocks-v1';
-// bump to clear old entries with bad paths
-const STATIC_CACHE = 'omniblocks-static-v6';
-const DYNAMIC_CACHE = 'omniblocks-dynamic-v3';
+const SW_URL = new URL(self.location.href);
+const SW_VERSION = SW_URL.searchParams.get('v') || 'dev';
+const STATIC_CACHE = `omniblocks-static-${SW_VERSION}`;
+const DYNAMIC_CACHE = `omniblocks-dynamic-${SW_VERSION}`;
+const ACTIVE_CACHES = new Set([STATIC_CACHE, DYNAMIC_CACHE]);
 
-// --- URL helpers: make all paths scope-relative so GH Pages subpaths work ---
-const toRel = p => p.replace(/^\//, ''); // drop leading slash
+const toRel = p => p.replace(/^\//, '');
 const toURL = p => new URL(toRel(p), self.registration.scope).toString();
 const mapURLs = arr => arr.map(toURL);
 
-// Resources to cache immediately on install
-// NOTE: keep these relative (no leading "/") and only include real files
-const STATIC_ASSETS = mapURLs([
-    // entry points
-    'index.html', 'editor.html', 'fullscreen.html', 'embed.html', 'offline.html',
-    // song editor (actual file)
-    'songeditor.html',
-    // data/sample bundles (in root of build)
-    'nintaribox_samples.js',
-    'mario_paintbox_samples.js',
-    'kirby_samples.js',
-    'drumsamples.js',
-    'samples.js', 'samples2.js', 'samples3.js',
-    'wario_samples.js',
-    'privacy.html',
-    // meta/icons (in root of build)
-    'manifest.webmanifest', 'favicon.ico',
-    'images/192.png', 'images/512.png',
-    'sb3-icon-256.png', 'sb3-icon-512.png',
-    // beepbox core (in root of build)
-    'beepbox_editor.min.js',
-    'beepbox_synth.min.js',
-    // correct player file path
-    'player/beepbox_player.min.js',
-    // correct boxy-sad path (in root of build)
-    'Boxy-sad.svg',
-    // player copies (embed/player view)
-    'player/samples.js', 'player/samples2.js', 'player/samples3.js',
-    'player/wario_samples.js', 'player/nintaribox_samples.js',
-    'player/kirby_samples.js', 'player/drumsamples.js',
-    'player/mario_paintbox_samples.js'
+const CORE_ASSETS = mapURLs([
+    'offline.html',
+    'favicon.ico',
+    'Boxy-sad.svg'
 ]);
 
-// canonical song editor URL for aliasing navigations
-const CANONICAL_SONGEDITOR = toURL('songeditor.html');
+function isSameOrigin (url) {
+    return url.origin === self.location.origin;
+}
 
-// External resources to cache
-const EXTERNAL_RESOURCES = [
-    'https://code.jquery.com/jquery-3.4.1.min.js',
-    'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.7/css/select2.min.css',
-    'https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.7/js/select2.min.js'
-];
+function isSWScript (url) {
+    return isSameOrigin(url) && url.pathname === SW_URL.pathname;
+}
 
-// Helper functions for request type detection (defined first to avoid "used before defined" errors)
 function isHTMLPage (request) {
     const url = new URL(request.url);
     const pathname = url.pathname;
-    
+
     return (
+        request.mode === 'navigate' ||
         request.headers.get('accept')?.includes('text/html') ||
         pathname.endsWith('.html') ||
         pathname === '/' ||
@@ -68,32 +37,14 @@ function isHTMLPage (request) {
     );
 }
 
-function isStaticAsset (request) {
-    const u = new URL(request.url);
-    // compare normalized absolute string URLs
-    const requestURL = toURL(u.pathname);
-    
-    return (
-        STATIC_ASSETS.includes(requestURL) ||
-        u.pathname.includes('/static/') ||
-        u.pathname.endsWith('.js') ||
-        u.pathname.endsWith('.css') ||
-        u.pathname.endsWith('.png') ||
-        u.pathname.endsWith('.jpg') ||
-        u.pathname.endsWith('.jpeg') ||
-        u.pathname.endsWith('.gif') ||
-        u.pathname.endsWith('.svg') ||
-        u.pathname.endsWith('.ico') ||
-        u.pathname.endsWith('.woff') ||
-        u.pathname.endsWith('.woff2') ||
-        u.pathname.endsWith('.ttf') ||
-        u.pathname.endsWith('.eot')
-    );
+function isScript (request) {
+    const pathname = new URL(request.url).pathname;
+    return pathname.endsWith('.js') || pathname.endsWith('.mjs');
 }
 
 function isDynamicContent (request) {
     const url = new URL(request.url);
-    
+
     return (
         url.pathname.includes('/api/') ||
         url.pathname.includes('/projects/') ||
@@ -102,279 +53,156 @@ function isDynamicContent (request) {
     );
 }
 
-// Normalize URLs: handle routes with/without .html extension
 function normalizeURL (url) {
     const urlObj = new URL(url);
     let pathname = urlObj.pathname;
-    
-    // Remove trailing slash (except for root)
+
     if (pathname !== '/' && pathname.endsWith('/')) {
         pathname = pathname.slice(0, -1);
         urlObj.pathname = pathname;
     }
-    
-    // If no extension and not a file, try .html
-    if (!pathname.includes('.') && pathname !== '/') {
+
+    const scopePath = new URL(self.registration.scope).pathname.replace(/\/+$/, '');
+    if (pathname === (scopePath || '/')) {
+        urlObj.pathname = `${scopePath}/index.html`;
+        return urlObj.toString();
+    }
+
+    if (!pathname.includes('.')) {
         urlObj.pathname = `${pathname}.html`;
         return urlObj.toString();
     }
-    
-    // Handle root
-    if (pathname === '/') {
-        urlObj.pathname = '/index.html';
-        return urlObj.toString();
-    }
-    
+
     return urlObj.toString();
 }
 
-// Enhanced cache lookup that tries multiple URL variations
 async function getCachedResponse (request) {
+    const url = new URL(request.url);
     const originalUrl = request.url;
-    
-    // Try exact match first
+
     let response = await caches.match(request);
-    
-    if (!response && isHTMLPage(request)) {
-        // Try with .html extension
+
+    if (!response && isSameOrigin(url) && isHTMLPage(request)) {
         const normalizedUrl = normalizeURL(originalUrl);
         if (normalizedUrl !== originalUrl) {
             response = await caches.match(normalizedUrl);
         }
     }
-    
-    if (!response) {
-        // Try without .html extension (reverse normalization)
-        if (originalUrl.endsWith('.html')) {
-            const withoutHtml = originalUrl.replace(/\.html$/, '');
-            response = await caches.match(withoutHtml);
-        }
+
+    if (!response && isSameOrigin(url) && url.pathname.endsWith('.html')) {
+        const withoutHtml = new URL(originalUrl);
+        withoutHtml.pathname = withoutHtml.pathname.replace(/\.html$/, '');
+        response = await caches.match(withoutHtml.toString());
     }
-    
-    if (!response) {
-        // Try without query params
-        const urlWithoutParams = originalUrl.split('?')[0];
-        if (urlWithoutParams !== originalUrl) {
-            response = await caches.match(urlWithoutParams);
-        }
+
+    if (!response && url.search) {
+        const withoutParams = `${url.origin}${url.pathname}`;
+        response = await caches.match(withoutParams);
     }
-    
+
     return response;
 }
 
-// Install event - cache static assets
-self.addEventListener('install', event => {
-    console.log('[SW] Installing service worker...');
-    
-    event.waitUntil(
-        caches.open(STATIC_CACHE).then(async cache => {
-            console.log('[SW] Caching static assets (resilient)...');
+async function putInCache (cacheName, request, response) {
+    if (!response) return;
+    const isCacheable = (response.ok && response.status !== 206) || response.type === 'opaque';
+    if (!isCacheable) return;
 
-            // Cache static assets one-by-one and tolerate failures so
-            // a single missing file won't fail the entire install.
-            await Promise.allSettled(
-                STATIC_ASSETS.map(url =>
-                    cache.add(url).catch(err => {
-                        console.warn('[SW] Failed to cache static asset:', url, err);
-                    })
-                )
-            );
-
-            // Try to cache external resources, but don't fail install if unavailable
-            await Promise.allSettled(
-                EXTERNAL_RESOURCES.map(url =>
-                    cache.add(url).catch(err =>
-                        console.warn('[SW] Failed to cache optional resource:', url, err)
-                    )
-                )
-            );
-        })
-            .then(() => {
-                console.log('[SW] Installation complete');
-                // Take control immediately
-                self.skipWaiting();
-            })
-            .catch(error => {
-                console.error('[SW] Installation failed:', error);
-            })
-    );
-});
-
-// Activate event - clean up old caches
-self.addEventListener('activate', event => {
-    console.log('[SW] Activating service worker...');
-    
-    event.waitUntil(
-        caches.keys().then(cacheNames => Promise.all(
-            cacheNames.map(cacheName => {
-                // Delete old cache versions
-                if (cacheName !== STATIC_CACHE && cacheName !== DYNAMIC_CACHE && cacheName !== CACHE_NAME) {
-                    console.log('[SW] Deleting old cache:', cacheName);
-                    return caches.delete(cacheName);
-                }
-                return Promise.resolve();
-            })
-        ))
-            .then(() => {
-                console.log('[SW] Activation complete');
-                // Take control of all clients immediately
-                return self.clients.claim();
-            })
-    );
-});
-
-// Fetch event - implement caching strategies
-self.addEventListener('fetch', event => {
-    const request = event.request;
-    const url = new URL(request.url);
-    
-    // Skip non-GET requests
-    if (request.method !== 'GET') {
-        return;
-    }
-    
-    // Skip chrome-extension and other non-http(s) requests
-    if (!url.protocol.startsWith('http')) {
-        return;
-    }
-
-    // Alias navigations for song editor routes to the actual static file
-    if (request.mode === 'navigate') {
-        const p = url.pathname.replace(/\/+$/, '');
-        if (p.endsWith('/songeditor') || p.endsWith('/songeditor.html') || p.endsWith('/static/songeditor')) {
-            event.respondWith(
-                getCachedResponse(new Request(CANONICAL_SONGEDITOR)).then(hit => hit || fetch(CANONICAL_SONGEDITOR))
-            );
-            return;
-        }
-    }
-    
-    event.respondWith(
-        handleRequest(request)
-    );
-});
-
-async function handleRequest (request) {
-    const url = new URL(request.url);
-    
     try {
-        // Strategy 1: Network-first for HTML pages.
-        // IMPORTANT: this must come BEFORE isStaticAsset() because HTML entry
-        // points (editor.html, index.html, …) are listed in STATIC_ASSETS for
-        // pre-caching, which makes isStaticAsset() return true for them.  If we
-        // hit the cache-first branch for HTML files, a normal reload after a new
-        // deployment will serve the old HTML that references stale content-hashed
-        // JS filenames → those files 404 and the page hangs forever spinning.
+        const cache = await caches.open(cacheName);
+        await cache.put(request, response.clone());
+    } catch (err) {
+        console.warn('[SW] Failed to store in cache:', request.url, err);
+    }
+}
+
+async function staleWhileRevalidate (event, request, cacheName) {
+    const cachedResponse = await getCachedResponse(request);
+
+    const networkPromise = fetch(request)
+        .then(async networkResponse => {
+            await putInCache(cacheName, request, networkResponse);
+            return networkResponse;
+        })
+        .catch(err => {
+            if (cachedResponse) return cachedResponse;
+            throw err;
+        });
+
+    if (cachedResponse) {
+        event.waitUntil(networkPromise.catch(() => {}));
+        return cachedResponse;
+    }
+
+    return networkPromise;
+}
+
+async function networkFirst (request, cacheName, options = {}) {
+    const {fallbackToCacheOnNonOK = false} = options;
+
+    try {
+        const networkResponse = await fetch(request);
+
+        if (networkResponse.ok && networkResponse.status !== 206) {
+            await putInCache(cacheName, request, networkResponse);
+            return networkResponse;
+        }
+
+        if (fallbackToCacheOnNonOK) {
+            const cachedResponse = await getCachedResponse(request);
+            if (cachedResponse) return cachedResponse;
+        }
+
+        return networkResponse;
+    } catch (error) {
+        const cachedResponse = await getCachedResponse(request);
+        if (cachedResponse) return cachedResponse;
+        throw error;
+    }
+}
+
+async function handleRequest (event, request) {
+    try {
         if (isHTMLPage(request)) {
             return await networkFirst(request, DYNAMIC_CACHE, {
                 fallbackToCacheOnNonOK: true
             });
         }
 
-        // Strategy 2: Network-first for JS files to ensure updates are reflected immediately
-        if (url.pathname.endsWith('.js')) {
+        if (isScript(request)) {
             return await networkFirst(request, STATIC_CACHE, {
                 fallbackToCacheOnNonOK: true
             });
         }
 
-        // Strategy 3: Cache-first for other static assets (images, CSS, fonts, …)
-        if (isStaticAsset(request)) {
-            return await cacheFirst(request, STATIC_CACHE);
-        }
-        
-        // Strategy 4: Network-first with cache fallback for API calls and dynamic content
         if (isDynamicContent(request)) {
             return await networkFirst(request, DYNAMIC_CACHE);
         }
-        
-        // Strategy 5: Network-first for everything else
-        return await networkFirst(request, DYNAMIC_CACHE);
-        
+
+        return await staleWhileRevalidate(event, request, STATIC_CACHE);
     } catch (error) {
-        console.error('[SW] Request failed:', error);
-        
-        // Return offline fallback if available
+        console.error('[SW] Request failed:', request.url, error);
         return getOfflineFallback(request);
     }
 }
 
-// Cache-first strategy: Check cache first, then network
-async function cacheFirst (request, cacheName) {
-    const cachedResponse = await getCachedResponse(request);
-    
-    if (cachedResponse) {
-        console.log('[SW] Serving from cache:', request.url);
-        return cachedResponse;
-    }
-    
-    console.log('[SW] Fetching and caching:', request.url);
-    const networkResponse = await fetch(request);
-    
-    if (networkResponse.ok) {
-        const cache = await caches.open(cacheName);
-        cache.put(request, networkResponse.clone());
-    }
-    
-    return networkResponse;
-}
-
-// Network-first strategy: Try network first, fallback to cache
-async function networkFirst (request, cacheName, options = {}) {
-    const {
-        fallbackToCacheOnNonOK = false
-    } = options;
-
-    try {
-        console.log('[SW] Trying network first:', request.url);
-        const networkResponse = await fetch(request);
-        
-        if (networkResponse.ok) {
-            const cache = await caches.open(cacheName);
-            cache.put(request, networkResponse.clone());
-            return networkResponse;
-        }
-
-        if (fallbackToCacheOnNonOK) {
-            // Network returned a non-ok status (e.g. 404). For requests that are
-            // safe to serve stale (HTML/hashed static assets), try the cache
-            // before surfacing the error response.
-            console.log('[SW] Network returned non-ok status, trying cache:', request.url, networkResponse.status);
-            const cachedResponse = await getCachedResponse(request);
-            if (cachedResponse) {
-                return cachedResponse;
-            }
-        }
-
-        return networkResponse;
-    } catch (error) {
-        console.log('[SW] Network failed, trying cache:', request.url);
-        const cachedResponse = await getCachedResponse(request);
-        
-        if (cachedResponse) {
-            return cachedResponse;
-        }
-        
-        throw error;
-    }
-}
-
-// Get offline fallback for failed requests
 async function getOfflineFallback (request) {
-    // For HTML pages, try to serve a cached page or offline page
     if (isHTMLPage(request)) {
-        // Try to serve the main editor page as fallback using enhanced cache lookup
-        const fallbackResponse = await getCachedResponse(new Request(toURL('editor.html'))) ||
-                                 await getCachedResponse(new Request(toURL('editor'))) ||
-                                 await getCachedResponse(new Request(toURL('index.html'))) ||
-                                 await getCachedResponse(new Request(toURL('/'))) ||
-                                 await getCachedResponse(new Request(toURL('offline.html')));
-        
+        const fallbackResponse =
+            await getCachedResponse(new Request(toURL('editor.html'))) ||
+            await getCachedResponse(new Request(toURL('editor'))) ||
+            await getCachedResponse(new Request(toURL('index.html'))) ||
+            await getCachedResponse(new Request(toURL('/'))) ||
+            await getCachedResponse(new Request(toURL('offline.html')));
+
         if (fallbackResponse) {
             return fallbackResponse;
         }
-        
-        // If no cached pages available, return a basic offline response
+
+        const editorUrl = toURL('editor.html');
+        const faviconUrl = toURL('favicon.ico');
+        const boxySadUrl = toURL('Boxy-sad.svg');
+
         return new Response(`
             <!DOCTYPE html>
             <html>
@@ -382,12 +210,12 @@ async function getOfflineFallback (request) {
                 <title>Offline - OmniBlocks</title>
                 <meta name="viewport" content="width=device-width, initial-scale=1">
                 <style>
-                    body { 
-                        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; 
-                        text-align: center; 
-                        padding: 2rem; 
-                        background: #1e1e1e; 
-                        color: white; 
+                    body {
+                        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                        text-align: center;
+                        padding: 2rem;
+                        background: #1e1e1e;
+                        color: white;
                         display: flex;
                         flex-direction: column;
                         align-items: center;
@@ -442,10 +270,10 @@ async function getOfflineFallback (request) {
                 <h1>You're Offline</h1>
                 <p>Sorry! OmniBlocks doesn't seem to be working offline right now.</p>
                 <div class="images">
-                    <img src="favicon.ico" alt="OmniBlocks Logo" class="logo">
-                    <img src="Boxy-sad.svg" alt="Boxy Sad" class="boxy-sad">
+                    <img src="${faviconUrl}" alt="OmniBlocks Logo" class="logo">
+                    <img src="${boxySadUrl}" alt="Boxy Sad" class="boxy-sad">
                 </div>
-                <button onclick="location.href='/'">Go to Editor</button>
+                <button onclick="location.href='${editorUrl}'">Go to Editor</button>
                 <button onclick="location.reload()">Try Again</button>
             </body>
             </html>
@@ -457,8 +285,7 @@ async function getOfflineFallback (request) {
             }
         });
     }
-    
-    // For other resources, return a generic offline response
+
     return new Response('Offline - Resource not available', {
         status: 503,
         statusText: 'Service Unavailable',
@@ -468,29 +295,46 @@ async function getOfflineFallback (request) {
     });
 }
 
-// Handle push notifications (for future enhancement)
-self.addEventListener('push', event => {
-    console.log('[SW] Push notification received');
-    
-    const options = {
-        body: 'Your project has been saved successfully!',
-        icon: '/static/images/192.png',
-        badge: '/static/favicon.ico',
-        tag: 'project-saved'
-    };
-    
+self.addEventListener('install', event => {
     event.waitUntil(
-        self.registration.showNotification('OmniBlocks', options)
+        caches.open(STATIC_CACHE)
+            .then(cache => Promise.allSettled(
+                CORE_ASSETS.map(url =>
+                    cache.add(url).catch(err => {
+                        console.warn('[SW] Failed to cache core asset:', url, err);
+                    })
+                )
+            ))
+            .then(() => self.skipWaiting())
+            .catch(error => {
+                console.error('[SW] Installation failed:', error);
+            })
     );
 });
 
-// Handle notification clicks
-self.addEventListener('notificationclick', event => {
-    console.log('[SW] Notification clicked');
-    
-    event.notification.close();
-    
+self.addEventListener('activate', event => {
     event.waitUntil(
-        self.clients.openWindow('/editor.html')
+        caches.keys()
+            .then(cacheNames => Promise.all(
+                cacheNames.map(cacheName => {
+                    if (!ACTIVE_CACHES.has(cacheName)) {
+                        return caches.delete(cacheName);
+                    }
+                    return Promise.resolve();
+                })
+            ))
+            .then(() => self.clients.claim())
     );
+});
+
+self.addEventListener('fetch', event => {
+    const request = event.request;
+    const url = new URL(request.url);
+
+    if (request.method !== 'GET') return;
+    if (!url.protocol.startsWith('http')) return;
+    if (isSWScript(url)) return;
+    if (request.headers.has('range')) return;
+
+    event.respondWith(handleRequest(event, request));
 });

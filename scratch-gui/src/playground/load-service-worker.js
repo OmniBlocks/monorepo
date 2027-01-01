@@ -1,22 +1,25 @@
 import log from '../lib/log';
 import serviceWorker from '!!file-loader?name=sw.js!./service-worker.js';
+import {FULL_VERSION} from '../lib/brand.js';
 
 let loaded = false;
 const actuallyLoadServiceWorker = () => {
-    navigator.serviceWorker.register(serviceWorker)
+    const version = encodeURIComponent(FULL_VERSION);
+    const separator = serviceWorker.includes('?') ? '&' : '?';
+    const swUrl = `${serviceWorker}${separator}v=${version}`;
+
+    navigator.serviceWorker.register(swUrl, {updateViaCache: 'none'})
         .then(registration => {
             log.info('Service worker registered successfully:', registration);
-            
-            // Listen for updates
+            registration.update();
+
             registration.addEventListener('updatefound', () => {
                 const newWorker = registration.installing;
                 if (newWorker) {
                     newWorker.addEventListener('statechange', () => {
                         if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                            // New service worker is available
                             log.info('New service worker available');
-                            
-                            // Optionally notify user about update
+
                             if (window.showUpdateNotification) {
                                 window.showUpdateNotification();
                             }

@@ -198,7 +198,6 @@ const vmListenerHOC = function (WrappedComponent) {
         }
         render () {
             const {
-                /* eslint-disable no-unused-vars */
                 attachKeyboardEvents,
                 projectChanged,
                 shouldUpdateTargets,
@@ -229,7 +228,6 @@ const vmListenerHOC = function (WrappedComponent) {
                 onCompileError,
                 onClearCompileErrors,
                 onShowExtensionAlert,
-                /* eslint-enable no-unused-vars */
                 ...props
             } = this.props;
             return <WrappedComponent {...props} />;

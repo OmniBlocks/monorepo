@@ -7,6 +7,9 @@ import VM from 'scratch-vm';
 import {injectIntl, intlShape} from 'react-intl';
 
 import ErrorBoundaryHOC from '../lib/error-boundary-hoc.jsx';
+import ProjectLoadErrorComponent, {
+    isKnownProjectLoadError
+} from '../components/tw-project-load-error/project-load-error.jsx';
 import {
     getIsError,
     getIsShowingProject
@@ -17,7 +20,6 @@ import {
     COSTUMES_TAB_INDEX,
     SOUNDS_TAB_INDEX,
     SONGS_TAB_INDEX,
-    PYTHON_TAB_INDEX
 } from '../reducers/editor-tab';
 
 import {
@@ -77,10 +79,17 @@ class GUI extends React.Component {
     }
     render () {
         if (this.props.isError) {
+            if (isKnownProjectLoadError(this.props.error)) {
+                return (
+                    <ProjectLoadErrorComponent
+                        error={this.props.error}
+                        isFullScreen={this.props.isFullScreen}
+                    />
+                );
+            }
             throw this.props.error;
         }
         const {
-            /* eslint-disable no-unused-vars */
             assetHost,
             cloudHost,
             error,
@@ -93,7 +102,6 @@ class GUI extends React.Component {
             onVmInit,
             projectHost,
             projectId,
-            /* eslint-enable no-unused-vars */
             children,
             fetchingProject,
             isLoading,
@@ -171,7 +179,6 @@ const mapStateToProps = state => {
         projectId: state.scratchGui.projectState.projectId,
         soundsTabVisible: state.scratchGui.editorTab.activeTabIndex === SOUNDS_TAB_INDEX,
         songsTabVisible: state.scratchGui.editorTab.activeTabIndex === SONGS_TAB_INDEX,
-        pythonTabVisible: state.scratchGui.editorTab.activeTabIndex === PYTHON_TAB_INDEX,
         targetIsStage: (
             state.scratchGui.targets.stage &&
             state.scratchGui.targets.stage.id === state.scratchGui.targets.editingTarget
@@ -195,7 +202,6 @@ const mapDispatchToProps = (dispatch) => ({
     onActivateCostumesTab: () => dispatch(activateTab(COSTUMES_TAB_INDEX)),
     onActivateSoundsTab: () => dispatch(activateTab(SOUNDS_TAB_INDEX)),
     onActivateSongsTab: () => dispatch(activateTab(SONGS_TAB_INDEX)),
-    onActivatePythonTab: () => dispatch(activateTab(PYTHON_TAB_INDEX)),
     onRequestCloseBackdropLibrary: () => dispatch(closeBackdropLibrary()),
     onRequestCloseCostumeLibrary: () => dispatch(closeCostumeLibrary()),
     onRequestCloseTelemetryModal: () => dispatch(closeTelemetryModal()),

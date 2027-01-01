@@ -1,4 +1,4 @@
-import PropTypes from 'prop-types';
+    import PropTypes from 'prop-types';
 import React from 'react';
 import ReactModal from 'react-modal';
 import Box from '../box/box.jsx';
@@ -29,7 +29,7 @@ const BrowserModal = ({intl, ...props}) => {
         <ReactModal
             isOpen
             className={styles.modalContent}
-            contentLabel={intl.formatMessage({...messages.label})}
+            contentLabel={intl.formatMessage(messages.label)}
             overlayClassName={styles.modalOverlay}
             onRequestClose={noop}
         >
@@ -46,7 +46,6 @@ const BrowserModal = ({intl, ...props}) => {
                         <FormattedMessage {...label} />
                     </h2>
 
-                    {/* eslint-disable max-len */}
                     {isNewFunctionSupported() ? null : (
                         // This message should only be seen by website operators, so we don't need to translate it
                         <p>
@@ -111,6 +110,7 @@ const BrowserModal = ({intl, ...props}) => {
                             </p>
                         </React.Fragment>
                     )}
+
                 </Box>
             </div>
         </ReactModal>

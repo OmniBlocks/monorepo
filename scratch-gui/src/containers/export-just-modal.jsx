@@ -4,7 +4,7 @@ import React from 'react';
 import {connect} from 'react-redux';
 import {closeExportJustModal} from '../reducers/modals';
 import VM from 'scratch-vm';
-import JSZip from 'jszip';
+import JSZip from '@turbowarp/jszip';
 import downloadBlob from '../lib/download-blob';
 
 import ExportJustModalComponent from '../components/export-just-modal/export-just-modal.jsx';

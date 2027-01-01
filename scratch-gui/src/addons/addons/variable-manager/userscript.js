@@ -325,7 +325,7 @@ export default async function ({ addon, console, msg }) {
     function fullReload() {
         if (
             addon.tab.redux.state?.scratchGui?.editorTab?.activeTabIndex !==
-                5 ||
+                4 ||
             preventUpdate
         )
             return;
@@ -363,7 +363,7 @@ export default async function ({ addon, console, msg }) {
     function quickReload() {
         if (
             addon.tab.redux.state?.scratchGui?.editorTab?.activeTabIndex !==
-                5 ||
+                4 ||
             preventUpdate
         )
             return;
@@ -384,7 +384,7 @@ export default async function ({ addon, console, msg }) {
     varTab.addEventListener("click", (e) => {
         addon.tab.redux.dispatch({
             type: "scratch-gui/navigation/ACTIVATE_TAB",
-            activeTabIndex: 5,
+            activeTabIndex: 4,
         });
     });
 
@@ -411,7 +411,7 @@ export default async function ({ addon, console, msg }) {
     addon.tab.redux.addEventListener("statechanged", ({ detail }) => {
         if (detail.action.type === "scratch-gui/navigation/ACTIVATE_TAB") {
             const varManagerWasSelected = document.body.contains(manager);
-            const switchedToVarManager = detail.action.activeTabIndex === 5;
+            const switchedToVarManager = detail.action.activeTabIndex === 4;
 
             if (varManagerWasSelected && !switchedToVarManager) {
                 // Fixes #5773
@@ -422,7 +422,7 @@ export default async function ({ addon, console, msg }) {
         } else if (detail.action.type === "scratch-gui/mode/SET_PLAYER") {
             if (
                 !detail.action.isPlayerOnly &&
-                addon.tab.redux.state.scratchGui.editorTab.activeTabIndex === 5
+                addon.tab.redux.state.scratchGui.editorTab.activeTabIndex === 4
             ) {
                 // DOM doesn't actually exist yet
                 queueMicrotask(() => setVisible(true));
@@ -457,7 +457,7 @@ export default async function ({ addon, console, msg }) {
     };
 
     addon.self.addEventListener("disabled", () => {
-        if (addon.tab.redux.state.scratchGui.editorTab.activeTabIndex === 5) {
+        if (addon.tab.redux.state.scratchGui.editorTab.activeTabIndex === 4) {
             addon.tab.redux.dispatch({
                 type: "scratch-gui/navigation/ACTIVATE_TAB",
                 activeTabIndex: 2,

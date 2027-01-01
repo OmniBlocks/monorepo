@@ -1,59 +1,59 @@
 /* eslint-disable no-case-declarations */
 import classNames from 'classnames';
-import { connect } from 'react-redux';
+import {connect} from 'react-redux';
 import PropTypes from 'prop-types';
 import React from 'react';
+
+import {changeBrushSize, changeSmoothingSize as changeBrushSmoothingSize, changeBrushShape, toggleBrushPressure} from '../../reducers/brush-mode';
+import {changeBrushSize as changeEraserSize, changeSmoothingSize as changeEraserSmoothingSize, changeBrushShape as changeEraserShape} from '../../reducers/eraser-mode';
+import {changeSmoothingSize as changeFreeformSmoothingSize} from '../../reducers/freeform-mode';
+import {changeRoundedCornerSize} from '../../reducers/rect-mode';
+import {changeSideCount, changeSpokeRatio} from '../../reducers/triangle-mode';
+import {changeShape} from '../../reducers/shape-mode';
+import {changeBitBrushSize} from '../../reducers/bit-brush-size';
+import {changeBitEraserSize} from '../../reducers/bit-eraser-size';
+import {setShapesFilled} from '../../reducers/fill-bitmap-shapes';
+import {setTextAlignment} from '../../reducers/text-alignment';
 
 import Dropdown from '../dropdown/dropdown.jsx';
 import MediaQuery from 'react-responsive';
 import layout from '../../lib/layout-constants';
 
-import { changeBrushSize, changeSimplifySize, setBrushType } from '../../reducers/brush-mode';
-import { changeBrushSize as changeEraserSize, changeSimplifySize as changeEraserSimplifySize } from '../../reducers/eraser-mode';
-import { changeSimplifySize as changePenSimplifySize } from '../../reducers/pen-mode';
-import { changeRoundedRectCornerSize } from '../../reducers/rounded-rect-mode';
-import { changeRoundedCornerSize } from '../../reducers/rect-mode';
-import { changeTrianglePolyCount, changeTrianglePointCount } from '../../reducers/triangle-mode';
-import { changeCurrentlySelectedShape } from '../../reducers/sussy-mode';
-import { changeBitBrushSize } from '../../reducers/bit-brush-size';
-import { changeBitEraserSize } from '../../reducers/bit-eraser-size';
-import { setShapesFilled } from '../../reducers/fill-bitmap-shapes';
-import { setTextAlignment } from '../../reducers/text-alignment';
-
 import FontDropdown from '../../containers/font-dropdown.jsx';
+import TWRenderRecoloredImage from '../../tw-recolor/render.jsx';
 import LiveInputHOC from '../forms/live-input-hoc.jsx';
 import Label from '../forms/label.jsx';
-import { defineMessages, injectIntl, intlShape } from 'react-intl';
+import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import Input from '../forms/input.jsx';
 import InputGroup from '../input-group/input-group.jsx';
 import ButtonGroup from '../button-group/button-group.jsx';
 import Button from '../button/button.jsx';
 import LabeledIconButton from '../labeled-icon-button/labeled-icon-button.jsx';
 import Modes from '../../lib/modes';
-import Formats, { isBitmap, isVector } from '../../lib/format';
-import { hideLabel } from '../../lib/hide-label';
+import Formats, {isBitmap, isVector} from '../../lib/format';
+import {hideLabel} from '../../lib/hide-label';
 import styles from './mode-tools.css';
-import { MAX_STROKE_WIDTH } from '../../reducers/stroke-width';
 import {
-    selectableShapes as sussyToolShapes,
-    categories as sussyToolCategories,
-    generateShapeSVG as generateSussyShapeSVG,
-    categorizeShapes as categorizeSussyShapes,
+    selectableShapes as shapeToolShapes,
+    categories as shapeToolCategories,
+    generateShapeSVG as generateShapeToolSVG,
+    categorizeShapes as categorizeShapeToolShapes,
 } from '../../helper/selectable-shapes.js';
 
-import copyIcon from './icons/copy.svg';
-import cutIcon from './icons/cut.svg';
-import pasteIcon from './icons/paste.svg';
-import deleteIcon from './icons/delete.svg';
-import roundLine from './icons/round-line.svg';
-import squareLine from './icons/square-line.svg';
-import miterLineJoin from './icons/miter-line-join.svg';
-import roundLineJoin from './icons/round-line-join.svg';
-import bevelLineJoin from './icons/bevel-line-join.svg';
-import shapeMergeIcon from './icons/merge.svg';
-import shapeMaskIcon from './icons/mask.svg';
-import shapeSubtractIcon from './icons/subtract.svg';
-import shapeFilterIcon from './icons/filter.svg';
+import copyIcon from '!../../tw-recolor/build!./icons/copy.svg?recolor';
+import cutIcon from '!../../tw-recolor/build!./icons/cut.svg?recolor';
+import pasteIcon from '!../../tw-recolor/build!./icons/paste.svg?recolor';
+import deleteIcon from '!../../tw-recolor/build!./icons/delete.svg?recolor';
+
+import roundLine from '!../../tw-recolor/build!./icons/round-line.svg?recolor';
+import squareLine from '!../../tw-recolor/build!./icons/square-line.svg?recolor';
+import miterLineJoin from '!../../tw-recolor/build!./icons/miter-line-join.svg?recolor';
+import roundLineJoin from '!../../tw-recolor/build!./icons/round-line-join.svg?recolor';
+import bevelLineJoin from '!../../tw-recolor/build!./icons/bevel-line-join.svg?recolor';
+import shapeMergeIcon from '!../../tw-recolor/build!./icons/merge.svg?recolor';
+import shapeMaskIcon from '!../../tw-recolor/build!./icons/mask.svg?recolor';
+import shapeSubtractIcon from '!../../tw-recolor/build!./icons/subtract.svg?recolor';
+import shapeFilterIcon from '!../../tw-recolor/build!./icons/filter.svg?recolor';
 import alignLeftIcon from './icons/alignLeft.svg';
 import alignRightIcon from './icons/alignRight.svg';
 import alignCenterIcon from './icons/alignCenter.svg';
@@ -61,19 +61,25 @@ import bitBrushIcon from '../bit-brush-mode/brush.svg';
 import bitEraserIcon from '../bit-eraser-mode/eraser.svg';
 import bitLineIcon from '../bit-line-mode/line.svg';
 import brushIcon from '../brush-mode/brush.svg';
-import curvedPointIcon from './icons/curved-point.svg';
+import curvedPointIcon from '!../../tw-recolor/build!./icons/curved-point.svg?recolor';
 import eraserIcon from '../eraser-mode/eraser.svg';
-import roundedRectIcon from '../rounded-rect-mode/rounded-rectangle.svg';
+import roundedRectIcon from '../rect-mode/rounded-rectangle.svg';
 import triangleIcon from '../triangle-mode/triangle.svg';
-import triangleSpikeRatioIcon from './icons/triangle-spike-ratio.svg';
-import flipHorizontalIcon from './icons/flip-horizontal.svg';
-import flipVerticalIcon from './icons/flip-vertical.svg';
-import centerSelectionIcon from './icons/centerSelection.svg';
-import straightPointIcon from './icons/straight-point.svg';
+import triangleSpokeRatioIcon from './icons/triangle-spoke-ratio.svg';
+import flipHorizontalIcon from '!../../tw-recolor/build!./icons/flip-horizontal.svg?recolor';
+import flipVerticalIcon from '!../../tw-recolor/build!./icons/flip-vertical.svg?recolor';
+import centerSelectionIcon from '!../../tw-recolor/build!./icons/centerSelection.svg?recolor';
+import straightPointIcon from '!../../tw-recolor/build!./icons/straight-point.svg?recolor';
+import pressureIcon from '!../../tw-recolor/build!./icons/pressure.svg?recolor';
 import bitOvalIcon from '../bit-oval-mode/oval.svg';
 import bitRectIcon from '../bit-rect-mode/rectangle.svg';
 import bitOvalOutlinedIcon from '../bit-oval-mode/oval-outlined.svg';
 import bitRectOutlinedIcon from '../bit-rect-mode/rectangle-outlined.svg';
+import brushCircleIcon from '!../../tw-recolor/build!./icons/brush-circle.svg?recolor';
+import brushSquareIcon from '!../../tw-recolor/build!./icons/brush-square.svg?recolor';
+
+import {MAX_STROKE_WIDTH} from '../../reducers/stroke-width';
+import BrushShapes from '../../lib/brush-shapes';
 
 const LiveInput = LiveInputHOC(Input);
 const ModeToolsComponent = props => {
@@ -83,50 +89,50 @@ const ModeToolsComponent = props => {
             description: 'Label for the brush size input',
             id: 'paint.modeTools.brushSize'
         },
-        brushSimplify: {
+        brushSmoothing: {
             defaultMessage: 'Smoothing',
             description: 'Label for the brush smoothing input, higher numbers control how much the drawn line will be corrected',
-            id: 'paint.modeTools.brushSimplify'
+            id: 'pm.paint.modeTools.brushSmoothing'
+        },
+        brushCircle: {
+            defaultMessage: 'Circle Brush',
+            description: 'Label for the circle brush shape',
+            id: 'pm.paint.modeTools.brushCircle'
+        },
+        brushSquare: {
+            defaultMessage: 'Square Brush',
+            description: 'Label for the square brush shape',
+            id: 'pm.paint.modeTools.brushSquare'
         },
         eraserSize: {
             defaultMessage: 'Eraser size',
             description: 'Label for the eraser size input',
             id: 'paint.modeTools.eraserSize'
         },
-        eraserSimplify: {
+        eraserSmoothing: {
             defaultMessage: 'Smoothing',
             description: 'Label for the eraser smoothing input, higher numbers control how much the drawn line will be corrected',
-            id: 'paint.modeTools.eraserSimplify'
+            id: 'pm.paint.modeTools.eraserSmoothing'
         },
-        brushCircle: {
-            defaultMessage: 'Circle Brush',
-            description: 'Label for the circle brush shape',
-            id: 'paint.modeTools.circleSquare'
-        },
-        brushSquare: {
-            defaultMessage: 'Square Brush',
-            description: 'Label for the square brush shape',
-            id: 'paint.modeTools.brushSquare'
+        freeformSmoothing: {
+            defaultMessage: 'Smoothing',
+            description: 'Label for the freeform smoothing input',
+            id: 'pm.paint.modeTools.freeformSmoothing'
         },
         roundedCornerSize: {
             defaultMessage: 'Rounded corner size',
             description: 'Label for the Rounded corner size input',
-            id: 'paint.modeTools.roundedCornerSize'
+            id: 'pm.paint.modeTools.roundedCornerSize'
         },
-        currentSideCount: {
+        sideCount: {
             defaultMessage: 'Polygon side count',
             description: 'Label for the Polygon side count input',
-            id: 'paint.modeTools.currentSideCount'
+            id: 'pm.paint.modeTools.sideCount'
         },
         spokeRatio: {
             defaultMessage: 'Star spoke ratio',
             description: 'Label for the Star spoke ratio input, controls the size of the spokes on a star',
-            id: 'paint.modeTools.spikeRatio'
-        },
-        penSimplify: {
-            defaultMessage: 'Smoothing',
-            description: 'Label for the pen smoothing input, higher numbers control how much the drawn line will be corrected',
-            id: 'paint.modeTools.penSimplify'
+            id: 'paint.modeTools.spokeRatio'
         },
         copy: {
             defaultMessage: 'Copy',
@@ -183,11 +189,76 @@ const ModeToolsComponent = props => {
             description: 'Label for the button that sets the bitmap rectangle/oval mode to draw filled-in shapes',
             id: 'paint.modeTools.outlined'
         },
-        movementCenter: {
+        center: {
             defaultMessage: 'Center',
             description: 'Label for the button that moves the selected objects to the center of the canvas',
-            id: 'paint.modeTools.movementCenter'
-        }
+            id: 'pm.paint.modeTools.center'
+        },
+        joinSpiked: {
+            defaultMessage: 'Spiked',
+            description: 'Label for the button that sets the line join to miter',
+            id: 'pm.paint.modeTools.joinSpiked'
+        },
+        joinRounded: {
+            defaultMessage: 'Rounded',
+            description: 'Label for the button that sets the line join to round',
+            id: 'pm.paint.modeTools.joinRounded'
+        },
+        joinBeveled: {
+            defaultMessage: 'Beveled',
+            description: 'Label for the button that sets the line join to bevel',
+            id: 'pm.paint.modeTools.joinBeveled'
+        },
+        endRounded: {
+            defaultMessage: 'Rounded',
+            description: 'Label for the button that sets the line cap to round',
+            id: 'pm.paint.modeTools.endRounded'
+        },
+        endSquared: {
+            defaultMessage: 'Squared',
+            description: 'Label for the button that sets the line cap to square',
+            id: 'pm.paint.modeTools.endSquared'
+        },
+        merge: {
+            defaultMessage: 'Merge',
+            description: 'Label for the button that merges two selected objects together',
+            id: 'pm.paint.modeTools.merge'
+        },
+        subtract: {
+            defaultMessage: 'Subtract',
+            description: 'Label for the button that subtracts selected objects from eachother',
+            id: 'pm.paint.modeTools.subtract'
+        },
+        mask: {
+            defaultMessage: 'Mask',
+            description: 'Label for the button that ands two selected objects together',
+            id: 'pm.paint.modeTools.mask'
+        },
+        filter: {
+            defaultMessage: 'Filter',
+            description: 'Label for the button that xors two selected objects together',
+            id: 'pm.paint.modeTools.filter'
+        },
+        alignLeft: {
+            defaultMessage: 'Left Align',
+            description: 'Label for the button that sets text alignment to the left',
+            id: 'pm.paint.modeTools.alignLeft'
+        },
+        alignRight: {
+            defaultMessage: 'Right Align',
+            description: 'Label for the button that sets text alignment to the right',
+            id: 'pm.paint.modeTools.alignRight'
+        },
+        alignCenter: {
+            defaultMessage: 'Center Align',
+            description: 'Label for the button that sets text alignment to the center',
+            id: 'pm.paint.modeTools.alignCenter'
+        },
+        pressure: {
+            defaultMessage: 'Pressure',
+            description: 'Label for the button that makes brush strokes taper with drawing speed',
+            id: 'pm.paint.modeTools.pressure'
+        },
     });
 
     switch (props.mode) {
@@ -199,12 +270,12 @@ const ModeToolsComponent = props => {
             {
                 const currentIcon = isVector(props.format) ? brushIcon :
                     props.mode === Modes.BIT_LINE ? bitLineIcon : bitBrushIcon;
-                const currentBrushValue = isBitmap(props.format) ? props.bitBrushSize : props.brushValue;
-                const currentSimplifyValue = props.simplifyValue;
+                const currentBrushValue = isBitmap(props.format) ? props.bitBrushSize : props.brushSize;
+                const currentSmoothingValue = props.brushSmoothingSize;
                 const changeFunction = isBitmap(props.format) ? props.onBitBrushSliderChange : props.onBrushSliderChange;
-                const changeFunctionSimplify = props.onSimplifySliderChange;
+                const changeFunctionSmoothing = props.onSmoothingSliderChange;
                 const currentMessage = props.mode === Modes.BIT_LINE ? messages.thickness : messages.brushSize;
-                const hasSimplifyOption = props.mode === Modes.BRUSH;
+                const hasSmoothingOption = props.mode === Modes.BRUSH;
                 return (
                     <div className={classNames(props.className, styles.modeTools)}>
                         <div>
@@ -226,53 +297,65 @@ const ModeToolsComponent = props => {
                             onSubmit={changeFunction}
                         />
                         
-                        {hasSimplifyOption && (
-                            <Label text={props.intl.formatMessage(messages.brushSimplify)} style={{ marginLeft: 'calc(2 * .25rem)' }}>
+                        {hasSmoothingOption && (
+                            <Label text={props.intl.formatMessage(messages.brushSmoothing)} style={{ marginLeft: 'calc(2 * .25rem)' }}>
                                 <LiveInput
                                     range
                                     small
                                     max={1000}
                                     min="0"
                                     type="number"
-                                    value={currentSimplifyValue}
-                                    onSubmit={changeFunctionSimplify}
+                                    value={currentSmoothingValue}
+                                    onSubmit={changeFunctionSmoothing}
                                 />
                             </Label>
                         )}
 
                         {/* TODO replace this with a dropdown when we add more brush shapes */}
-                        {hasSimplifyOption && (
+                        {hasSmoothingOption && (
                             <InputGroup>
                                 <ButtonGroup>
                                     <Button
                                         className={
                                             classNames(styles.buttonGroupButton)
                                         }
-                                        onClick={() => props.onBrushChange("CIRCLE")}
+                                        onClick={() => props.onBrushShapeChange(BrushShapes.CIRCLE)}
                                     >
-                                        <img
+                                        <TWRenderRecoloredImage
                                             alt={props.intl.formatMessage(messages.brushCircle)}
                                             className={styles.buttonGroupButtonIcon}
                                             draggable={false}
-                                            src={"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCBmaWxsPSIjMDBjM2ZmIiB3aWR0aD0iMTUiIGhlaWdodD0iMTUiIHJ4PSIxMDAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNSAyLjUpIi8+PC9zdmc+"}
+                                            src={brushCircleIcon}
                                         />
                                     </Button>
                                     <Button
                                         className={
                                             classNames(styles.buttonGroupButton)
                                         }
-                                        onClick={() => props.onBrushChange("SQUARE")}
+                                        onClick={() => props.onBrushShapeChange(BrushShapes.SQUARE)}
                                     >
-                                        <img
+                                        <TWRenderRecoloredImage
                                             alt={props.intl.formatMessage(messages.brushSquare)}
                                             className={styles.buttonGroupButtonIcon}
                                             draggable={false}
-                                            src={"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCBmaWxsPSIjMDBjM2ZmIiB3aWR0aD0iMTUiIGhlaWdodD0iMTUiIHJ4PSIyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjUgMi41KSIvPjwvc3ZnPg=="}
+                                            src={brushSquareIcon}
                                         />
                                     </Button>
                                 </ButtonGroup>
                             </InputGroup>
                         )}
+                        {props.mode === Modes.BRUSH ?
+                            <InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
+                                <LabeledIconButton
+                                    highlighted={props.brushPressure}
+                                    hideLabel={hideLabel(props.intl.locale)}
+                                    imgSrc={pressureIcon}
+                                    title={props.intl.formatMessage(messages.pressure)}
+                                    onClick={props.onBrushPressureClick}
+                                    gray
+                                />
+                            </InputGroup> : null
+                        }
                     </div>
                 );
             }
@@ -281,11 +364,11 @@ const ModeToolsComponent = props => {
         case Modes.ERASER:
             {
                 const currentIcon = isVector(props.format) ? eraserIcon : bitEraserIcon;
-                const currentEraserValue = isBitmap(props.format) ? props.bitEraserSize : props.eraserValue;
-                const currentEraserSimplifyValue = props.eraserSimplifyValue;
+                const currentEraserValue = isBitmap(props.format) ? props.bitEraserSize : props.eraserSize;
+                const currentEraserSmoothingValue = props.eraserSmoothingSize;
                 const changeFunction = isBitmap(props.format) ? props.onBitEraserSliderChange : props.onEraserSliderChange;
-                const changeFunctionSimplify = props.onEraserSimplifySliderChange;
-                const hasSimplifyOption = props.mode === Modes.ERASER;
+                const changeFunctionSmoothing = props.onEraserSmoothingSliderChange;
+                const hasSmoothingOption = props.mode === Modes.ERASER;
                 return (
                     <div className={classNames(props.className, styles.modeTools)}>
                         <div>
@@ -307,48 +390,48 @@ const ModeToolsComponent = props => {
                             onSubmit={changeFunction}
                         />
 
-                        {hasSimplifyOption && (
-                            <Label text={props.intl.formatMessage(messages.eraserSimplify)} style={{ marginLeft: 'calc(2 * .25rem)' }}>
+                        {hasSmoothingOption && (
+                            <Label text={props.intl.formatMessage(messages.eraserSmoothing)} style={{ marginLeft: 'calc(2 * .25rem)' }}>
                                 <LiveInput
                                     range
                                     small
                                     max={1000}
                                     min="0"
                                     type="number"
-                                    value={currentEraserSimplifyValue}
-                                    onSubmit={changeFunctionSimplify}
+                                    value={currentEraserSmoothingValue}
+                                    onSubmit={changeFunctionSmoothing}
                                 />
                             </Label>
                         )}
 
                         {/* TODO replace this with a dropdown when we add more brush shapes */}
-                        {hasSimplifyOption && (
+                        {hasSmoothingOption && (
                             <InputGroup>
                                 <ButtonGroup>
                                     <Button
                                         className={
                                             classNames(styles.buttonGroupButton)
                                         }
-                                        onClick={() => props.onBrushChange("CIRCLE")}
+                                        onClick={() => props.onEraserShapeChange(BrushShapes.CIRCLE)}
                                     >
-                                        <img
+                                        <TWRenderRecoloredImage
                                             alt={props.intl.formatMessage(messages.brushCircle)}
                                             className={styles.buttonGroupButtonIcon}
                                             draggable={false}
-                                            src={"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCBmaWxsPSIjMDBjM2ZmIiB3aWR0aD0iMTUiIGhlaWdodD0iMTUiIHJ4PSIxMDAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNSAyLjUpIi8+PC9zdmc+"}
+                                            src={brushCircleIcon}
                                         />
                                     </Button>
                                     <Button
                                         className={
                                             classNames(styles.buttonGroupButton)
                                         }
-                                        onClick={() => props.onBrushChange("SQUARE")}
+                                        onClick={() => props.onEraserShapeChange(BrushShapes.SQUARE)}
                                     >
-                                        <img
+                                        <TWRenderRecoloredImage
                                             alt={props.intl.formatMessage(messages.brushSquare)}
                                             className={styles.buttonGroupButtonIcon}
                                             draggable={false}
-                                            src={"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCBmaWxsPSIjMDBjM2ZmIiB3aWR0aD0iMTUiIGhlaWdodD0iMTUiIHJ4PSIyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjUgMi41KSIvPjwvc3ZnPg=="}
+                                            src={brushSquareIcon}
                                         />
                                     </Button>
                                 </ButtonGroup>
@@ -357,13 +440,11 @@ const ModeToolsComponent = props => {
                     </div>
                 )
             }
-        case Modes.ROUNDED_RECT:
-        /* falls through */
         case Modes.RECT:
             {
                 // NOTE: BIT_RECT doesnt use Path, so this can't be added there the same way as RECT has it.
-                const currentCornerValue = props.mode === Modes.ROUNDED_RECT ? props.roundedRectCornerValue : props.roundedCornerValue;
-                const changeFunction = props.mode === Modes.ROUNDED_RECT ? props.onRoundedRectCornerSliderChange : props.onRoundedCornerSliderChange;
+                const currentCornerValue = props.rectRoundedCornerSize;
+                const changeFunction = props.onRoundedCornerSliderChange;
                 return (
                     <div className={classNames(props.className, styles.modeTools)}>
                         <div>
@@ -389,16 +470,16 @@ const ModeToolsComponent = props => {
             }
         case Modes.TRIANGLE:
             {
-                const currentSideValue = props.trianglePolyValue;
-                const currentPointValue = props.trianglePointValue;
-                const changeFunction = props.onPolyCountSliderChange;
-                const changeFunctionPoint = props.onPointCountSliderChange;
+                const currentSideValue = props.triangleSideCount;
+                const currentSpokeRatio = props.triangleSpokeRatio;
+                const changeFunction = props.onTriangleSideCountSliderChange;
+                const changeFunctionSpoke = props.onTriangleSpokeRatioSliderChange;
                 return (
                     <div className={classNames(props.className, styles.modeTools)}>
                         <div>
                             <img
-                                alt={props.intl.formatMessage(messages.currentSideCount)}
-                                title={props.intl.formatMessage(messages.currentSideCount)}
+                                alt={props.intl.formatMessage(messages.sideCount)}
+                                title={props.intl.formatMessage(messages.sideCount)}
                                 className={styles.modeToolsIcon}
                                 draggable={false}
                                 src={triangleIcon}
@@ -419,29 +500,29 @@ const ModeToolsComponent = props => {
                                 title={props.intl.formatMessage(messages.spokeRatio)}
                                 className={styles.modeToolsIcon}
                                 draggable={false}
-                                src={triangleSpikeRatioIcon}
+                                src={triangleSpokeRatioIcon}
                             />
                         </div>
                         <LiveInput
                             range
                             small
                             max={1000}
-                            min="0" // Spike ratio is limited to 0.01, but setting that here makes the number input arrows work really ugly
+                            min="0" // Spoke ratio is limited to 0.01, but setting that here makes the number input arrows work really ugly
                             step="0.1"
                             type="number"
-                            value={currentPointValue}
-                            onSubmit={changeFunctionPoint}
+                            value={currentSpokeRatio}
+                            onSubmit={changeFunctionSpoke}
                         />
                     </div>
                 );
             }
-        case Modes.SUSSY:
+        case Modes.SHAPE:
             {
-                const currentlySelectedShape = props.currentlySelectedShape;
-                const changeFunction = props.onCurrentlySelectedShapeChange;
-                const selectedShapeObject = sussyToolShapes
+                const currentlySelectedShape = props.shapeModeShape;
+                const changeFunction = props.onShapeModeShapeChange;
+                const selectedShapeObject = shapeToolShapes
                     .filter(shape => shape.id === currentlySelectedShape)[0];
-                const categorizedShapes = categorizeSussyShapes(sussyToolShapes);
+                const categorizedShapes = categorizeShapeToolShapes(shapeToolShapes);
                 const selectableShapesList = (
                     <InputGroup
                         className={classNames(
@@ -453,14 +534,14 @@ const ModeToolsComponent = props => {
                         {Object.keys(categorizedShapes).map(categoryId => categorizedShapes[categoryId].length === 0 ?
                             (<React.Fragment key={categoryId} />) : (<React.Fragment key={categoryId}>
                                 <p className={classNames(styles.dropItemShapeToolLabel)}>
-                                    {sussyToolCategories[categoryId]}
+                                    {shapeToolCategories[categoryId]}
                                 </p>
                                 {categorizedShapes[categoryId].map(shape => (
                                     <LabeledIconButton
                                         key={shape.id}
                                         className={classNames(styles.dropItemShapeTool)}
                                         hideLabel={hideLabel(props.intl.locale)}
-                                        imgSrc={`data:image/svg+xml,${encodeURIComponent(generateSussyShapeSVG(shape))}`}
+                                        imgSrc={`data:image/svg+xml,${encodeURIComponent(generateShapeToolSVG(shape))}`}
                                         title={shape.name}
                                         onClick={() => changeFunction(shape.id)}
                                     />
@@ -484,32 +565,12 @@ const ModeToolsComponent = props => {
                             tipSize={.01}
                         >
                             <img
-                                src={`data:image/svg+xml,${encodeURIComponent(generateSussyShapeSVG(selectedShapeObject))}`}
+                                src={`data:image/svg+xml,${encodeURIComponent(generateShapeToolSVG(selectedShapeObject))}`}
                                 alt={selectedShapeObject.name}
                                 title={selectedShapeObject.name}
                                 height={16}
                             />
                         </Dropdown>
-                    </div>
-                );
-            }
-        case Modes.PEN:
-            {
-                const currentPenSimplifyValue = props.penSimplifyValue;
-                const changeFunctionSimplify = props.onPenSimplifySliderChange;
-                return (
-                    <div className={classNames(props.className, styles.modeTools)}>
-                        <Label text={props.intl.formatMessage(messages.eraserSimplify)} style={{ marginLeft: 'calc(2 * .25rem)' }}>
-                            <LiveInput
-                                range
-                                small
-                                max={1000}
-                                min="0"
-                                type="number"
-                                value={currentPenSimplifyValue}
-                                onSubmit={changeFunctionSimplify}
-                            />
-                        </Label>
                     </div>
                 );
             }
@@ -520,21 +581,21 @@ const ModeToolsComponent = props => {
                         disabled={props.hasSelectedMiterLineJoin}
                         hideLabel={hideLabel(props.intl.locale)}
                         imgSrc={miterLineJoin}
-                        title={'Spiked'}
+                        title={props.intl.formatMessage(messages.joinSpiked)}
                         onClick={props.onMiterLineJoin}
                     />
                     <LabeledIconButton
                         disabled={props.hasSelectedRoundLineJoin}
                         hideLabel={hideLabel(props.intl.locale)}
                         imgSrc={roundLineJoin}
-                        title={'Rounded'}
+                        title={props.intl.formatMessage(messages.joinRounded)}
                         onClick={props.onRoundLineJoin}
                     />
                     <LabeledIconButton
                         disabled={props.hasSelectedBevelLineJoin}
                         hideLabel={hideLabel(props.intl.locale)}
                         imgSrc={bevelLineJoin}
-                        title={'Beveled'}
+                        title={props.intl.formatMessage(messages.joinBeveled)}
                         onClick={props.onBevelLineJoin}
                     />
                 </InputGroup>
@@ -572,14 +633,14 @@ const ModeToolsComponent = props => {
                             disabled={props.hasSelectedRoundEnds}
                             hideLabel={hideLabel(props.intl.locale)}
                             imgSrc={roundLine}
-                            title={'Rounded'}
+                            title={props.intl.formatMessage(messages.endRounded)}
                             onClick={props.onRoundEnds}
                         />
                         <LabeledIconButton
                             disabled={props.hasSelectedSquareEnds}
                             hideLabel={hideLabel(props.intl.locale)}
                             imgSrc={squareLine}
-                            title={'Squared'}
+                            title={props.intl.formatMessage(messages.endSquared)}
                             onClick={props.onSquareEnds}
                         />
                     </InputGroup>
@@ -610,32 +671,34 @@ const ModeToolsComponent = props => {
                 </div>
             );
         case Modes.BIT_SELECT:
+        case Modes.BIT_LASSO:
         /* falls through */
         case Modes.SELECT:
+        case Modes.LASSO:
             const reshapingMethods = props.format.startsWith("BITMAP") ? null : (
                 <InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
                     <LabeledIconButton
                         hideLabel={hideLabel(props.intl.locale)}
                         imgSrc={shapeMergeIcon}
-                        title={'Merge'}
+                        title={props.intl.formatMessage(messages.merge)}
                         onClick={props.onMergeShape}
                     />
                     <LabeledIconButton
                         hideLabel={hideLabel(props.intl.locale)}
                         imgSrc={shapeMaskIcon}
-                        title={'Mask'}
+                        title={props.intl.formatMessage(messages.mask)}
                         onClick={props.onMaskShape}
                     />
                     <LabeledIconButton
                         hideLabel={hideLabel(props.intl.locale)}
                         imgSrc={shapeSubtractIcon}
-                        title={'Subtract'}
+                        title={props.intl.formatMessage(messages.subtract)}
                         onClick={props.onSubtractShape}
                     />
                     <LabeledIconButton
                         hideLabel={hideLabel(props.intl.locale)}
                         imgSrc={shapeFilterIcon}
-                        title={'Filter'}
+                        title={props.intl.formatMessage(messages.filter)}
                         onClick={props.onExcludeShape}
                     />
                 </InputGroup>
@@ -661,7 +724,7 @@ const ModeToolsComponent = props => {
                     <LabeledIconButton
                         hideLabel={props.intl.locale !== 'en'}
                         imgSrc={centerSelectionIcon}
-                        title={props.intl.formatMessage(messages.movementCenter)}
+                        title={props.intl.formatMessage(messages.center)}
                         onClick={props.onCenterSelection}
                     />
                 </InputGroup>
@@ -768,19 +831,19 @@ const ModeToolsComponent = props => {
                         <LabeledIconButton
                             hideLabel
                             imgSrc={alignLeftIcon}
-                            title={'Left Align'}
+                            title={props.intl.formatMessage(messages.alignLeft)}
                             onClick={props.onTextAlignLeft}
                         />
                         <LabeledIconButton
                             hideLabel
                             imgSrc={alignCenterIcon}
-                            title={'Center Align'}
+                            title={props.intl.formatMessage(messages.alignCenter)}
                             onClick={props.onTextAlignCenter}
                         />
                         <LabeledIconButton
                             hideLabel
                             imgSrc={alignRightIcon}
-                            title={'Right Align'}
+                            title={props.intl.formatMessage(messages.alignRight)}
                             onClick={props.onTextAlignRight}
                         />
                     </InputGroup>
@@ -836,6 +899,26 @@ const ModeToolsComponent = props => {
                     </div>
                 );
             }
+        case Modes.FREEFORM:
+            {
+                const currentFreeformSmoothingValue = props.freeformSmoothingSize;
+                const changeFunctionSmoothing = props.onFreeformSmoothingSliderChange;
+                return (
+                    <div className={classNames(props.className, styles.modeTools)}>
+                        <Label text={props.intl.formatMessage(messages.freeformSmoothing)} style={{ marginLeft: 'calc(2 * .25rem)' }}>
+                            <LiveInput
+                                range
+                                small
+                                max={1000}
+                                min="0"
+                                type="number"
+                                value={currentFreeformSmoothingValue}
+                                onSubmit={changeFunctionSmoothing}
+                            />
+                        </Label>
+                    </div>
+                );
+            }
         default:
             // Leave empty for now, if mode not supported
             return (
@@ -847,19 +930,20 @@ const ModeToolsComponent = props => {
 ModeToolsComponent.propTypes = {
     bitBrushSize: PropTypes.number,
     bitEraserSize: PropTypes.number,
-    brushValue: PropTypes.number,
-    simplifyValue: PropTypes.number,
+    brushPressure: PropTypes.bool,
+    brushSize: PropTypes.number,
+    brushSmoothingSize: PropTypes.number,
+    brushShape: PropTypes.oneOf(Object.keys(BrushShapes)),
+    freeformValue: PropTypes.number,
     className: PropTypes.string,
     clipboardItems: PropTypes.arrayOf(PropTypes.array),
-    eraserValue: PropTypes.number,
-    eraserSimplifyValue: PropTypes.number,
-    brushType: PropTypes.string,
-    penSimplifyValue: PropTypes.number,
-    roundedCornerValue: PropTypes.number,
-    roundedRectCornerValue: PropTypes.number,
-    trianglePolyValue: PropTypes.number,
-    trianglePointValue: PropTypes.number,
-    currentlySelectedShape: PropTypes.string,
+    eraserSize: PropTypes.number,
+    eraserSmoothingSize: PropTypes.number,
+    eraserShape: PropTypes.oneOf(Object.keys(BrushShapes)),
+    rectRoundedCornerSize: PropTypes.number,
+    triangleSideCount: PropTypes.number,
+    triangleSpokeRatio: PropTypes.number,
+    shapeModeShape: PropTypes.string,
     fillBitmapShapes: PropTypes.bool,
     format: PropTypes.oneOf(Object.keys(Formats)),
     hasSelectedUncurvedPoints: PropTypes.bool,
@@ -868,16 +952,18 @@ ModeToolsComponent.propTypes = {
     mode: PropTypes.string.isRequired,
     onBitBrushSliderChange: PropTypes.func.isRequired,
     onBitEraserSliderChange: PropTypes.func.isRequired,
+    onBrushPressureClick: PropTypes.func.isRequired,
     onBrushSliderChange: PropTypes.func.isRequired,
-    onSimplifySliderChange: PropTypes.func.isRequired,
+    onBrushShapeChange: PropTypes.func.isRequired,
+    onSmoothingSliderChange: PropTypes.func.isRequired,
     onCopyToClipboard: PropTypes.func.isRequired,
     onCutToClipboard: PropTypes.func.isRequired,
     onCurvePoints: PropTypes.func.isRequired,
     onDelete: PropTypes.func.isRequired,
     onEraserSliderChange: PropTypes.func,
-    onBrushChange: PropTypes.func,
-    onEraserSimplifySliderChange: PropTypes.func,
-    onPenSimplifySliderChange: PropTypes.func,
+    onEraserSmoothingSliderChange: PropTypes.func,
+    onEraserShapeChange: PropTypes.func,
+    onFreeformSmoothingSliderChange: PropTypes.func,
     onFillShapes: PropTypes.func.isRequired,
     onFlipHorizontal: PropTypes.func.isRequired,
     onFlipVertical: PropTypes.func.isRequired,
@@ -900,40 +986,42 @@ const mapStateToProps = state => ({
     fillBitmapShapes: state.scratchPaint.fillBitmapShapes,
     bitBrushSize: state.scratchPaint.bitBrushSize,
     bitEraserSize: state.scratchPaint.bitEraserSize,
-    brushValue: state.scratchPaint.brushMode.brushSize,
-    simplifyValue: state.scratchPaint.brushMode.simplifySize,
+    brushSize: state.scratchPaint.brushMode.brushSize,
+    brushShape: state.scratchPaint.brushMode.brushShape,
+    brushPressure: state.scratchPaint.brushMode.pressureEnabled,
+    brushSmoothingSize: state.scratchPaint.brushMode.smoothingSize,
     clipboardItems: state.scratchPaint.clipboard.items,
-    eraserValue: state.scratchPaint.eraserMode.brushSize,
-    eraserSimplifyValue: state.scratchPaint.eraserMode.simplifySize,
-    brushType: state.scratchPaint.brushType,
-    penSimplifyValue: state.scratchPaint.penMode.simplifySize,
-    roundedRectCornerValue: state.scratchPaint.roundedRectMode.roundedCornerSize,
-    roundedCornerValue: state.scratchPaint.rectMode.roundedCornerSize,
-    trianglePolyValue: state.scratchPaint.triangleMode.trianglePolyCount,
-    trianglePointValue: state.scratchPaint.triangleMode.trianglePointCount,
-    currentlySelectedShape: state.scratchPaint.sussyMode.shape
+    eraserSize: state.scratchPaint.eraserMode.brushSize,
+    eraserShape: state.scratchPaint.eraserMode.brushShape,
+    eraserSmoothingSize: state.scratchPaint.eraserMode.smoothingSize,
+    rectRoundedCornerSize: state.scratchPaint.rectMode.roundedCornerSize,
+    freeformSmoothingSize: state.scratchPaint.freeformMode.smoothingSize,
+    triangleSideCount: state.scratchPaint.triangleMode.sideCount,
+    triangleSpokeRatio: state.scratchPaint.triangleMode.spokeRatio,
+    shapeModeShape: state.scratchPaint.shapeMode.shape,
+    clipboardItems: state.scratchPaint.clipboard.items,
 });
 const mapDispatchToProps = dispatch => ({
     onBrushSliderChange: brushSize => {
         dispatch(changeBrushSize(brushSize));
     },
-    onSimplifySliderChange: brushSize => {
-        dispatch(changeSimplifySize(brushSize));
-    },
-    onRoundedRectCornerSliderChange: roundedCornerSize => {
-        dispatch(changeRoundedRectCornerSize(roundedCornerSize));
+    onSmoothingSliderChange: brushSize => {
+        dispatch(changeBrushSmoothingSize(brushSize));
     },
     onRoundedCornerSliderChange: roundedCornerSize => {
         dispatch(changeRoundedCornerSize(roundedCornerSize));
     },
-    onPolyCountSliderChange: polyCount => {
-        dispatch(changeTrianglePolyCount(polyCount));
+    onTriangleSideCountSliderChange: sideCount => {
+        dispatch(changeSideCount(sideCount));
     },
-    onPointCountSliderChange: polyCount => {
-        dispatch(changeTrianglePointCount(polyCount));
+    onTriangleSpokeRatioSliderChange: spokeRatio => {
+        dispatch(changeSpokeRatio(spokeRatio));
     },
-    onCurrentlySelectedShapeChange: shape => {
-        dispatch(changeCurrentlySelectedShape(shape));
+    onShapeModeShapeChange: shape => {
+        dispatch(changeShape(shape));
+    },
+    onBrushPressureClick: () => {
+        dispatch(toggleBrushPressure());
     },
     onBitBrushSliderChange: bitBrushSize => {
         dispatch(changeBitBrushSize(bitBrushSize));
@@ -944,14 +1032,17 @@ const mapDispatchToProps = dispatch => ({
     onEraserSliderChange: eraserSize => {
         dispatch(changeEraserSize(eraserSize));
     },
-    onEraserSimplifySliderChange: eraserSize => {
-        dispatch(changeEraserSimplifySize(eraserSize));
+    onEraserSmoothingSliderChange: eraserSize => {
+        dispatch(changeEraserSmoothingSize(eraserSize));
     },
-    onBrushChange: type => {
-        dispatch(setBrushType(type));
+    onFreeformSmoothingSliderChange: freeformSize => {
+        dispatch(changeFreeformSmoothingSize(freeformSize));
     },
-    onPenSimplifySliderChange: eraserSize => {
-        dispatch(changePenSimplifySize(eraserSize));
+    onBrushShapeChange: brushShape => {
+        dispatch(changeBrushShape(brushShape));
+    },
+    onEraserShapeChange: brushShape => {
+        dispatch(changeEraserShape(brushShape));
     },
     onFillShapes: () => {
         dispatch(setShapesFilled(true));

@@ -1,82 +1,49 @@
-const md5 = require('js-md5');
-
-/**
- * The maximum length of a chunk before encoding it into base64.
- *
- * 32766 is a multiple of 3 so btoa does not need to use padding characters
- * except for the final chunk where that is fine. 32766 is also close to
- * 32768 so it is close to a size an memory allocator would prefer.
- * @const {number}
- */
-const BTOA_CHUNK_MAX_LENGTH = 32766;
-
-/**
- * An array cache of bytes to characters.
- * @const {?Array.<string>}
- */
-let fromCharCode = null;
+const md5 = require('./md5');
 
 const memoizedStrings = {};
 
-const memoizedToString = (assetId, data) => {
-    if (!Object.prototype.hasOwnProperty.call(memoizedStrings, assetId)) {
-        if (typeof btoa === 'undefined') {
-            // Use a library that does not need btoa to run.
-            /* eslint-disable-next-line global-require */
-            const base64js = require('base64-js');
-            memoizedStrings[assetId] = base64js.fromByteArray(data);
-        } else {
-            // Native btoa is faster than javascript translation. Use js to
-            // create a "binary" string and btoa to encode it.
-            if (fromCharCode === null) {
-                // Cache the first 256 characters for input byte values.
-                fromCharCode = new Array(256);
-                for (let i = 0; i < 256; i++) {
-                    fromCharCode[i] = String.fromCharCode(i);
-                }
-            }
-
-            const {length} = data;
-            let s = '';
-            // Iterate over chunks of the binary data.
-            for (let i = 0, e = 0; i < length; i = e) {
-                // Create small chunks to cause more small allocations and
-                // less large allocations.
-                e = Math.min(e + BTOA_CHUNK_MAX_LENGTH, length);
-                let s_ = '';
-                for (let j = i; j < e; j += 1) {
-                    s_ += fromCharCode[data[j]];
-                }
-                // Encode the latest chunk so the we create one big output
-                // string instead of creating a big input string and then
-                // one big output string.
-                s += btoa(s_);
-            }
-            memoizedStrings[assetId] = s;
-        }
+const encodeBase64 = bytes => {
+    if (typeof bytes.toBase64 === 'function') {
+        return bytes.toBase64();
     }
-    return memoizedStrings[assetId];
+
+    const chunkSize = 3 * 8192;
+    let base64 = '';
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, i + chunkSize);
+        base64 += btoa(String.fromCharCode.apply(null, chunk));
+    }
+    return base64;
 };
 
-const assetIdCounts = {};
+const getCacheKey = asset => `${asset.assetType.contentType}:${asset.assetId}`;
 
-/* globals FinalizationRegistry */
-const finalizationRegistry = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry(assetId => {
-    const count = assetIdCounts[assetId];
+const memoizedToDataURI = asset => {
+    const key = getCacheKey(asset);
+    if (!Object.prototype.hasOwnProperty.call(memoizedStrings, key)) {
+        memoizedStrings[key] = `data:${asset.assetType.contentType};base64,${encodeBase64(asset.data)}`;
+    }
+    return memoizedStrings[key];
+};
+
+const assetKeyCounts = {};
+
+const finalizationRegistry = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry(key => {
+    const count = assetKeyCounts[key];
     if (count === 1) {
         // This was the last reference
-        delete assetIdCounts[assetId];
-        delete memoizedStrings[assetId];
+        delete assetKeyCounts[key];
+        delete memoizedStrings[key];
     } else {
-        assetIdCounts[assetId] = count - 1;
+        assetKeyCounts[key] = count - 1;
     }
 }) : null;
 
 const addFinalizationReference = finalizationRegistry ? asset => {
-    const assetId = asset.assetId;
-    const count = assetIdCounts[assetId] || 0;
-    assetIdCounts[assetId] = count + 1;
-    finalizationRegistry.register(asset, assetId);
+    const key = getCacheKey(asset);
+    const count = assetKeyCounts[key] || 0;
+    assetKeyCounts[key] = count + 1;
+    finalizationRegistry.register(asset, key);
 } : () => {};
 
 class Asset {
@@ -145,8 +112,11 @@ class Asset {
      * @returns {string} - A data URI representing the asset's data.
      */
     encodeDataURI (contentType) {
+        if ((!contentType || contentType === this.assetType.contentType) && this.assetId) {
+            return memoizedToDataURI(this);
+        }
         contentType = contentType || this.assetType.contentType;
-        return `data:${contentType};base64,${memoizedToString(this.assetId, this.data)}`;
+        return `data:${contentType};base64,${encodeBase64(this.data)}`;
     }
 }
 

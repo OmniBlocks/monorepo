@@ -8,6 +8,7 @@ import {changeBrushSize} from '../reducers/eraser-mode';
 import {clearSelectedItems} from '../reducers/selected-items';
 import EraserModeComponent from '../components/eraser-mode/eraser-mode.jsx';
 import {changeMode} from '../reducers/modes';
+import BrushShapes from '../lib/brush-shapes';
 
 class EraserMode extends React.Component {
     constructor (props) {
@@ -30,7 +31,7 @@ class EraserMode extends React.Component {
         } else if (!nextProps.isEraserModeActive && this.props.isEraserModeActive) {
             this.deactivateTool();
         } else if (nextProps.isEraserModeActive && this.props.isEraserModeActive) {
-            this.props.eraserModeState.brushType = this.props.brushModeState ? this.props.brushModeState.brushType : undefined;
+            this.props.eraserModeState.brushShape = this.props.brushModeState?.brushShape;
             this.blob.setOptions({
                 isEraser: true,
                 ...nextProps.eraserModeState
@@ -46,7 +47,7 @@ class EraserMode extends React.Component {
         }
     }
     activateTool () {
-        this.props.eraserModeState.brushType = this.props.brushModeState ? this.props.brushModeState.brushType : undefined;
+        this.props.eraserModeState.brushShape = this.props.brushModeState?.brushShape;
         this.blob.activateTool({isEraser: true, ...this.props.eraserModeState});
     }
     deactivateTool () {
@@ -66,14 +67,14 @@ EraserMode.propTypes = {
     clearSelectedItems: PropTypes.func.isRequired,
     eraserModeState: PropTypes.shape({
         brushSize: PropTypes.number.isRequired,
-        simplifySize: PropTypes.number,
-        brushType: "CIRCLE"
+        smoothingSize: PropTypes.number,
+        brushShape: PropTypes.oneOf(Object.values(BrushShapes))
     }),
-    /* used to extract brush type */
+    /* used to extract brush shape */
     brushModeState: PropTypes.shape({
         brushSize: PropTypes.number.isRequired,
-        simplifySize: PropTypes.number,
-        brushType: "CIRCLE"
+        smoothingSize: PropTypes.number,
+        brushShape: PropTypes.oneOf(Object.values(BrushShapes))
     }),
     handleMouseDown: PropTypes.func.isRequired,
     isEraserModeActive: PropTypes.bool.isRequired,

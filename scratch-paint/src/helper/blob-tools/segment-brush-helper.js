@@ -1,6 +1,7 @@
 import paper from '@turbowarp/paper';
 import {styleBlob} from '../../helper/style-path';
 import {snapDeltaToAngle} from '../math';
+import BrushShapes from '../../lib/brush-shapes';
 
 /**
  * Segment brush functions to add as listeners on the mouse. Call them when the corresponding mouse event happens
@@ -20,13 +21,13 @@ class SegmentBrushHelper {
         this.lastPoint = null;
         this.finalPath = null;
         this.initialShape = null;
-        this.isSquareBrush = false;
+        this.brushShape = BrushShapes.CIRCLE;
     }
     onSegmentMouseDown (event, tool, options) {
         if (event.event.button > 0) return; // only first mouse button
 
         const size = options.brushSize / 2;
-        if (this.isSquareBrush) {
+        if (this.brushShape === BrushShapes.SQUARE) {
             tool.minDistance = options.brushSize / (paper.view.zoom / 2);
             tool.maxDistance = options.brushSize;
         } else {
@@ -34,7 +35,7 @@ class SegmentBrushHelper {
             tool.maxDistance = options.brushSize;
         }
 
-        this.initialShape = this.isSquareBrush ? new paper.Path.Rectangle(
+        this.initialShape = this.brushShape === BrushShapes.SQUARE ? new paper.Path.Rectangle(
             new paper.Rectangle(
                 new paper.Point(event.point.x - size, event.point.y - size),
                 new paper.Point(event.point.x + size, event.point.y + size)
@@ -64,7 +65,7 @@ class SegmentBrushHelper {
         }
         const point = this.lastPoint.add(delta);
 
-        if (this.isSquareBrush) this.squareHandler({ point, delta }, tool, options);
+        if (this.brushShape === BrushShapes.SQUARE) this.squareHandler({ point, delta }, tool, options);
         else this.roundHandler({ point, delta }, tool, options);
     }
     // square brush
@@ -131,8 +132,8 @@ class SegmentBrushHelper {
         // add back smoothing, maybe a custom implementation that only applies to a subset of the line?
 
         // no need for normalization with the square brush
-        if (this.isSquareBrush) {
-            if (options.simplifySize > 0 && this.finalPath.segments) this.finalPath.simplify(options.simplifySize);
+        if (this.brushShape === BrushShapes.SQUARE) {
+            if (options.smoothingSize > 0 && this.finalPath.segments) this.finalPath.simplify(options.smoothingSize);
             return this.finalPath;
         }
 
@@ -140,8 +141,8 @@ class SegmentBrushHelper {
         // paths tends to cut off the path.
         if (this.finalPath.segments && this.finalPath.segments.length > 4) {
             this.finalPath.closed = false;
-            if (options.simplifySize > 0) {
-                this.finalPath.simplify(options.simplifySize);
+            if (options.smoothingSize > 0) {
+                this.finalPath.simplify(options.smoothingSize);
             }
             this.finalPath.closed = true;
             // Merge again with the first point, since it gets distorted when we unclose the path.

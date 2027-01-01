@@ -1,5 +1,26 @@
 const log = require('./log');
 
+const hasNonFiniteNumber = value => {
+    if (typeof value === 'number') {
+        return !Number.isFinite(value);
+    }
+    if (typeof value !== 'object' || value === null) {
+        return false;
+    }
+    if (Array.isArray(value)) {
+        // A typical for (var i = 0; ...) kind of loop looks appealing here, but doing that
+        // causes V8 to deoptimize every list variable that flows through here (all of them
+        // whenever someone saves), but this some construction avoids that for some reason.
+        return value.some(hasNonFiniteNumber);
+    }
+    for (const key of Object.keys(value)) {
+        if (hasNonFiniteNumber(value[key])) {
+            return true;
+        }
+    }
+    return false;
+};
+
 class StringUtil {
     static withoutTrailingDigits (s) {
         let i = s.length - 1;
@@ -65,6 +86,9 @@ class StringUtil {
      * @return {!string} The JSON.stringified string with Infinity/NaN replaced with 0
      */
     static stringify (obj) {
+        if (!hasNonFiniteNumber(obj)) {
+            return JSON.stringify(obj);
+        }
         return JSON.stringify(obj, (_key, value) => {
             if (typeof value === 'number' &&
                (value === Infinity || value === -Infinity || isNaN(value))){

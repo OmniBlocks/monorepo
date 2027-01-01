@@ -1,22 +1,25 @@
 import log from '../lib/log';
 import serviceWorker from '!!file-loader?name=sw.js!./service-worker.js';
+import {FULL_VERSION} from '../lib/brand.js';
 
 let loaded = false;
 const actuallyLoadServiceWorker = () => {
-    navigator.serviceWorker.register(serviceWorker)
+    const version = encodeURIComponent(FULL_VERSION);
+    const separator = serviceWorker.includes('?') ? '&' : '?';
+    const swUrl = `${serviceWorker}${separator}v=${version}`;
+
+    navigator.serviceWorker.register(swUrl, {updateViaCache: 'none'})
         .then(registration => {
             log.info('Service worker registered successfully:', registration);
-            
-            // Listen for updates
+            registration.update();
+
             registration.addEventListener('updatefound', () => {
                 const newWorker = registration.installing;
                 if (newWorker) {
                     newWorker.addEventListener('statechange', () => {
                         if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                            // New service worker is available
                             log.info('New service worker available');
-                            
-                            // Optionally notify user about update
+
                             if (window.showUpdateNotification) {
                                 window.showUpdateNotification();
                             }
@@ -31,13 +34,15 @@ const actuallyLoadServiceWorker = () => {
 };
 
 const loadServiceWorker = () => {
-    // Enable service worker by default in production, or when explicitly enabled
-    const shouldEnableServiceWorker = 
-        process.env.NODE_ENV === 'production' || 
-        process.env.ENABLE_SERVICE_WORKER === 'true' ||
-        process.env.ENABLE_SERVICE_WORKER === '1';
-    
-    if (shouldEnableServiceWorker && 'serviceWorker' in navigator && !loaded) {
+    if (
+        process.env.ENABLE_SERVICE_WORKER &&
+        // there are weird browser extensions / configuration people can apply that leave:
+        // `'serviceWorker' in navigator` as true, but register() is not a function. so we should guard
+        // against those weird scenarios. Example is Windscribe's "Worker Block" option.
+        navigator.serviceWorker &&
+        typeof navigator.serviceWorker.register === 'function' &&
+        !loaded
+    ) {
         loaded = true;
         if (document.readyState === 'complete') {
             actuallyLoadServiceWorker();

@@ -1,94 +1,85 @@
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const path = require('path');
-const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
 
 const base = {
     mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
-    devServer: {
-        contentBase: false,
-        host: '0.0.0.0',
-        port: process.env.PORT || 8361
-    },
     devtool: 'cheap-module-source-map',
     module: {
         rules: [
             {
-                include: [
-                    path.resolve('src')
-                ],
-                test: /\.js$/,
-                loader: 'babel-loader',
-                options: {
-                    presets: [['env', {targets: {browsers: ['last 3 versions', 'Safari >= 8', 'iOS >= 8']}}]]
-                }
+                test: /\.woff2$/,
+                type: 'asset/inline'
+            },
+            {
+                resourceQuery: /raw/,
+                type: 'asset/source'
+            },
+            {
+                test: /\.mp3$/,
+                type: 'asset/resource'
             }
         ]
-    },
-    optimization: {
-        minimizer: [
-            new UglifyJsPlugin({
-                include: /\.min\.js$/
-            })
-        ]
-    },
-    plugins: []
+    }
 };
 
 module.exports = [
     // Playground
     Object.assign({}, base, {
+        name: 'playground',
         target: 'web',
+        devServer: {
+            static: false,
+            host: '0.0.0.0',
+            port: process.env.PORT || 8361
+        },
         entry: {
             playground: './src/playground/playground.js',
             queryPlayground: './src/playground/queryPlayground.js'
         },
         output: {
-            libraryTarget: 'umd',
             path: path.resolve('playground'),
             filename: '[name].js'
         },
-        plugins: base.plugins.concat([
-            new CopyWebpackPlugin([
-                {
-                    context: 'src/playground',
-                    from: '*.+(html|css)'
-                }
-            ])
-        ])
+        plugins: [
+            new CopyWebpackPlugin({
+                patterns: [
+                    {
+                        context: 'src/playground',
+                        from: '*.+(html|css)'
+                    }
+                ]
+            })
+        ]
     }),
-    // Web-compatible
+    // Used by the integration tests
     Object.assign({}, base, {
         target: 'web',
         entry: {
-            'scratch-render': './src/index.js',
-            'scratch-render.min': './src/index.js'
+            'scratch-render': {
+                import: './src/index.js',
+                library: {
+                    name: 'ScratchRender',
+                    type: 'umd'
+                }
+            },
+            'scratch-storage': {
+                import: 'scratch-storage',
+                library: {
+                    name: 'ScratchStorage',
+                    type: 'umd'
+                }
+            },
+            'scratch-vm': {
+                import: 'scratch-vm',
+                library: {
+                    name: 'VirtualMachine',
+                    type: 'umd'
+                }
+            }
         },
         output: {
-            library: 'ScratchRender',
-            libraryTarget: 'umd',
-            path: path.resolve('dist', 'web'),
+            path: path.resolve('playground'),
             filename: '[name].js'
-        }
-    }),
-    // Node-compatible
-    Object.assign({}, base, {
-        target: 'node',
-        entry: {
-            'scratch-render': './src/index.js'
-        },
-        output: {
-            library: 'ScratchRender',
-            libraryTarget: 'commonjs2',
-            path: path.resolve('dist', 'node'),
-            filename: '[name].js'
-        },
-        externals: {
-            '!ify-loader!grapheme-breaker': 'grapheme-breaker',
-            '!ify-loader!linebreak': 'linebreak',
-            'hull.js': true,
-            '@turbowarp/scratch-svg-renderer': true,
-            'twgl.js': true,
-            'xml-escape': true
         }
     })
 ];

@@ -1,11 +1,14 @@
 import paper from '@turbowarp/paper';
 import log from '../../log/log';
 import BroadBrushHelper from './broad-brush-helper';
+import SpeedTaper from './speed-taper';
 import SegmentBrushHelper from './segment-brush-helper';
-import { MIXED, styleCursorPreview } from '../../helper/style-path';
-import { clearSelection, getItems } from '../../helper/selection';
-import { getGuideLayer, setGuideItem } from '../../helper/layer';
-import { isCompoundPathChild } from '../compound-path';
+import {MIXED, styleCursorPreview} from '../../helper/style-path';
+import {clearSelection, getItems} from '../../helper/selection';
+import {getGuideLayer, setGuideItem} from '../../helper/layer';
+import {isCompoundPathChild} from '../compound-path';
+import {getPenPressure} from '../../lib/pen';
+import BrushShapes from '../../lib/brush-shapes';
 
 /**
  * Shared code for the brush and eraser mode. Adds functions on the paper tool object
@@ -34,6 +37,7 @@ class Blobbiness {
     constructor(onUpdateImage, clearSelectedItems) {
         this.broadBrushHelper = new BroadBrushHelper();
         this.segmentBrushHelper = new SegmentBrushHelper();
+        this.speedTaper = new SpeedTaper();
         this.onUpdateImage = onUpdateImage;
         this.clearSelectedItems = clearSelectedItems;
 
@@ -41,7 +45,7 @@ class Blobbiness {
         this.strokeColor = null;
         this.brushSize = null;
         this.fillColor = null;
-        this.brushShape = "CIRCLE";
+        this.brushShape = BrushShapes.CIRCLE;
     }
 
     /**
@@ -53,6 +57,7 @@ class Blobbiness {
      * @param {?string} options.fillColor Color of the brush stroke.
      * @param {?string} options.strokeColor Color of the brush outline.
      * @param {?number} options.strokeWidth Width of the brush outline.
+     * @param {?boolean} options.pressureEnabled When true, taper the stroke by pointer speed.
      */
     setOptions(options) {
         const oldFillColor = this.options ? this.options.fillColor : 'black';
@@ -80,6 +85,7 @@ class Blobbiness {
      * @param {?string} options.fillColor Color of the brush stroke.
      * @param {?string} options.strokeColor Color of the brush outline.
      * @param {?number} options.strokeWidth Width of the brush outline.
+     * @param {?boolean} options.pressureEnabled When true, taper the stroke by pointer speed.
      */
     activateTool(options) {
         this.tool = new paper.Tool();
@@ -91,6 +97,7 @@ class Blobbiness {
         const blob = this;
 
         this.tool.onMouseMove = function (event) {
+            blob.speedTaper.update(event.point, event.event.timeStamp);
             blob.resizeCursorIfNeeded(event.point);
             styleCursorPreview(blob.cursorPreview, blob.options);
             blob.cursorPreview.bringToFront();
@@ -102,14 +109,17 @@ class Blobbiness {
             if (event.event.button > 0) return; // only first mouse button
             this.active = true;
 
+            blob.speedTaper.reset();
+
+            const pressureOptions = blob.getPressureOptions();
             if (blob.options.brushSize < Blobbiness.THRESHOLD) {
                 blob.brush = Blobbiness.BROAD;
-                blob.broadBrushHelper.isSquareBrush = blob.brushShape === "SQUARE";
-                blob.broadBrushHelper.onBroadMouseDown(event, blob.tool, blob.options);
+                blob.broadBrushHelper.brushShape = blob.brushShape;
+                blob.broadBrushHelper.onBroadMouseDown(event, blob.tool, pressureOptions);
             } else {
                 blob.brush = Blobbiness.SEGMENT;
-                blob.segmentBrushHelper.isSquareBrush = blob.brushShape === "SQUARE";
-                blob.segmentBrushHelper.onSegmentMouseDown(event, blob.tool, blob.options);
+                blob.segmentBrushHelper.brushShape = blob.brushShape;
+                blob.segmentBrushHelper.onSegmentMouseDown(event, blob.tool, pressureOptions);
             }
             blob.cursorPreview.bringToFront();
             blob.cursorPreview.position = event.point;
@@ -117,10 +127,12 @@ class Blobbiness {
 
         this.tool.onMouseDrag = function (event) {
             if (event.event.button > 0 || !this.active) return; // only first mouse button
+            blob.speedTaper.update(event.point, event.event.timeStamp);
+            const pressureOptions = blob.getPressureOptions();
             if (blob.brush === Blobbiness.BROAD) {
-                blob.broadBrushHelper.onBroadMouseDrag(event, blob.tool, blob.options);
+                blob.broadBrushHelper.onBroadMouseDrag(event, blob.tool, pressureOptions);
             } else if (blob.brush === Blobbiness.SEGMENT) {
-                blob.segmentBrushHelper.onSegmentMouseDrag(event, blob.tool, blob.options);
+                blob.segmentBrushHelper.onSegmentMouseDrag(event, blob.tool, pressureOptions);
             } else {
                 log.warn(`Brush type does not exist: ${blob.brush}`);
             }
@@ -133,11 +145,12 @@ class Blobbiness {
 
             if (event.event.button > 0 || !this.active) return; // only first mouse button
 
+            const pressureOptions = blob.getPressureOptions();
             let lastPath;
             if (blob.brush === Blobbiness.BROAD) {
-                lastPath = blob.broadBrushHelper.onBroadMouseUp(event, blob.tool, blob.options);
+                lastPath = blob.broadBrushHelper.onBroadMouseUp(event, blob.tool, pressureOptions);
             } else if (blob.brush === Blobbiness.SEGMENT) {
-                lastPath = blob.segmentBrushHelper.onSegmentMouseUp(event, blob.tool, blob.options);
+                lastPath = blob.segmentBrushHelper.onSegmentMouseUp(event, blob.tool, pressureOptions);
             } else {
                 log.warn(`Brush type does not exist: ${blob.brush}`);
             }
@@ -161,7 +174,41 @@ class Blobbiness {
         this.tool.activate();
     }
 
-    resizeCursorIfNeeded(point) {
+    /**
+     * Returns the drawing options to use for the current event, scaling the brush
+     * size down by how hard the pen is pressed when drawing with a real stylus,
+     * or by how fast the pointer is moving when the speed pressure option is on.
+     * @return {!object} options to pass to the brush helpers
+     */
+    getPressureOptions () {
+        if (!this.options) {
+            return this.options;
+        }
+        const pressure = getPenPressure();
+        if (pressure !== null) {
+            // Browsers report pen pressure in 0..1. Map it so a firm press (>= 0.5)
+            // draws at the full brush size while lighter presses draw thinner, and
+            // always keep at least a quarter of the brush size so the stroke stays
+            // visible. Pens that don't support pressure report a constant 0.5, so
+            // this also keeps those strokes at full size.
+            const scale = Math.max(0.25, Math.min(1, pressure * 2));
+            return {
+                ...this.options,
+                brushSize: this.options.brushSize * scale
+            };
+        }
+        if (!this.options.pressureEnabled) {
+            return this.options;
+        }
+        // Slow or stationary pointers keep the full brush size, faster ones taper
+        // down toward SpeedTaper.MIN_SCALE.
+        return {
+            ...this.options,
+            brushSize: this.options.brushSize * this.speedTaper.getScale()
+        };
+    }
+
+    resizeCursorIfNeeded (point) {
         if (!this.options) {
             return;
         }
@@ -174,7 +221,7 @@ class Blobbiness {
             this.brushSize === this.options.brushSize &&
             this.fillColor === this.options.fillColor &&
             this.strokeColor === this.options.strokeColor &&
-            this.brushShape === this.options.brushType &&
+            this.brushShape === this.options.brushShape &&
             this.cursorPreviewLastPoint.equals(point)) {
             return;
         }
@@ -197,8 +244,8 @@ class Blobbiness {
         if (this.options.brushSize) this.brushSize = this.options.brushSize;
         this.fillColor = this.options.fillColor;
         this.strokeColor = this.options.strokeColor;
-        this.brushShape = this.options.brushType;
-        if (this.brushShape === "SQUARE") this.cursorPreview.radius = 0;
+        this.brushShape = this.options.brushShape;
+        if (this.brushShape === BrushShapes.SQUARE) this.cursorPreview.radius = 0;
         else this.cursorPreview.radius = this.options.brushSize / 2;
         styleCursorPreview(this.cursorPreview, this.options);
     }

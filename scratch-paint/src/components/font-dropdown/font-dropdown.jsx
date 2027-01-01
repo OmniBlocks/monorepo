@@ -29,7 +29,7 @@ const ModeToolsComponent = props => (
         className={classNames(styles.modUnselect, styles.fontDropdown)}
         enterExitTransitionDurationMs={60}
         popoverContent={
-            <InputGroup className={styles.fontContextMenu}>
+            <InputGroup className={styles.modContextMenu}>
                 <Button
                     className={classNames(styles.modMenuItem)}
                     onClick={props.onChoose}
@@ -143,10 +143,10 @@ const ModeToolsComponent = props => (
                 <Button
                     className={classNames(styles.modMenuItem)}
                     onClick={props.onChoose}
-                    onMouseOver={props.onHoverScratch}
+                    onMouseOver={props.onHoverMopedLike}
                 >
                     <DisplayFont
-                        font={Fonts.SCRATCH}
+                        font={Fonts.MOPED_LIKE}
                         getFontName={props.getFontName}
                     />
                 </Button>
@@ -247,14 +247,9 @@ const ModeToolsComponent = props => (
 
 ModeToolsComponent.propTypes = {
     componentRef: PropTypes.func.isRequired,
-    customExists: PropTypes.bool,
-    customClass: PropTypes.string,
-    customName: PropTypes.string,
     font: PropTypes.string,
     getFontName: PropTypes.func.isRequired,
     onChoose: PropTypes.func.isRequired,
-    onChooseCustom: PropTypes.func,
-    onChooseExisting: PropTypes.func,
     onClickOutsideDropdown: PropTypes.func,
     customFonts: PropTypes.arrayOf(PropTypes.shape({
         name: PropTypes.string.isRequired,
@@ -269,12 +264,12 @@ ModeToolsComponent.propTypes = {
     onHoverKorean: PropTypes.func,
     onHoverMarker: PropTypes.func,
     onHoverPixel: PropTypes.func,
+    onHoverMopedLike: PropTypes.func,
     onHoverPlayful: PropTypes.func,
     onHoverBubbly: PropTypes.func,
     onHoverBitsAndBytes: PropTypes.func,
     onHoverTechnological: PropTypes.func,
     onHoverArcade: PropTypes.func,
-    onHoverScratch: PropTypes.func,
     onHoverArchivo: PropTypes.func,
     onHoverArchivoBlack: PropTypes.func,
     onHoverSansSerif: PropTypes.func,

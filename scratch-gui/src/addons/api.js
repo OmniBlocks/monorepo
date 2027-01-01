@@ -30,7 +30,6 @@ import * as conditionalStyles from './conditional-style';
 import getPrecedence from './addon-precedence';
 import reduxInstance from './redux';
 
-/* eslint-disable no-console */
 
 const escapeHTML = str => str.replace(/([<>'"&])/g, (_, l) => `&#${l.charCodeAt(0)};`);
 const kebabCaseToCamelCase = str => str.replace(/-([a-z])/g, g => g[1].toUpperCase());
@@ -107,7 +106,6 @@ const removeMutationObserverCallback = callback => {
 };
 
 const getEditorMode = () => {
-    // eslint-disable-next-line no-use-before-define
     const mode = reduxInstance.state.scratchGui.mode;
     if (mode.isEmbedded) return 'embed';
     if (mode.isFullScreen) return 'fullscreen';
@@ -191,6 +189,20 @@ updateClasses();
 
 const getInternalKey = element => Object.keys(element).find(key => key.startsWith('__reactInternalInstance$'));
 
+const findPaintTool = fiber => {
+    while (fiber) {
+        const instance = fiber.stateNode;
+        if (instance) {
+            if (instance.tool) return instance.tool;
+            if (instance.blob && instance.blob.tool) return instance.blob.tool;
+        }
+        const childTool = findPaintTool(fiber.child);
+        if (childTool) return childTool;
+        fiber = fiber.sibling;
+    }
+    return null;
+};
+
 class Tab extends EventTargetShim {
     constructor (id) {
         super();
@@ -218,22 +230,8 @@ class Tab extends EventTargetShim {
                 });
                 const reactInternalKey = Object.keys(modeSelector)
                     .find(key => key.startsWith('__reactInternalInstance$'));
-                const internalState = modeSelector[reactInternalKey].child;
-                // .tool or .blob.tool only exists on the selected tool
-                let toolState = internalState;
-                let tool;
-                while (toolState) {
-                    const toolInstance = toolState.child.stateNode;
-                    if (toolInstance.tool) {
-                        tool = toolInstance.tool;
-                        break;
-                    }
-                    if (toolInstance.blob && toolInstance.blob.tool) {
-                        tool = toolInstance.blob.tool;
-                        break;
-                    }
-                    toolState = toolState.sibling;
-                }
+                const internalState = modeSelector[reactInternalKey];
+                const tool = internalState && findPaintTool(internalState.child);
                 if (tool) {
                     const paperScope = tool._scope;
                     return paperScope;
@@ -470,7 +468,7 @@ class Tab extends EventTargetShim {
         return true;
     }
 
-    addBlock (procedureCode, {args, displayName, callback}) {
+    addBlock (procedureCode, {args, defaults, displayName, callback, hidden}) {
         const procCodeArguments = parseArguments(procedureCode);
         if (args.length !== procCodeArguments.length) {
             throw new Error('Procedure code and argument list do not match');
@@ -493,6 +491,8 @@ class Tab extends EventTargetShim {
         vm.addAddonBlock({
             procedureCode,
             arguments: args,
+            argumentDefaults: defaults,
+            hidden,
             callback: wrappedCallback,
             // Ignored by VM but used by scratch-blocks traps
             displayName
@@ -561,7 +561,6 @@ class Tab extends EventTargetShim {
                 const gesture = ScratchBlocks.mainWorkspace.currentGesture_;
                 const block = gesture.targetBlock_;
 
-                // eslint-disable-next-line no-shadow
                 for (const {callback, workspace, blocks, flyout, comments} of contextMenuCallbacks) {
                     const injectMenu =
                         // Workspace
@@ -605,7 +604,6 @@ class Tab extends EventTargetShim {
             return Promise.reject(new Error('Clipboard API not supported'));
         }
         const items = [
-            // eslint-disable-next-line no-undef
             new ClipboardItem({
                 'image/png': dataURLToBlob(dataURL)
             })
@@ -743,7 +741,7 @@ class AddonRunner {
         this.resources = null;
 
         this.publicAPI = {
-            global,
+            global: globalThis,
             console,
             addon: {
                 tab: new Tab(id),

@@ -35,6 +35,12 @@ node_modules/
 /playwright/.cache/
 /playwright/.auth/
 
+# stupid stupid pakcagues
+scratch-blocks/dist/
+scratch-blocks/gh-pages/
+scratch-storage/dist/
+scratch-vm/dist/
+
 
 #big unnessecary folders
 song-editor/.dropbox

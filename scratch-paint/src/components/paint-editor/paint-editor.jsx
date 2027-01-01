@@ -28,19 +28,23 @@ import Loupe from '../loupe/loupe.jsx';
 import FixedToolsContainer from '../../containers/fixed-tools.jsx';
 import ModeToolsContainer from '../../containers/mode-tools.jsx';
 import OvalMode from '../../containers/oval-mode.jsx';
-import PenMode from '../../containers/pen-mode.jsx';
 import RectMode from '../../containers/rect-mode.jsx';
-import RoundedRectMode from '../../containers/rounded-rect-mode.jsx';
-import SussyMode from '../../containers/sussy-mode.jsx';
+import ShapeMode from '../../containers/shape-mode.jsx';
 import TriangleMode from '../../containers/triangle-mode.jsx';
 import ArrowMode from '../../containers/arrow-mode.jsx';
 import ReshapeMode from '../../containers/reshape-mode.jsx';
 import SelectMode from '../../containers/select-mode.jsx';
+import LassoMode from '../../containers/lasso-mode.jsx';
+import BitLassoMode from '../../containers/bit-lasso-mode.jsx';
+import PanMode from '../../containers/pan-mode.jsx';
+import BitPanMode from '../../containers/bit-pan-mode.jsx';
+import FreeformMode from '../../containers/freeform-mode.jsx';
 import StrokeColorIndicatorComponent from '../../containers/stroke-color-indicator.jsx';
 import StrokeWidthIndicatorComponent from '../../containers/stroke-width-indicator.jsx';
 import TextMode from '../../containers/text-mode.jsx';
 
 import Formats, {isBitmap, isVector} from '../../lib/format';
+import canReadPixelsFromCanvas from '../../lib/tw-canvas-readback';
 import styles from './paint-editor.css';
 
 import bitmapIcon from './icons/bitmap.svg';
@@ -48,6 +52,17 @@ import zoomInIcon from './icons/zoom-in.svg';
 import zoomOutIcon from './icons/zoom-out.svg';
 import zoomResetIcon from './icons/zoom-reset.svg';
 import themeIcon from './icons/theme.svg';
+import fullscreenIcon from './icons/fullscreen.svg';
+import unfullscreenIcon from './icons/unfullscreen.svg';
+import compositingPanelIcon from './icons/panels/compositing.svg';
+import layersPanelIcon from './icons/panels/layers.svg';
+
+import MultiToolSelectComponent from '../multi-tool-select/multi-tool-select.jsx';
+import PanelSelectComponent from '../panel-select-base/panel-select-base.jsx';
+import Modes from '../../lib/modes';
+import CompositingPanel from '../compositing-panel/compositing-panel.jsx';
+import LayersPanel from '../layers-panel/layers-panel.jsx';
+import Panels from '../../lib/panels.js';
 
 const messages = defineMessages({
     bitmap: {
@@ -59,18 +74,42 @@ const messages = defineMessages({
         defaultMessage: 'Convert to Vector',
         description: 'Label for button that converts the paint editor to vector mode',
         id: 'paint.paintEditor.vector'
+    },
+    canvasReadbackBlocked: {
+        // eslint-disable-next-line max-len
+        defaultMessage: 'Your browser is preventing this page from reading true pixel data. Editing costumes may result in corruption, and several tools will not work at all. Please adjust your browser settings for this site for the editor to work properly.',
+        description: 'Warning shown in the paint editor when the browser blocks or adds noise to canvas readback',
+        id: 'tw.paint.canvasReadbackBlocked'
+    },
+    canvasReadbackLearnMore: {
+        defaultMessage: 'Learn more',
+        description: 'Link in the canvas pixel alteration warning to a page explaining the issue',
+        id: 'tw.paint.canvasReadbackLearnMore'
+    },
+
+    compositing: {
+        defaultMessage: 'Compositing',
+        description: 'Label for button that switches to the compositing panel',
+        id: 'pm.paint.paintEditor.compositing'
+    },
+    layers: {
+        defaultMessage: 'Layers',
+        description: 'Label for button that switches to the layers panel',
+        id: 'pm.paint.paintEditor.layers'
     }
 });
 
 const PaintEditorComponent = props => (
     <div
-        className={styles.editorContainer}
+        className={classNames(styles.editorContainer, {
+            [styles.fullscreen]: props.isFullscreen
+        })}
         dir={props.rtl ? 'rtl' : 'ltr'}
         data-paint-theme={props.theme}
     >
         {props.canvas !== null ? ( // eslint-disable-line no-negated-condition
             <div className={styles.editorContainerTop}>
-                {/* First Row */}
+                {/* First row */}
                 <div className={styles.row}>
                     <FixedToolsContainer
                         canRedo={props.canRedo}
@@ -82,6 +121,12 @@ const PaintEditorComponent = props => (
                         onUpdateName={props.onUpdateName}
                         width={props.width}
                     />
+                    <Button
+                        className={styles.fullscreenButton}
+                        onClick={props.onToggleFullscreen}
+                    >
+                        <img src={props.isFullscreen ? unfullscreenIcon : fullscreenIcon} />
+                    </Button>
                 </div>
                 {/* Second Row */}
                 {isVector(props.format) ?
@@ -148,20 +193,30 @@ const PaintEditorComponent = props => (
             {/* Modes */}
             {props.canvas !== null && isVector(props.format) ? ( // eslint-disable-line no-negated-condition
                 <div className={styles.modeSelector}>
-                    <SelectMode
-                        onUpdateImage={props.onUpdateImage}
+                    <MultiToolSelectComponent
+                        tools={[
+                            <SelectMode
+                                onUpdateImage={props.onUpdateImage}
+                            />,
+                            <LassoMode
+                                onUpdateImage={props.onUpdateImage}
+                            />,
+                            <ReshapeMode
+                                onUpdateImage={props.onUpdateImage}
+                            />
+                        ]}
+                        modes={[
+                            Modes.SELECT,
+                            Modes.LASSO,
+                            Modes.RESHAPE
+                        ]}
                     />
-                    <ReshapeMode
-                        onUpdateImage={props.onUpdateImage}
-                    />
+                    <PanMode />
                     <BrushMode
                         onUpdateImage={props.onUpdateImage}
                     />
                     <EraserMode
                         onUpdateImage={props.onUpdateImage}
-                    />
-                    <PenMode
-                        onUpdateSvg={props.onUpdateImage}
                     />
                     <FillMode
                         onUpdateImage={props.onUpdateImage}
@@ -170,24 +225,39 @@ const PaintEditorComponent = props => (
                         textArea={props.textArea}
                         onUpdateImage={props.onUpdateImage}
                     />
-                    <LineMode
-                        onUpdateImage={props.onUpdateImage}
+                    <MultiToolSelectComponent
+                        tools={[
+                            <LineMode
+                                onUpdateImage={props.onUpdateImage}
+                            />,
+                            <FreeformMode
+                                onUpdateImage={props.onUpdateImage}
+                            />
+                        ]}
+                        modes={[
+                            Modes.LINE,
+                            Modes.FREEFORM
+                        ]}
                     />
-                    <OvalMode
-                        onUpdateImage={props.onUpdateImage}
+                    <MultiToolSelectComponent
+                        tools={[
+                            <RectMode
+                                onUpdateImage={props.onUpdateImage}
+                            />,
+                            <OvalMode
+                                onUpdateImage={props.onUpdateImage}
+                            />,
+                            <TriangleMode
+                                onUpdateImage={props.onUpdateImage}
+                            />
+                        ]}
+                        modes={[
+                            Modes.RECT,
+                            Modes.OVAL,
+                            Modes.TRIANGLE
+                        ]}
                     />
-                    <RectMode
-                        onUpdateImage={props.onUpdateImage}
-                    />
-                    {props.showRoundedRectMode && (
-                        <RoundedRectMode
-                            onUpdateImage={props.onUpdateImage}
-                        />
-                    )}
-                    <TriangleMode
-                        onUpdateImage={props.onUpdateImage}
-                    />
-                    <SussyMode
+                    <ShapeMode
                         onUpdateImage={props.onUpdateImage}
                     />
                     <ArrowMode
@@ -198,16 +268,28 @@ const PaintEditorComponent = props => (
 
             {props.canvas !== null && isBitmap(props.format) ? ( // eslint-disable-line no-negated-condition
                 <div className={styles.modeSelector}>
+                    <MultiToolSelectComponent
+                        tools={[
+                            <BitSelectMode
+                                onUpdateImage={props.onUpdateImage}
+                            />,
+                            <BitLassoMode
+                                onUpdateImage={props.onUpdateImage}
+                            />
+                        ]}
+                        modes={[
+                            Modes.BIT_SELECT,
+                            Modes.BIT_LASSO
+                        ]}
+                    />
+                    <BitPanMode />
                     <BitBrushMode
                         onUpdateImage={props.onUpdateImage}
                     />
-                    <BitLineMode
+                    <BitEraserMode
                         onUpdateImage={props.onUpdateImage}
                     />
-                    <BitOvalMode
-                        onUpdateImage={props.onUpdateImage}
-                    />
-                    <BitRectMode
+                    <BitFillMode
                         onUpdateImage={props.onUpdateImage}
                     />
                     <TextMode
@@ -215,19 +297,44 @@ const PaintEditorComponent = props => (
                         textArea={props.textArea}
                         onUpdateImage={props.onUpdateImage}
                     />
-                    <BitFillMode
+                    <BitLineMode
                         onUpdateImage={props.onUpdateImage}
                     />
-                    <BitEraserMode
-                        onUpdateImage={props.onUpdateImage}
-                    />
-                    <BitSelectMode
-                        onUpdateImage={props.onUpdateImage}
+                    <MultiToolSelectComponent
+                        tools={[
+                            <BitRectMode
+                                onUpdateImage={props.onUpdateImage}
+                            />,
+                            <BitOvalMode
+                                onUpdateImage={props.onUpdateImage}
+                            />
+                        ]}
+                        modes={[
+                            Modes.BIT_RECT,
+                            Modes.BIT_OVAL
+                        ]}
                     />
                 </div>
             ) : null}
 
             <div className={styles.controlsContainer}>
+                {canReadPixelsFromCanvas() ? null : (
+                    <div
+                        className={styles.farblingWarning}
+                        role="alert"
+                    >
+                        {props.intl.formatMessage(messages.canvasReadbackBlocked)}
+                        {' '}
+                        <a
+                            className={styles.farblingWarningLink}
+                            href="https://docs.turbowarp.org/farbling"
+                            rel="noopener noreferrer"
+                            target="_blank"
+                        >
+                            {props.intl.formatMessage(messages.canvasReadbackLearnMore)}
+                        </a>
+                    </div>
+                )}
                 {/* Canvas */}
                 <ScrollableCanvas
                     canvas={props.canvas}
@@ -329,6 +436,7 @@ const PaintEditorComponent = props => (
                                     src={zoomInIcon}
                                 />
                             </Button>
+                            <span style={{ paddingTop: "0.55rem" }} className={styles.buttonGroupButton}>{paper.project ? Math.round(paper.project.view.zoom * 200) : 100}%</span>
                         </ButtonGroup>
                         <ButtonGroup>
                             <Button
@@ -346,6 +454,24 @@ const PaintEditorComponent = props => (
                     </InputGroup>
                 </div>
             </div>
+            {isVector(props.format) && (<React.Fragment>
+                <CompositingPanel onUpdateImage={props.onUpdateImage} />
+                <LayersPanel onUpdateImage={props.onUpdateImage} />
+
+                <div className={styles.modeSelector}>
+                    <PanelSelectComponent
+                        imgDescriptor={messages.compositing}
+                        imgSrc={compositingPanelIcon}
+                        panel={Panels.COMPOSITING}
+                    />
+
+                    <PanelSelectComponent
+                        imgDescriptor={messages.layers}
+                        imgSrc={layersPanelIcon}
+                        panel={Panels.LAYERS}
+                    />
+                </div>
+            </React.Fragment>)}
         </div>
     </div>
 );
@@ -364,12 +490,14 @@ PaintEditorComponent.propTypes = {
     imageId: PropTypes.string,
     intl: intlShape,
     isEyeDropping: PropTypes.bool,
+    isFullscreen: PropTypes.bool,
     name: PropTypes.string,
     onChangeTheme: PropTypes.func.isRequired,
     onManageFonts: PropTypes.func,
     onRedo: PropTypes.func.isRequired,
     onSwitchToBitmap: PropTypes.func.isRequired,
     onSwitchToVector: PropTypes.func.isRequired,
+    onToggleFullscreen: PropTypes.func.isRequired,
     onUndo: PropTypes.func.isRequired,
     onUpdateImage: PropTypes.func.isRequired,
     onUpdateName: PropTypes.func.isRequired,
@@ -381,7 +509,6 @@ PaintEditorComponent.propTypes = {
     rtl: PropTypes.bool,
     setCanvas: PropTypes.func.isRequired,
     setTextArea: PropTypes.func.isRequired,
-    showRoundedRectMode: PropTypes.bool,
     textArea: PropTypes.instanceOf(Element),
     theme: PropTypes.string,
     width: PropTypes.number,
@@ -389,10 +516,4 @@ PaintEditorComponent.propTypes = {
     zoomLevelId: PropTypes.string
 };
 
-const mapStateToProps = state => ({
-    showRoundedRectMode: state.scratchPaint.addonUtil.showRoundedRectMode
-});
-
-export default connect(
-    mapStateToProps,
-)(injectIntl(PaintEditorComponent));
+export default injectIntl(PaintEditorComponent);

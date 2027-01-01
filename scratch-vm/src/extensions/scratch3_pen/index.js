@@ -13,8 +13,68 @@ const StageLayering = require('../../engine/stage-layering');
  * Icon svg to be displayed at the left edge of each extension block, encoded as a data URI.
  * @type {string}
  */
-// eslint-disable-next-line max-len
 const blockIconURI = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48dGl0bGU+cGVuLWljb248L3RpdGxlPjxnIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjNTc1ZTc1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Im04Ljc1MyAzNC42MDItNC4yNSAxLjc4IDEuNzgzLTQuMjM3YzEuMjE4LTIuODkyIDIuOTA3LTUuNDIzIDUuMDMtNy41MzhMMzEuMDY2IDQuOTNjLjg0Ni0uODQyIDIuNjUtLjQxIDQuMDMyLjk2NyAxLjM4IDEuMzc1IDEuODE2IDMuMTczLjk3IDQuMDE1TDE2LjMxOCAyOS41OWMtMi4xMjMgMi4xMTYtNC42NjQgMy44LTcuNTY1IDUuMDEyIi8+PHBhdGggZD0iTTI5LjQxIDYuMTFzLTQuNDUtMi4zNzgtOC4yMDIgNS43NzJjLTEuNzM0IDMuNzY2LTQuMzUgMS41NDYtNC4zNSAxLjU0NiIvPjxwYXRoIGZpbGw9IiM0Yzk3ZmYiIGQ9Ik0zNi40MiA4LjgyNWMwIC40NjMtLjE0Ljg3My0uNDMyIDEuMTY0bC05LjMzNSA5LjNjLjI4Mi0uMjkuNDEtLjY2OC40MS0xLjEyIDAtLjg3NC0uNTA3LTEuOTYzLTEuNDA2LTIuODY4LTEuMzYyLTEuMzU4LTMuMTQ3LTEuOC00LjAwMi0uOTlMMzAuOTkgNS4wMWMuODQ0LS44NCAyLjY1LS40MSA0LjAzNS45Ni44OTguOTA0IDEuMzk2IDEuOTgyIDEuMzk2IDIuODU1TTEwLjUxNSAzMy43NzRhMjQgMjQgMCAwIDEtMS43NjQuODNMNC41IDM2LjM4MmwxLjc4Ni00LjIzNWMuMjU4LS42MDQuNTMtMS4xODYuODMzLTEuNzU3LjY5LjE4MyAxLjQ0OC42MjUgMi4xMDggMS4yODIuNjYuNjU4IDEuMTAyIDEuNDEyIDEuMjg3IDIuMTAyIi8+PHBhdGggZmlsbD0iIzU3NWU3NSIgZD0iTTM2LjQ5OCA4Ljc0OGMwIC40NjQtLjE0Ljg3NC0uNDMzIDEuMTY1bC0xOS43NDIgMTkuNjhjLTIuMTMgMi4xMS00LjY3MyAzLjc5My03LjU3MiA1LjAxTDQuNSAzNi4zOGwuOTc0LTIuMzE2IDEuOTI1LS44MDhjMi44OTgtMS4yMTggNS40NC0yLjkgNy41Ny01LjAxbDE5Ljc0My0xOS42OGMuMjkyLS4yOTIuNDMyLS43MDIuNDMyLTEuMTY1IDAtLjY0Ni0uMjctMS40LS43OC0yLjEyMi4yNS4xNzIuNS4zNzcuNzM3LjYxNC44OTguOTA1IDEuMzk2IDEuOTgzIDEuMzk2IDIuODU2IiBvcGFjaXR5PSIuMTUiLz48cGF0aCBmaWxsPSIjNTc1ZTc1IiBkPSJNMTguNDUgMTIuODNhLjkwNC45MDQgMCAxIDEtLjkwMy0uOTAyYy41IDAgLjkwNC40MDQuOTA0LjkwNHoiLz48L2c+PC9zdmc+';
+
+/**
+ * LUT for integer / 255 as a float.
+ * @type {Float64Array}
+ */
+const DIVIDE_255_LUT = new Float64Array(256);
+for (let i = 0; i < 256; i++) {
+    DIVIDE_255_LUT[i] = i / 255;
+}
+
+const COLOR_CACHE_SIZE = 1024; // # of colors
+const COLOR_CACHE_STRIDE = 6;  // cache items per color
+const colorCacheKeys = new Int32Array(COLOR_CACHE_SIZE).fill(-1);
+const colorCacheValues = new Float64Array(COLOR_CACHE_SIZE * COLOR_CACHE_STRIDE);
+
+/**
+ * @param {number} rgb 24-bit pen color
+ * @returns {number} Cache index, within COLOR_CACHE_SIZE.
+ */
+const hashColor = rgb => Math.imul(rgb, 0x9E3779B1) >>> 22;
+
+/**
+ * Convert a color to HSV and back to RGB, then store that in the cache.
+ * @param {number} rgb 24-bit pen color.
+ * @param {number} offset index based on hash * stride.
+ */
+const cacheColor = (rgb, offset) => {
+    const r = DIVIDE_255_LUT[rgb >> 16];
+    const g = DIVIDE_255_LUT[(rgb >> 8) & 0xFF];
+    const b = DIVIDE_255_LUT[rgb & 0xFF];
+
+    const x = Math.min(Math.min(r, g), b);
+    const v = Math.max(Math.max(r, g), b);
+    let h = 0;
+    let s = 0;
+    if (x !== v) {
+        const f = (r === x) ? g - b : ((g === x) ? b - r : r - g);
+        const i = (r === x) ? 3 : ((g === x) ? 5 : 1);
+        h = (i - (f / (v - x))) * 60;
+        // h is in [0, 360] here, so this is equivalent to h % 360 without the slow floating point modulo.
+        // Pure reds give exactly 360.
+        if (h === 360) h = 0;
+        s = (v - x) / v;
+    }
+
+    const color = (h / 360) * 100;
+    const saturation = s * 100;
+    const brightness = v * 100;
+    const drawnColor = Color.hsvToRgb({
+        h: color * 360 / 100,
+        s: saturation / 100,
+        v: brightness / 100
+    });
+
+    colorCacheValues[offset] = color;
+    colorCacheValues[offset + 1] = saturation;
+    colorCacheValues[offset + 2] = brightness;
+    colorCacheValues[offset + 3] = drawnColor.r / 255;
+    colorCacheValues[offset + 4] = drawnColor.g / 255;
+    colorCacheValues[offset + 5] = drawnColor.b / 255;
+};
 
 /**
  * Enum for pen color parameter values.
@@ -62,6 +122,20 @@ class Scratch3PenBlocks {
          * @private
          */
         this._penSkinId = -1;
+
+        /**
+         * The previous input given to _setPenColorToColor.
+         * @type {unknown}
+         * @private
+         */
+        this._lastColor = null;
+
+        /**
+         * The pen state object that _lastColor applies to.
+         * @type {PenState|null}
+         * @private
+         */
+        this._lastColorPenState = null;
 
         this._onTargetCreated = this._onTargetCreated.bind(this);
         this._onTargetMoved = this._onTargetMoved.bind(this);
@@ -594,21 +668,48 @@ class Scratch3PenBlocks {
     }
     _setPenColorToColor (color, target) { // used by compiler
         const penState = this._getPenState(target);
-        const rgb = Cast.toRgbColorObject(color);
-        const hsv = Color.rgbToHsv(rgb);
-        penState.color = (hsv.h / 360) * 100;
-        penState.saturation = hsv.s * 100;
-        penState.brightness = hsv.v * 100;
-        if (Object.prototype.hasOwnProperty.call(rgb, 'a')) {
-            penState.transparency = 100 * (1 - (rgb.a / 255.0));
-        } else {
-            penState.transparency = 0;
+
+        // Projects applying the same color repeatedly is common enough that fast pathing
+        // this does help real projects.
+        if (color === this._lastColor && penState === this._lastColorPenState) {
+            return;
         }
+
+        this._lastColor = color;
+        this._lastColorPenState = penState;
+
+        let decimal;
+        if (typeof color === 'string' && color.charCodeAt(0) === 35 /* # */) {
+            const hexColor = Color.hexToRgb(color);
+            // Invalid hex colors are black
+            decimal = hexColor ? Color.rgbToDecimal(hexColor) : 0;
+        } else {
+            decimal = Cast.toNumber(color);
+        }
+
+        const rgb = decimal & 0xFFFFFF;
+        const alpha = (decimal >> 24) & 0xFF;
+
+        const index = hashColor(rgb);
+        const offset = index * COLOR_CACHE_STRIDE;
+        if (colorCacheKeys[index] !== rgb) {
+            colorCacheKeys[index] = rgb;
+            cacheColor(rgb, offset);
+        }
+
+        penState.color = colorCacheValues[offset];
+        penState.saturation = colorCacheValues[offset + 1];
+        penState.brightness = colorCacheValues[offset + 2];
+        penState.transparency = alpha === 0 ? 0 : 100 * (1 - (alpha / 255));
 
         // Set the legacy "shade" value the same way scratch 2 did.
         penState._shade = penState.brightness / 2;
 
-        this._updatePenColor(penState);
+        const color4f = penState.penAttributes.color4f;
+        color4f[0] = colorCacheValues[offset + 3];
+        color4f[1] = colorCacheValues[offset + 4];
+        color4f[2] = colorCacheValues[offset + 5];
+        color4f[3] = this._transparencyToAlpha(penState.transparency);
     }
 
     /**
@@ -638,6 +739,8 @@ class Scratch3PenBlocks {
      * @private
      */
     _setOrChangeColorParam (param, value, penState, change) { // used by compiler
+        this._lastColorPenState = null;
+
         switch (param) {
         case ColorParam.COLOR:
             penState.color = this._wrapColor(value + (change ? penState.color : 0));
@@ -650,7 +753,9 @@ class Scratch3PenBlocks {
             break;
         case ColorParam.TRANSPARENCY:
             penState.transparency = this._clampColorParam(value + (change ? penState.transparency : 0));
-            break;
+            // Transparency change doesn't need full state rebuild
+            penState.penAttributes.color4f[3] = this._transparencyToAlpha(penState.transparency);
+            return;
         default:
             log.warn(`Tried to set or change unknown color parameter: ${param}`);
         }
@@ -794,6 +899,8 @@ class Scratch3PenBlocks {
      * @private
      */
     _legacyUpdatePenColor (penState) {
+        this._lastColorPenState = null;
+
         // Create the new color in RGB using the scratch 2 "shade" model
         let rgb = Color.hsvToRgb({h: penState.color * 360 / 100, s: 1, v: 1});
         const shade = (penState._shade > 100) ? 200 - penState._shade : penState._shade;

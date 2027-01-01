@@ -1,5 +1,3 @@
-const crossFetch = require('cross-fetch');
-
 /**
  * Metadata header names
  * @enum {string} The enum value is the name of the associated header.
@@ -16,7 +14,7 @@ const RequestMetadata = {
  * Metadata headers for requests
  * @type {Headers}
  */
-const metadata = new crossFetch.Headers();
+const metadata = new Headers();
 
 /**
  * Check if there is any metadata to apply.
@@ -54,13 +52,13 @@ const hasMetadata = () => {
 const applyMetadata = options => {
     if (hasMetadata()) {
         const augmentedOptions = Object.assign({}, options);
-        augmentedOptions.headers = new crossFetch.Headers(metadata);
+        augmentedOptions.headers = new Headers(metadata);
         if (options && options.headers) {
             // the Fetch spec says options.headers could be:
             // "A Headers object, an object literal, or an array of two-item arrays to set request's headers."
             // turn it into a Headers object to be sure of how to interact with it
-            const overrideHeaders = options.headers instanceof crossFetch.Headers ?
-                options.headers : new crossFetch.Headers(options.headers);
+            const overrideHeaders = options.headers instanceof Headers ?
+                options.headers : new Headers(options.headers);
             for (const [name, value] of overrideHeaders.entries()) {
                 augmentedOptions.headers.set(name, value);
             }
@@ -80,7 +78,7 @@ const applyMetadata = options => {
  */
 const scratchFetch = (resource, options) => {
     const augmentedOptions = applyMetadata(options);
-    return crossFetch.fetch(resource, augmentedOptions);
+    return fetch(resource, augmentedOptions);
 };
 
 /**
@@ -105,7 +103,7 @@ const unsetMetadata = name => {
 module.exports = {
     default: scratchFetch,
 
-    Headers: crossFetch.Headers,
+    Headers,
     RequestMetadata,
     applyMetadata,
     scratchFetch,

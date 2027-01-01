@@ -36,11 +36,6 @@ const messages = defineMessages({
         description: 'Label for the reshape tool, which allows changing the points in the lines of the vectors',
         id: 'paint.reshapeMode.reshape'
     },
-    roundedRect: {
-        defaultMessage: 'Rounded Rectangle',
-        description: 'Label for the rounded rectangle tool',
-        id: 'paint.roundedRectMode.roundedRect'
-    },
     select: {
         defaultMessage: 'Select',
         description: 'Label for the select tool, which allows selecting, moving, and resizing shapes',
@@ -51,25 +46,35 @@ const messages = defineMessages({
         description: 'Label for the text tool',
         id: 'paint.textMode.text'
     },
-    sussy: {
+    shape: {
         defaultMessage: 'Shapes',
         description: 'Label for the shape tool',
-        id: 'paint.shapeMode.shape'
-    },
-    dragon: {
-        defaultMessage: 'Dragon',
-        description: 'Label for the totally a normal dragon head drawer dragon drawing tool',
-        id: 'paint.dragonMode.dragon'
+        id: 'pm.paint.shapeMode.shape'
     },
     triangle: {
         defaultMessage: 'Triangle',
         description: 'Label for the triangle tool',
-        id: 'paint.triangleMode.triangle'
+        id: 'pm.paint.triangleMode.triangle'
     },
     arrow: {
         defaultMessage: 'Arrow',
         description: 'Label for the arrow tool',
-        id: 'paint.arrowMode.arrow'
+        id: 'pm.paint.arrowMode.arrow'
+    },
+    lasso: {
+        defaultMessage: 'Lasso',
+        description: 'Label for the lasso tool',
+        id: 'pm.paint.lassoMode.lasso'
+    },
+    pan: {
+        defaultMessage: 'Pan',
+        description: 'Label for the pan tool',
+        id: 'pm.paint.panMode.pan'
+    },
+    freeform: {
+        defaultMessage: 'Freeform',
+        description: 'Label for the freeform tool',
+        id: 'pm.paint.freeformMode.freeform'
     }
 });
 

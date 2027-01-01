@@ -280,14 +280,6 @@ class ExtensionManager {
             throw new Error(`Invalid extension URL: ${extensionURL}`);
         }
 
-       /* if (extensionURL.includes("ilelagal.site")) {
-            alert("Extensions using p*mod.site are deprecated, please swap them over to use forbiden mod.com instead.") */
-            // so um since i "borrowed" this code from antartic bird mod theres a bunch of refernces and special cases to it.. so.... i dont care. im just removiing them all
-        
-        // const normalURL = extensionURL.replace(".site", ".com");
-
-        this.runtime.setExternalCommunicationMethod('customExtensions', true);
-
         this.loadingAsyncExtensions++;
 
         const sandboxMode = await this.securityManager.getSandboxMode(extensionURL);
@@ -315,10 +307,10 @@ class ExtensionManager {
                 .catch(error => this._failedLoadingExtensionScript(error));
             const fakeWorkerId = this.nextExtensionWorker++;
             const returnedIDs = [];
-            this.workerURLs[fakeWorkerId] = extensionURL;
 
             for (const extensionObject of extensionObjects) {
                 const extensionInfo = extensionObject.getInfo();
+                this._checkExternalCommunication(extensionInfo);
                 const serviceName = `unsandboxed.${fakeWorkerId}.${extensionInfo.id}`;
                 dispatch.setServiceSync(serviceName, extensionObject);
                 dispatch.callSync('extensions', 'registerExtensionServiceSync', serviceName);
@@ -327,25 +319,31 @@ class ExtensionManager {
                 this.runtime.compilerRegisterExtension(extensionInfo.id, extensionObject);
             }
 
+            this.workerURLs[fakeWorkerId] = extensionURL;
             this._finishedLoadingExtensionScript();
             return returnedIDs;
         }
 
-        /* eslint-disable max-len */
-        let ExtensionWorker;
-        if (sandboxMode === 'worker') {
-            ExtensionWorker = require('worker-loader?name=js/extension-worker/extension-worker.[hash].js!./extension-worker');
-        } else if (sandboxMode === 'iframe') {
-            ExtensionWorker = (await import(/* webpackChunkName: "iframe-extension-worker" */ './tw-iframe-extension-worker')).default;
-        } else {
+        if (sandboxMode !== 'iframe') {
             throw new Error(`Invalid sandbox mode: ${sandboxMode}`);
         }
-        /* eslint-enable max-len */
+        const ExtensionWorker = (await import(/* webpackChunkName: "iframe-extension-worker" */ './tw-iframe-extension-worker')).default;
 
         return new Promise((resolve, reject) => {
            this.pendingExtensions.push({ extensionURL, rewrittenURL: rewritten, resolve, reject });
             dispatch.addWorker(new ExtensionWorker());
         }).catch(error => this._failedLoadingExtensionScript(error));
+    }
+
+    /**
+     * @param {ExtensionInfo} extensionInfo - the custom extension's metadata from getInfo()
+     * @private
+     */
+    _checkExternalCommunication (extensionInfo) {
+        // Unless the extension declares that it doesn't allow external communication, we assume it does.
+        if (!extensionInfo || extensionInfo.externalCommunication !== false) {
+            this.runtime.setExternalCommunicationMethod('customExtensions', true);
+        }
     }
 
     /**
@@ -423,7 +421,7 @@ class ExtensionManager {
     prepareSwap(id) {
         const serviceName = this._loadedExtensions.get(id);
         const { provider, isRemote } = dispatch._getServiceProvider(serviceName);
-        if (isRemote || typeof provider.dispose === 'function') 
+        if (isRemote || typeof provider.dispose === 'function')
             dispatch.call(serviceName, 'dispose');
         delete dispatch.services[serviceName];
         delete this.runtime[`ext_${id}`];
@@ -435,7 +433,7 @@ class ExtensionManager {
     removeExtension(id) {
         const serviceName = this._loadedExtensions.get(id);
         const { provider, isRemote } = dispatch._getServiceProvider(serviceName);
-        if (isRemote || typeof provider.dispose === 'function') 
+        if (isRemote || typeof provider.dispose === 'function')
             dispatch.call(serviceName, 'dispose');
         delete dispatch.services[serviceName];
         delete this.runtime[`ext_${id}`];
@@ -501,6 +499,10 @@ class ExtensionManager {
      */
     registerExtensionService(serviceName) {
         dispatch.call(serviceName, 'getInfo').then(info => {
+            // Sandboxed extensions are not a meaningful security boundary in practice so it is fine to just accept
+            // their self-declared external communication capability.
+            this._checkExternalCommunication(info);
+
             this._loadedExtensions.set(info.id, serviceName);
             this._registerExtensionInfo(serviceName, info);
             this._finishedLoadingExtensionScript();
@@ -534,6 +536,7 @@ class ExtensionManager {
         const workerInfo = this.pendingWorkers[id];
         delete this.pendingWorkers[id];
         if (e) {
+            delete this.workerURLs[id];
             workerInfo.reject(e);
         } else {
             workerInfo.resolve();

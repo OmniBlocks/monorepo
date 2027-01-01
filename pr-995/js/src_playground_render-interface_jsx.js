@@ -1288,23 +1288,26 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _lib_log__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../lib/log */ "./src/lib/log.js");
 /* harmony import */ var _file_loader_name_sw_js_service_worker_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !!file-loader?name=sw.js!./service-worker.js */ "../node_modules/.pnpm/file-loader@6.2.0_webpack@5.113.0/node_modules/file-loader/dist/cjs.js?name=sw.js!./src/playground/service-worker.js");
+/* harmony import */ var _lib_brand_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../lib/brand.js */ "./src/lib/brand.js");
+
 
 
 let loaded = false;
 const actuallyLoadServiceWorker = () => {
-  navigator.serviceWorker.register(_file_loader_name_sw_js_service_worker_js__WEBPACK_IMPORTED_MODULE_1__["default"]).then(registration => {
+  const version = encodeURIComponent(_lib_brand_js__WEBPACK_IMPORTED_MODULE_2__.FULL_VERSION);
+  const separator = _file_loader_name_sw_js_service_worker_js__WEBPACK_IMPORTED_MODULE_1__["default"].includes('?') ? '&' : '?';
+  const swUrl = `${_file_loader_name_sw_js_service_worker_js__WEBPACK_IMPORTED_MODULE_1__["default"]}${separator}v=${version}`;
+  navigator.serviceWorker.register(swUrl, {
+    updateViaCache: 'none'
+  }).then(registration => {
     _lib_log__WEBPACK_IMPORTED_MODULE_0__["default"].info('Service worker registered successfully:', registration);
-
-    // Listen for updates
+    registration.update();
     registration.addEventListener('updatefound', () => {
       const newWorker = registration.installing;
       if (newWorker) {
         newWorker.addEventListener('statechange', () => {
           if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            // New service worker is available
             _lib_log__WEBPACK_IMPORTED_MODULE_0__["default"].info('New service worker available');
-
-            // Optionally notify user about update
             if (window.showUpdateNotification) {
               window.showUpdateNotification();
             }
